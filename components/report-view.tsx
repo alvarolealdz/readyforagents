@@ -242,7 +242,7 @@ export function ReportView({
             <a
               className="badge-link"
               href={reportUrl}
-              aria-label={`Public signal score ${report.score} out of 100 — view report`}
+              aria-label={`Public signal score ${report.score} out of 100, view report`}
             >
               {/* The SVG is generated from bounded integers only, not remote markup. */}
               <span

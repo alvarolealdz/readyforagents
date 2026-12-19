@@ -44,7 +44,7 @@ export function exampleObservations(): Observations {
     },
     pricingPage: exampleProbe(
       "/pricing",
-      "<html><body><h1>Pricing</h1><h2>Example plan</h2><p>$20 per month — illustrative fixture, not a commercial offer.</p></body></html>",
+      "<html><body><h1>Pricing</h1><h2>Example plan</h2><p>$20 per month, illustrative fixture, not a commercial offer.</p></body></html>",
       "text/html",
     ),
     security: exampleProbe(

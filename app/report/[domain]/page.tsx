@@ -12,7 +12,7 @@ type Props = { params: Promise<{ domain: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { domain } = await params;
   return {
-    title: `${domain} — Public signal report`,
+    title: `${domain}: Public signal report`,
     robots: { index: false },
     alternates: { canonical: `/report/${domain}` },
   };

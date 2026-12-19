@@ -10,7 +10,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://readyforagents.dev"),
   title: {
-    default: "Ready for Agents — Check your website’s public agent signals",
+    default: "Ready for Agents: Check your website’s public agent signals",
     template: "%s · Ready for Agents",
   },
   description:

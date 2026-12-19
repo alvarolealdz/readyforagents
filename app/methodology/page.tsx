@@ -43,7 +43,7 @@ export default function Methodology() {
       <h1>What the score actually means.</h1>
       <p className="lead">
         A reproducible checklist of public website signals. Four blocks, 25 points each. Evidence
-        you can inspect—not a certification to buy.
+        you can inspect, not a certification to buy.
       </p>
       <div className="notice">
         Not every website needs MCP, A2A, OAuth or per-call payments. A lower score can reflect a
