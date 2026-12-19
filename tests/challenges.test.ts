@@ -26,6 +26,12 @@ const guide = (
 ) =>
   `<html><head><title>${title}</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Browser troubleshooting"}</script></head><body><article><h1>${heading}</h1><p>${prose}</p>${extra}</article></body></html>`;
 
+const cuePage = (heading: string, instruction: string) =>
+  guide(heading, "Public guide", `<p>${instruction}</p>`, "").replace(
+    "<body>",
+    "<body><header>Public support documentation and frequently asked questions about browser and account issues</header>",
+  );
+
 describe("challenge responses are unavailable, not evidence of absence", () => {
   it.each([
     { label: "200 HTML challenge", response: challenge, status: "not-evaluable" },
@@ -65,6 +71,11 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
         ...challenge,
         body: "<html><head><title>Example Security</title></head><body><header>Example Brand</header><h1>Checking your browser before accessing example.com</h1><p>Please wait.</p></body></html>",
       },
+      status: "not-evaluable",
+    },
+    {
+      label: "200 human-verification label with a distinct wait instruction",
+      response: { ...challenge, body: cuePage("Verify you are human", "Please wait.") },
       status: "not-evaluable",
     },
     {
@@ -321,6 +332,16 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
         "<blockquote><h2>Checking your browser before accessing example.com</h2><p>Please wait.</p></blockquote>",
       ),
     },
+    ...[
+      ["Verify you are human", "Please verify you are human."],
+      ["Verify you are human", "Please verify that you are a human to continue."],
+      ["Checking your browser", "Checking your browser before accessing example.com."],
+      ["Checking your browser before accessing example.com", "Checking your browser..."],
+      ["Enable JavaScript and cookies", "Please enable JavaScript and cookies to proceed."],
+    ].map(([heading, instruction]) => ({
+      label: `equivalent cues: ${heading} / ${instruction}`,
+      html: cuePage(heading, instruction),
+    })),
     ...[activeScript, activeForm].map((markup, index) => ({
       label: `escaped provider ${index === 0 ? "script" : "form"} example`,
       html: guide(

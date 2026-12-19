@@ -138,7 +138,17 @@ function botChallenge(p?: Probe): boolean {
   const labels = blocks.filter(
     ({ node, text }) => !["p", ...chrome].includes(node.tagName) && wording.test(text),
   );
-  const cueKey = (text: string) => text.toLowerCase().replace(/[\s.!…]+$/, "");
+  const cueKey = (text: string) => {
+    const cue = text
+      .toLowerCase()
+      .replace(/^please\s+/, "")
+      .replace(/[\s.!…]+$/, "");
+    // Politeness, articles and destination/purpose clauses do not add evidence.
+    if (/^verify (?:that )?you are (?:a )?human\b/.test(cue)) return "human-verification";
+    if (/^checking your browser\b/.test(cue)) return "browser-check";
+    if (/^enable javascript and cookies\b/.test(cue)) return "browser-features";
+    return cue;
+  };
   const instruction =
     /^(?:please\s+)?(?:wait(?: while we (?:check|verify) your (?:browser|connection|identity))?|checking your browser(?: before accessing [a-z\d.-]+)?|verify (?:that )?you are (?:a )?human(?: to (?:continue|proceed))?|complete (?:the )?verification(?: to (?:continue|proceed))?|enable javascript and cookies(?: to (?:continue|proceed))?)[\s.!…]*$/i;
   const instructions = blocks.filter(
