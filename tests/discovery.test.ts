@@ -38,6 +38,9 @@ describe("bounded alternate discovery", () => {
       }),
     );
     expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "markdown")?.points).toBe(9);
+    expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "markdown")?.url).toBe(
+      "https://example.com/index.md",
+    );
   });
   it("tries a declared sitemap after an HTML soft 404 at the default path", async () => {
     const report = await scanDomain(
@@ -55,6 +58,9 @@ describe("bounded alternate discovery", () => {
       }),
     );
     expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "sitemap")?.points).toBe(5);
+    expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "sitemap")?.url).toBe(
+      "https://example.com/declared.xml",
+    );
   });
   it("tries OAuth and legacy A2A alternatives after JSON error responses", async () => {
     const report = await scanDomain(
@@ -67,7 +73,13 @@ describe("bounded alternate discovery", () => {
       }),
     );
     expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "oauth")?.points).toBe(7);
+    expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "oauth")?.url).toBe(
+      "https://example.com/.well-known/oauth-authorization-server",
+    );
     expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "a2a")?.points).toBe(4); // Legacy path retains the published partial-credit rubric.
+    expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "a2a")?.url).toBe(
+      "https://example.com/.well-known/agent.json",
+    );
   });
   it("tries well-known MCP cards after a stale catalog link", async () => {
     const report = await scanDomain(
@@ -84,6 +96,9 @@ describe("bounded alternate discovery", () => {
       }),
     );
     expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "mcp")?.points).toBe(10);
+    expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "mcp")?.url).toBe(
+      "https://example.com/.well-known/mcp/server-card.json",
+    );
     expect(report.requests).toBeLessThanOrEqual(24);
   });
   it("keeps the report when a secondary MCP catalog has a malformed URL", async () => {

@@ -62,6 +62,18 @@ describe("public target boundary", () => {
 });
 
 describe("rubric and structured discovery", () => {
+  it("links partial pricing and OpenAPI evidence to the resource that earned points", () => {
+    const p = exampleObservations();
+    p.pricing = exampleProbe("/pricing.md", "<html>Not found</html>", "text/html");
+    p.apiCatalog = exampleProbe("/.well-known/api-catalog", "{}", "application/json");
+    p.openapi = exampleProbe("/openapi.json", '{"openapi":"3.1.0","paths":{}}', "application/json");
+    const checks = analyze("example.com", p).blocks.flatMap((b) => b.checks);
+    expect(checks.find((c) => c.id === "pricing")).toMatchObject({
+      points: 4,
+      url: p.pricingPage.url,
+    });
+    expect(checks.find((c) => c.id === "api")).toMatchObject({ points: 4, url: p.openapi.url });
+  });
   it("has exactly four 25-point blocks, with score equal to visible checks", () => {
     const report = exampleReport;
     expect(report.blocks).toHaveLength(4);

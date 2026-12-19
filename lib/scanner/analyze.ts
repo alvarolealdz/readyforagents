@@ -270,23 +270,24 @@ export function analyze(
       /* A broken script does not pass. */
     }
   }
-  const catalogs = [p.aiCatalog, p.mcpCatalog].map(json);
-  const inlineCard = catalogs.some((catalog) =>
-    catalogCardEntries(catalog).some((entry) => validServerCard(entry.data)),
+  const inlineCard = [p.aiCatalog, p.mcpCatalog].find((probe) =>
+    catalogCardEntries(json(probe)).some((entry) => validServerCard(entry.data)),
   );
-  const mcp =
-    inlineCard ||
-    [p.mcpCard, p.legacyMcpCard, p.linkedMcpCard].some((probe) => validServerCard(json(probe)));
+  const mcpCard = [p.mcpCard, p.legacyMcpCard, p.linkedMcpCard].find((probe) =>
+    validServerCard(json(probe)),
+  );
+  const mcp = inlineCard || mcpCard;
   const a2a = json(p.a2a);
-  const legacy = json(p.legacyA2a);
-  const a2aPartial = [a2a, legacy].some(
-    (card) =>
+  const a2aPartial = [p.a2a, p.legacyA2a].find((probe) => {
+    const card = json(probe);
+    return (
       card &&
       typeof card.name === "string" &&
       typeof card.description === "string" &&
       Array.isArray(card.skills) &&
-      (typeof card.url === "string" || Array.isArray(card.supportedInterfaces)),
-  );
+      (typeof card.url === "string" || Array.isArray(card.supportedInterfaces))
+    );
+  });
   const api = json(p.apiCatalog);
   const apiCatalog = api && Array.isArray(api.linkset) && api.linkset.length > 0;
   const openapi = json(p.openapi);
@@ -312,14 +313,17 @@ export function analyze(
     Number.isFinite(Date.parse(expires)) &&
     Date.parse(expires) > now.getTime();
   let paymentHeader = false;
+  let paymentProbe: Probe | undefined;
   for (const probe of Object.values(p)) {
     if (probe.status !== 402 || !probe.headers["payment-required"]) continue;
     try {
       const value = jsonObject(
         Buffer.from(probe.headers["payment-required"], "base64").toString("utf8"),
       );
-      if (value?.x402Version === 2 && Array.isArray(value.accepts) && value.accepts.length > 0)
+      if (value?.x402Version === 2 && Array.isArray(value.accepts) && value.accepts.length > 0) {
         paymentHeader = true;
+        paymentProbe = probe;
+      }
     } catch {
       /* Not a valid x402 v2 header. */
     }
@@ -353,7 +357,7 @@ export function analyze(
           sitemap ? `Valid sitemap at ${sitemap.url}` : evidence(p.sitemap),
           "Publish a valid XML sitemap or declare one in robots.txt.",
           SOURCES.sitemap,
-          [p.sitemap, p.declaredSitemap],
+          [sitemap, p.sitemap, p.declaredSitemap],
         ),
         check(
           "llms",
@@ -394,7 +398,7 @@ export function analyze(
             : "No clean Markdown from content negotiation, /index.md or /llms-full.txt.",
           "Serve text/markdown for Accept: text/markdown or publish a clean Markdown twin.",
           SOURCES.llms,
-          [p.markdown, p.indexMarkdown, p.fullMarkdown],
+          [markdown, p.markdown, p.indexMarkdown, p.fullMarkdown],
         ),
         check(
           "pricing",
@@ -408,7 +412,11 @@ export function analyze(
               : evidence(pricing),
           "Publish /pricing.md with real plans, prices, billing periods and limits; keep it in sync with your pricing page.",
           SOURCES.pricing,
-          [pricing, p.pricingPage],
+          [
+            pricingFull ? pricing : pricePartial ? p.pricingPage : undefined,
+            pricing,
+            p.pricingPage,
+          ],
         ),
         check(
           "html",
@@ -449,7 +457,15 @@ export function analyze(
             : "No usable MCP server card found in checked catalogs or draft card paths.",
           "Advertise a real MCP server card in an AI catalog. This is read-only discovery, not a connection or tool execution test.",
           SOURCES.mcp,
-          [p.aiCatalog, p.mcpCatalog, p.mcpCard, p.legacyMcpCard, p.linkedMcpCard],
+          [
+            mcpCard,
+            inlineCard,
+            p.aiCatalog,
+            p.mcpCatalog,
+            p.mcpCard,
+            p.legacyMcpCard,
+            p.linkedMcpCard,
+          ],
         ),
         check(
           "a2a",
@@ -463,7 +479,7 @@ export function analyze(
               : evidence(p.a2a),
           "Describe an existing A2A agent at /.well-known/agent-card.json. A generated template does not create an agent.",
           SOURCES.a2a,
-          [p.a2a, p.legacyA2a],
+          [validAgentCard(a2a) ? p.a2a : a2aPartial, p.a2a, p.legacyA2a],
         ),
         check(
           "api",
@@ -477,7 +493,7 @@ export function analyze(
               : "No valid API catalog or linked OpenAPI JSON detected.",
           "Publish an RFC 9727 API catalog or Link: <schema-url>; rel=service-desc. YAML-only schemas are not parsed in v1.",
           SOURCES.api,
-          [p.apiCatalog, p.openapi],
+          [apiCatalog ? p.apiCatalog : hasOpenapi ? p.openapi : undefined, p.apiCatalog, p.openapi],
         ),
         check(
           "webmcp",
@@ -518,7 +534,7 @@ export function analyze(
             : "No valid protected-resource or authorization-server metadata found.",
           "Publish discovery metadata for the OAuth service you actually operate; not every site needs OAuth.",
           SOURCES.oauth,
-          [p.oauth, p.oauthServer],
+          [oauth, p.oauth, p.oauthServer],
         ),
         check(
           "security",
@@ -544,7 +560,7 @@ export function analyze(
               : "No x402 v2 signal on checked responses or draft discovery path.",
           "Optional if your product does not charge per HTTP call. The 100-point scale stays fixed for comparison; no payment is attempted.",
           SOURCES.x402,
-          [p.x402, root],
+          [paymentProbe, p.x402, root],
         ),
       ],
     },
