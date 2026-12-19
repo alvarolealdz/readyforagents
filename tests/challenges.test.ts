@@ -29,6 +29,16 @@ const guide = (
 describe("challenge responses are unavailable, not evidence of absence", () => {
   it.each([
     { label: "200 HTML challenge", response: challenge, status: "not-evaluable" },
+    ...["Checking your browser", "Checking your browser...", "Checking your browser…"].map(
+      (message) => ({
+        label: `200 denied gate with separate verification status: ${message}`,
+        response: {
+          ...challenge,
+          body: `<html><head><title>Example Security</title></head><body><h1>Access denied</h1><p>${message}</p></body></html>`,
+        },
+        status: "not-evaluable",
+      }),
+    ),
     ...[
       "<div><span>Please wait.</span></div>",
       "<div>Please <strong>wait</strong>.</div>",
@@ -393,6 +403,12 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
       "<p>Please wait.</p>",
       "",
     ),
+    guide(
+      "Access denied",
+      "Public guide",
+      "<p>Checking your browser...</p>",
+      "Review the account session permissions.",
+    ),
   ])("does not erase short explanatory help content: %s", async (html) => {
     const report = await scanDomain("example.com", async (url) =>
       new URL(url).pathname === "/"
@@ -411,6 +427,8 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     "<html><head><title>Just a moment...</title></head><body>Request processing</body></html>",
     "<html><head><title>Verify you are human</title></head><body><h1>Verify you are human</h1></body></html>",
     "<html><head><title>Just a moment...</title></head><body><h1>Checking your browser before accessing example.com</h1></body></html>",
+    "<html><head><title>Checking your browser...</title></head><body><h1>Checking your browser</h1><p>Checking your browser…</p></body></html>",
+    "<html><head><title>Verify you are human</title></head><body><h1>Verify you are human</h1><p>Verify you are human.</p></body></html>",
   ])("does not confirm a challenge from short or repeated labels alone: %s", async (html) => {
     const report = await scanDomain("example.com", async (url) => ({
       ...exampleProbe("/", html, "text/html"),

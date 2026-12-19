@@ -138,15 +138,14 @@ function botChallenge(p?: Probe): boolean {
   const labels = blocks.filter(
     ({ node, text }) => !["p", ...chrome].includes(node.tagName) && wording.test(text),
   );
+  const cueKey = (text: string) => text.toLowerCase().replace(/[\s.!…]+$/, "");
   const instruction =
-    /^(?:please\s+)?(?:wait(?: while we (?:check|verify) your (?:browser|connection|identity))?|verify (?:that )?you are (?:a )?human(?: to (?:continue|proceed))?|complete (?:the )?verification(?: to (?:continue|proceed))?|enable javascript and cookies(?: to (?:continue|proceed))?)[\s.!…]*$/i;
+    /^(?:please\s+)?(?:wait(?: while we (?:check|verify) your (?:browser|connection|identity))?|checking your browser(?: before accessing [a-z\d.-]+)?|verify (?:that )?you are (?:a )?human(?: to (?:continue|proceed))?|complete (?:the )?verification(?: to (?:continue|proceed))?|enable javascript and cookies(?: to (?:continue|proceed))?)[\s.!…]*$/i;
   const instructions = blocks.filter(
     ({ node, text }) =>
       !["title", ...chrome].includes(node.tagName) &&
       instruction.test(text) &&
-      !labels.some(
-        (label) => label.node === node || label.text.toLowerCase() === text.toLowerCase(),
-      ),
+      !labels.some((label) => label.node === node || cueKey(label.text) === cueKey(text)),
   );
   // Even short explanatory text is real evidence. A 120-character scoring floor
   // is not permission to erase an ordinary guide's heading or supporting prose.
@@ -158,7 +157,7 @@ function botChallenge(p?: Probe): boolean {
   );
   if (!labels.length || !instructions.length || explanatory) return false;
   let content = bodyText;
-  for (const { node, text } of labels.filter(({ node }) => node.tagName !== "title")) {
+  for (const { text } of labels.filter(({ node }) => node.tagName !== "title")) {
     const cue = gateLabel.test(text) ? text : text.match(wording)?.[0];
     if (cue) content = content.replace(cue, "");
   }
