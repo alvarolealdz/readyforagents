@@ -19,6 +19,14 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
   it.each([
     { label: "200 HTML challenge", response: challenge, status: "not-evaluable" },
     {
+      label: "200 browser check with a before-accessing continuation",
+      response: {
+        ...challenge,
+        body: "<html><head><title>Example Security</title></head><body><header>Example Brand</header><h1>Checking your browser before accessing example.com</h1><p>Please wait.</p></body></html>",
+      },
+      status: "not-evaluable",
+    },
+    {
       label: "200 denied page with verification instructions below the heading",
       response: {
         ...challenge,
