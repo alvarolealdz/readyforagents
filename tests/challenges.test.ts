@@ -18,8 +18,13 @@ const activeScript =
   '<script src="/cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1"></script>';
 const activeForm =
   '<form id="challenge-form" action="/?__cf_chl_f_tk=fixture"><button>Continue</button></form>';
-const guide = (heading = "Troubleshooting", title = "Public guide", extra = "") =>
-  `<html><head><title>${title}</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Browser troubleshooting"}</script></head><body><article><h1>${heading}</h1><p>This public article explains how browser settings and expired session cookies can affect access to an account. Open the browser settings, inspect the site permissions, and review the session expiry information in the documentation. These explanatory steps are available without completing any verification or solving a challenge.</p>${extra}</article></body></html>`;
+const guide = (
+  heading = "Troubleshooting",
+  title = "Public guide",
+  extra = "",
+  prose = "This public article explains how browser settings and expired session cookies can affect access to an account. Open the browser settings, inspect the site permissions, and review the session expiry information in the documentation. These explanatory steps are available without completing any verification or solving a challenge.",
+) =>
+  `<html><head><title>${title}</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Browser troubleshooting"}</script></head><body><article><h1>${heading}</h1><p>${prose}</p>${extra}</article></body></html>`;
 
 describe("challenge responses are unavailable, not evidence of absence", () => {
   it.each([
@@ -290,6 +295,15 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
         .replace("</p>", "</div><p>Please wait.</p>"),
     },
     {
+      label: "explanatory heading plus a short paragraph and wait message",
+      html: guide(
+        "Access denied troubleshooting: browser settings, session cookies, and account permissions",
+        "Public guide",
+        "<p>Please wait.</p>",
+        "Review the site permissions and retry with a current account session.",
+      ),
+    },
+    {
       label: "quoted challenge wording",
       html: guide(
         "Access denied",
@@ -358,6 +372,39 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     expect(check(report, "mcp")?.status).toBe(status === 403 ? "not-evaluable" : "fail");
     const markup = renderToStaticMarkup(createElement(ReportView, { report, demo: true }));
     expect(markup.includes("Explore MCP District")).toBe(status === 404);
+  });
+
+  it.each([
+    guide(
+      "Access denied: troubleshooting notes",
+      "Public guide",
+      "<p>Please wait.</p>",
+      "Short public instructions.",
+    ),
+    guide(
+      "Access denied",
+      "Public guide",
+      "<p>Please wait.</p>",
+      "Read the account permissions guide.",
+    ),
+    guide(
+      "Checking your browser before accessing example.com: troubleshooting guide",
+      "Public guide",
+      "<p>Please wait.</p>",
+      "",
+    ),
+  ])("does not erase short explanatory help content: %s", async (html) => {
+    const report = await scanDomain("example.com", async (url) =>
+      new URL(url).pathname === "/"
+        ? { ...exampleProbe("/", html, "text/html"), url }
+        : { url, status: 404, headers: {}, body: "Not found" },
+    );
+    expect(check(report, "html")?.status).not.toBe("not-evaluable");
+    expect(check(report, "schema")?.points).toBe(3);
+    expect(check(report, "mcp")?.status).toBe("fail");
+    expect(renderToStaticMarkup(createElement(ReportView, { report, demo: true }))).toContain(
+      "Explore MCP District",
+    );
   });
 
   it.each([

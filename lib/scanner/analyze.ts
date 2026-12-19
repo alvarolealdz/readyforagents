@@ -111,8 +111,9 @@ function botChallenge(p?: Probe): boolean {
   const bodyText = textOfExcluding(body, quotedTags);
   // Brevity alone is not proof; it only bounds the sparse-gate fallback below.
   if (bodyText.length > 600) return false;
-  const containers = ["body", "main", "section", "div"];
-  const blockTags = [...containers, "p", "h1", "h2", "h3", "h4", "h5", "h6"];
+  const containers = ["body", "main", "section", "article", "div"];
+  const chrome = ["header", "nav", "footer"];
+  const blockTags = [...containers, ...chrome, "p", "h1", "h2", "h3", "h4", "h5", "h6"];
   const blocks = live
     .filter(
       (node) =>
@@ -132,26 +133,37 @@ function botChallenge(p?: Probe): boolean {
     .filter(({ text }) => !!text);
   const wording =
     /^(?:just a moment\b|(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser\b|access denied\b|attention required\b|(?:please\s+)?enable javascript and cookies\b|sorry,? you have been blocked\b)/i;
-  const labels = blocks.filter(({ node, text }) => node.tagName !== "p" && wording.test(text));
+  const gateLabel =
+    /^(?:just a moment|(?:please\s+)?verify (?:that )?you are (?:a )?human(?: to (?:continue|proceed))?|checking your browser(?: before accessing [a-z\d.-]+)?|access denied|attention required|(?:please\s+)?enable javascript and cookies(?: to (?:continue|proceed))?|sorry,? you have been blocked)[\s.!…]*$/i;
+  const labels = blocks.filter(
+    ({ node, text }) => !["p", ...chrome].includes(node.tagName) && wording.test(text),
+  );
   const instruction =
     /^(?:please\s+)?(?:wait(?: while we (?:check|verify) your (?:browser|connection|identity))?|verify (?:that )?you are (?:a )?human(?: to (?:continue|proceed))?|complete (?:the )?verification(?: to (?:continue|proceed))?|enable javascript and cookies(?: to (?:continue|proceed))?)[\s.!…]*$/i;
   const instructions = blocks.filter(
     ({ node, text }) =>
-      node.tagName !== "title" &&
+      !["title", ...chrome].includes(node.tagName) &&
       instruction.test(text) &&
       !labels.some(
         (label) => label.node === node || label.text.toLowerCase() === text.toLowerCase(),
       ),
   );
-  if (!labels.length || !instructions.length) return false;
+  // Even short explanatory text is real evidence. A 120-character scoring floor
+  // is not permission to erase an ordinary guide's heading or supporting prose.
+  const explanatory = blocks.some(
+    ({ node, text }) =>
+      !["title", ...chrome].includes(node.tagName) &&
+      !gateLabel.test(text) &&
+      !instruction.test(text),
+  );
+  if (!labels.length || !instructions.length || explanatory) return false;
   let content = bodyText;
   for (const { node, text } of labels.filter(({ node }) => node.tagName !== "title")) {
-    // A container may start with a candidate and still contain real explanatory prose.
-    const cue = containers.includes(node.tagName) ? text.match(wording)?.[0] : text;
+    const cue = gateLabel.test(text) ? text : text.match(wording)?.[0];
     if (cue) content = content.replace(cue, "");
   }
   for (const item of instructions) content = content.replace(item.text, "");
-  // Keep substantive prose readable, using the same 120-character floor as HTML points.
+  // Do not mistake a large amount of remaining chrome text for a sparse gate.
   return content.replace(/\s+/g, " ").trim().length < 120;
 }
 const ok = (p?: Probe) => p?.status === 200 && !p.error && !botChallenge(p);
