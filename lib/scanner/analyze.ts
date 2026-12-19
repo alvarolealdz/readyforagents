@@ -112,20 +112,18 @@ function botChallenge(p?: Probe): boolean {
   // Brevity alone is not proof; it only bounds the sparse-gate fallback below.
   if (bodyText.length > 600) return false;
   const containers = ["body", "main", "section", "div"];
+  const blockTags = [...containers, "p", "h1", "h2", "h3", "h4", "h5", "h6"];
   const blocks = live
     .filter(
       (node) =>
-        containers.includes(node.tagName) ||
-        node.tagName === "p" ||
-        /^h[1-6]$/.test(node.tagName) ||
+        blockTags.includes(node.tagName) ||
         (node.tagName === "title" && node.parentNode?.nodeName === "head"),
     )
     .map((node) => ({
       node,
       text: containers.includes(node.tagName)
         ? node.childNodes
-            .filter((child) => "value" in child)
-            .map((child) => ("value" in child ? child.value : ""))
+            .map((child) => textOfExcluding(child, [...quotedTags, ...blockTags]))
             .join(" ")
             .replace(/\s+/g, " ")
             .trim()
@@ -136,7 +134,7 @@ function botChallenge(p?: Probe): boolean {
     /^(?:just a moment\b|(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser\b|access denied\b|attention required\b|(?:please\s+)?enable javascript and cookies\b|sorry,? you have been blocked\b)/i;
   const labels = blocks.filter(({ node, text }) => node.tagName !== "p" && wording.test(text));
   const instruction =
-    /^(?:please\s+)?(?:wait(?: while we (?:check|verify) your (?:browser|connection|identity))?|verify (?:that )?you are (?:a )?human(?: to (?:continue|proceed))?|complete (?:the )?verification(?: to (?:continue|proceed))?|enable javascript and cookies(?: to (?:continue|proceed))?)[.!…]*$/i;
+    /^(?:please\s+)?(?:wait(?: while we (?:check|verify) your (?:browser|connection|identity))?|verify (?:that )?you are (?:a )?human(?: to (?:continue|proceed))?|complete (?:the )?verification(?: to (?:continue|proceed))?|enable javascript and cookies(?: to (?:continue|proceed))?)[\s.!…]*$/i;
   const instructions = blocks.filter(
     ({ node, text }) =>
       node.tagName !== "title" &&

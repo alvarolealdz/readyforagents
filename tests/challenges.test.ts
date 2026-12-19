@@ -24,6 +24,18 @@ const guide = (heading = "Troubleshooting", title = "Public guide", extra = "") 
 describe("challenge responses are unavailable, not evidence of absence", () => {
   it.each([
     { label: "200 HTML challenge", response: challenge, status: "not-evaluable" },
+    ...[
+      "<div><span>Please wait.</span></div>",
+      "<div>Please <strong>wait</strong>.</div>",
+      "<p><span>Please wait</span>.</p>",
+    ].map((instruction) => ({
+      label: `200 gate with inline-marked instruction ${instruction}`,
+      response: {
+        ...challenge,
+        body: `<html><head><title>Example Security</title></head><body><h1>Checking your browser before accessing example.com</h1>${instruction}</body></html>`,
+      },
+      status: "not-evaluable",
+    })),
     ...[activeScript, activeForm].map((markup, index) => ({
       label: `200 active provider ${index === 0 ? "script" : "form"} without challenge wording`,
       response: {
