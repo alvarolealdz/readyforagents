@@ -285,8 +285,8 @@ export function analyze(
   const inlineCard = [p.aiCatalog, p.mcpCatalog].find((probe) =>
     catalogCardEntries(json(probe)).some((entry) => validServerCard(entry.data)),
   );
-  const mcpCard = [p.mcpCard, p.legacyMcpCard, p.linkedMcpCard].find((probe) =>
-    validServerCard(json(probe)),
+  const mcpCard = [p.mcpCard, p.legacyMcpCard, p.linkedMcpCard, p.secondaryLinkedMcpCard].find(
+    (probe) => validServerCard(json(probe)),
   );
   const mcp = inlineCard || mcpCard;
   const a2a = json(p.a2a);
@@ -477,6 +477,7 @@ export function analyze(
             p.mcpCard,
             p.legacyMcpCard,
             p.linkedMcpCard,
+            p.secondaryLinkedMcpCard,
           ],
         ),
         check(

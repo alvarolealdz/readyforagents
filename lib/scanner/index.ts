@@ -150,7 +150,7 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
         (e) => typeof e.url === "string",
       );
       if (secondary && typeof secondary.url === "string")
-        await get("linkedMcpCard", secondary.url, "application/mcp-server-card+json");
+        await get("secondaryLinkedMcpCard", secondary.url, "application/mcp-server-card+json");
     }
     return analyze(domain, observations, count, Date.now() - started);
   } finally {
