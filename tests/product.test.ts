@@ -1,0 +1,236 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { badgeSvg } from "../lib/badge";
+import { normalizeDomain } from "../lib/domain";
+import { exampleObservations, exampleProbe, exampleReport } from "../lib/example";
+import { generateFiles } from "../lib/generators";
+import { runScan } from "../lib/scan-service";
+import { scanDomain } from "../lib/scanner";
+import { analyze } from "../lib/scanner/analyze";
+import { isPublicAddress, safeGet, validateTarget } from "../lib/scanner/network";
+import { retrievalAllowed, sitemapLocations } from "../lib/scanner/parse";
+import { badgeToken, readBadgeToken } from "../lib/signed-badge";
+import { getStore, MemoryStore } from "../lib/store";
+import { blockScore, COOLDOWN_MS } from "../lib/types";
+
+afterEach(() => vi.unstubAllEnvs());
+describe("public target boundary", () => {
+  it.each([
+    "localhost",
+    "127.0.0.1",
+    "0x7f000001",
+    "2130706433",
+    "https://[::1]",
+    "http://public.com",
+    "https://user:pass@public.com",
+    "https://public.com:444",
+    "host.internal",
+    "metadata.google.internal",
+  ])("rejects %s", (input) => {
+    expect(() => normalizeDomain(input)).toThrow();
+  });
+  it("normalizes HTTPS domains, IDNs, paths and trailing dots", () => {
+    expect(normalizeDomain(" https://EXAMPLE.COM./docs?x=1 ")).toBe("example.com");
+    expect(normalizeDomain("münchen.de")).toBe("xn--mnchen-3ya.de");
+  });
+  it.each([
+    "0.0.0.0",
+    "10.1.2.3",
+    "100.100.100.200",
+    "100.64.0.1",
+    "127.0.0.1",
+    "169.254.169.254",
+    "172.16.0.1",
+    "192.168.0.1",
+    "192.0.2.1",
+    "198.18.0.1",
+    "198.51.100.1",
+    "203.0.113.1",
+    "224.0.0.1",
+    "255.255.255.255",
+    "::ffff:127.0.0.1",
+  ])("excludes reserved address %s", (address) => {
+    expect(isPublicAddress(address)).toBe(false);
+  });
+  it("accepts a public IPv4 address and never connects to a disallowed URL", async () => {
+    expect(isPublicAddress("1.1.1.1")).toBe(true);
+    expect(() => validateTarget("https://public.com:444/x")).toThrow();
+    expect(() => validateTarget(`https://public.com/${"x".repeat(2048)}`)).toThrow("length");
+    const result = await safeGet("https://127.0.0.1/private");
+    expect(result.status).toBe(0);
+    expect(result.error).toBeTruthy();
+  });
+});
+
+describe("rubric and structured discovery", () => {
+  it("has exactly four 25-point blocks, with score equal to visible checks", () => {
+    const report = exampleReport;
+    expect(report.blocks).toHaveLength(4);
+    expect(report.blocks.map((b) => b.checks.reduce((n, c) => n + c.max, 0))).toEqual([
+      25, 25, 25, 25,
+    ]);
+    expect(report.score).toBe(report.blocks.reduce((n, b) => n + blockScore(b), 0));
+    expect(report.blocks.map(blockScore)).toEqual([17, 21, 0, 12]);
+    expect(report.score).toBe(50);
+  });
+  it("awards 100 only when every supported structural signal is present", () => {
+    const p = exampleObservations();
+    p.home.body = p.home.body.replace(
+      "</body>",
+      '<form toolname="search" tooldescription="Search product docs"></form></body>',
+    );
+    p.llms = exampleProbe(
+      "/llms.txt",
+      "# Example\n\n> A real description.\n\n## Docs\n- [Docs](/docs)",
+    );
+    p.pricing = exampleProbe(
+      "/pricing.md",
+      "# Pricing\n\nFree plan.\n\n| Plan | Price |\n| --- | --- |\n| Free | $0 |",
+    );
+    p.mcpCard = exampleProbe(
+      "/.well-known/mcp/server-card.json",
+      JSON.stringify({
+        name: "Example",
+        version: "1.0.0",
+        remotes: [{ type: "streamable-http", url: "https://example.com/mcp" }],
+      }),
+      "application/json",
+    );
+    const card = JSON.parse(generateFiles(exampleReport)[2].content);
+    card.supportedInterfaces[0].url = "https://example.com/a2a";
+    p.a2a = exampleProbe("/.well-known/agent-card.json", JSON.stringify(card), "application/json");
+    p.apiCatalog = exampleProbe(
+      "/.well-known/api-catalog",
+      '{"linkset":[{"anchor":"https://example.com","service-desc":[{"href":"https://example.com/openapi.json"}]}]}',
+      "application/linkset+json",
+    );
+    p.oauth = exampleProbe(
+      "/.well-known/oauth-protected-resource",
+      '{"resource":"https://example.com"}',
+      "application/json",
+    );
+    p.x402 = exampleProbe(
+      "/.well-known/x402",
+      '{"x402Version":2,"resources":[{"url":"https://example.com/data"}]}',
+      "application/json",
+    );
+    const report = analyze("example.com", p, 24, 200, new Date(exampleReport.scannedAt));
+    expect(report.blocks.map(blockScore)).toEqual([25, 25, 25, 25]);
+    expect(report.score).toBe(100);
+  });
+  it("does not confuse HTML soft 404, invalid JSON or empty discovery declarations with protocols", () => {
+    const p = exampleObservations();
+    p.llms = exampleProbe("/llms.txt", "<html><h1>Not found</h1></html>", "text/html");
+    p.a2a = exampleProbe("/.well-known/agent-card.json", "{broken", "application/json");
+    p.aiCatalog = exampleProbe(
+      "/.well-known/ai-catalog.json",
+      '{"entries":[{"type":"application/mcp-server-card+json","url":"https://example.com/card"}]}',
+      "application/json",
+    );
+    const report = analyze("example.com", p);
+    expect(
+      report.blocks
+        .flatMap((b) => b.checks)
+        .filter((c) => ["llms", "a2a", "mcp"].includes(c.id))
+        .every((c) => c.points === 0),
+    ).toBe(true);
+  });
+  it("distinguishes missing from unavailable and expired security policy", () => {
+    const p = exampleObservations();
+    p.llms = { ...p.llms, status: 0, error: "Request timed out" };
+    p.security.body = "Contact: mailto:security@example.com\nExpires: 2020-01-01T00:00:00Z";
+    const checks = analyze("example.com", p).blocks.flatMap((b) => b.checks);
+    expect(checks.find((c) => c.id === "llms")?.status).toBe("not-evaluable");
+    expect(checks.find((c) => c.id === "security")?.points).toBe(0);
+  });
+  it("parses XML safely and respects agent-specific robots restrictions", () => {
+    expect(sitemapLocations("<urlset><url><loc>https://example.com/</loc></url></urlset>")).toEqual(
+      ["https://example.com/"],
+    );
+    expect(sitemapLocations("<urlset><bad></urlset>")).toBeNull();
+    expect(
+      retrievalAllowed("User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nDisallow: /"),
+    ).toBe(false);
+  });
+  it("uses a bounded offline request plan and fails if every check is unreachable", async () => {
+    const calls: string[] = [];
+    const report = await scanDomain("example.com", async (url) => {
+      calls.push(url);
+      return { url, status: 404, headers: {}, body: "" };
+    });
+    expect(report.requests).toBe(calls.length);
+    expect(calls.length).toBeLessThanOrEqual(24);
+    await expect(
+      scanDomain("example.com", async (url) => ({
+        url,
+        status: 0,
+        headers: {},
+        body: "",
+        error: "DNS failed",
+      })),
+    ).rejects.toThrow("could not reach");
+  });
+});
+
+describe("drafts, sharing and no-database lifecycle", () => {
+  it("keeps unknown facts as editable placeholders and does not implement an A2A endpoint", () => {
+    const files = generateFiles(exampleReport);
+    expect(files.map((f) => f.name)).toEqual(["llms.txt", "pricing.md", "agent-card.json"]);
+    expect(files[0].content).toContain("Base URL: https://example.com/");
+    expect(files[1].content).toContain("TODO: price and currency");
+    expect(files[2].content).toContain("REPLACE-WITH-REAL-A2A-ENDPOINT");
+    expect(JSON.parse(files[2].content).supportedInterfaces).toHaveLength(1);
+    expect(badgeSvg(100)).toContain("100/100");
+    expect(badgeSvg(null)).toContain("not scanned");
+  });
+  it("preserves a dated badge across cache loss and rejects wrong domains and expired badges", () => {
+    const badge = badgeToken(exampleReport);
+    expect(readBadgeToken(badge, "example.com", Date.parse(exampleReport.scannedAt))).toBe(
+      exampleReport.score,
+    );
+    expect(() => readBadgeToken(badge, "other.com")).toThrow();
+    expect(() => readBadgeToken(`${badge.slice(0, -1)}!`, "example.com")).toThrow();
+    expect(() =>
+      readBadgeToken(badge, "example.com", Date.parse(exampleReport.scannedAt) + 31 * 86400000),
+    ).toThrow("Expired");
+  });
+  it("requires an external production key, not the local development fallback", () => {
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("REPORT_SIGNING_KEY", "");
+    expect(() => badgeToken(exampleReport)).toThrow("not configured");
+    vi.stubEnv("REPORT_SIGNING_KEY", "test-fixture-key-at-least-32-characters");
+    expect(() => badgeToken(exampleReport)).not.toThrow();
+  });
+  it("caches cooldown results, prevents simultaneous same-domain scans and releases failed locks", async () => {
+    const time = Date.parse(exampleReport.scannedAt);
+    const store = new MemoryStore(() => time);
+    const scanner = vi.fn(async () => exampleReport);
+    const first = await runScan("example.com", "local", store, scanner);
+    expect(first.cached).toBe(false);
+    expect((await runScan("example.com", "local", store, scanner)).cached).toBe(true);
+    expect(scanner).toHaveBeenCalledTimes(1);
+    const second = new MemoryStore(() => time);
+    expect(await second.reserve("example.com", "local")).toBe("reserved");
+    expect(await second.reserve("example.com", "local")).toBe("busy");
+    await second.unlock("example.com");
+    const broken = vi.fn(async () => {
+      throw new Error("unreachable");
+    });
+    await expect(runScan("example.com", "local", second, broken)).rejects.toThrow("unreachable");
+    expect(await second.reserve("example.com", "local")).toBe("reserved");
+  });
+  it("enforces per-instance hourly limits and ten-minute cooldowns without pretending they survive cold starts", async () => {
+    let now = Date.parse(exampleReport.scannedAt);
+    const store = new MemoryStore(() => now);
+    for (let n = 0; n < 10; n++)
+      expect(await store.reserve(`domain${n}.com`, "one-ip")).toBe("reserved");
+    expect(await store.reserve("other.com", "one-ip")).toBe("limited");
+    const cached = new MemoryStore(() => now);
+    await cached.save(exampleReport);
+    expect(await cached.reserve("example.com", "ip")).toBe("cached");
+    now += COOLDOWN_MS + 1;
+    expect(await cached.reserve("example.com", "ip")).toBe("reserved");
+    expect(await new MemoryStore(() => now).get("example.com")).toBeNull();
+    vi.stubEnv("VERCEL", "1");
+    expect(getStore()).toBeInstanceOf(MemoryStore);
+  });
+});

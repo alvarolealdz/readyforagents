@@ -1,0 +1,129 @@
+import { type DefaultTreeAdapterMap, parse } from "parse5";
+import { SaxesParser } from "saxes";
+
+type Node = DefaultTreeAdapterMap["node"];
+type Element = DefaultTreeAdapterMap["element"];
+export const attr = (element: Element, name: string) =>
+  element.attrs.find((a) => a.name === name)?.value ?? "";
+export function elements(html: string): Element[] {
+  const found: Element[] = [];
+  const stack: Node[] = [parse(html)];
+  while (stack.length) {
+    const node = stack.pop();
+    if (!node) continue;
+    if ("tagName" in node) found.push(node);
+    if ("childNodes" in node) stack.push(...node.childNodes.slice().reverse());
+  }
+  return found;
+}
+export function textOf(node: Node): string {
+  const out: string[] = [];
+  const stack = [node];
+  while (stack.length) {
+    const current = stack.pop();
+    if (!current) continue;
+    if (
+      "tagName" in current &&
+      ["script", "style", "noscript", "template", "svg"].includes(current.tagName)
+    )
+      continue;
+    if ("value" in current) out.push(current.value);
+    if ("childNodes" in current) stack.push(...current.childNodes.slice().reverse());
+  }
+  return out.join(" ").replace(/\s+/g, " ").trim();
+}
+export function scriptText(element: Element): string {
+  return element.childNodes.map((node) => ("value" in node ? node.value : "")).join("");
+}
+export function jsonObject(body: string): Record<string, unknown> | null {
+  try {
+    const value: unknown = JSON.parse(body);
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+export function sitemapLocations(body: string): string[] | null {
+  if (/<!DOCTYPE|<!ENTITY/i.test(body)) return null;
+  let valid = true;
+  let root = "";
+  let inLoc = false;
+  let location = "";
+  const urls: string[] = [];
+  const parser = new SaxesParser({ xmlns: true });
+  parser.on("error", () => {
+    valid = false;
+  });
+  parser.on("opentag", (tag) => {
+    if (!root) root = tag.local;
+    if (tag.local === "loc") {
+      inLoc = true;
+      location = "";
+    }
+  });
+  parser.on("text", (text) => {
+    if (inLoc) location += text;
+  });
+  parser.on("closetag", (tag) => {
+    if (tag.local === "loc") {
+      if (urls.length < 30) urls.push(location.trim());
+      inLoc = false;
+    }
+  });
+  try {
+    parser.write(body).close();
+  } catch {
+    return null;
+  }
+  return valid && ["urlset", "sitemapindex"].includes(root) && urls.length > 0 ? urls : null;
+}
+
+export function cleanMarkdown(body: string): boolean {
+  return (
+    !/<(?:!doctype|html|head|body)\b/i.test(body) &&
+    /^#\s+\S/m.test(body) &&
+    body.trim().length >= 30
+  );
+}
+
+export function retrievalAllowed(body: string): boolean {
+  const groups: { agents: string[]; allow: string[]; disallow: string[] }[] = [];
+  let group = { agents: [] as string[], allow: [] as string[], disallow: [] as string[] };
+  let rules = false;
+  for (const line of body.split(/\r?\n/)) {
+    const match = line
+      .replace(/#.*$/, "")
+      .trim()
+      .match(/^([\w-]+)\s*:\s*(.*)$/);
+    if (!match) continue;
+    const [, key, raw] = match;
+    const value = raw.trim();
+    if (key.toLowerCase() === "user-agent") {
+      if (rules) {
+        groups.push(group);
+        group = { agents: [], allow: [], disallow: [] };
+        rules = false;
+      }
+      group.agents.push(value.toLowerCase());
+    } else if (["allow", "disallow"].includes(key.toLowerCase())) {
+      rules = true;
+      group[key.toLowerCase() as "allow" | "disallow"].push(value);
+    }
+  }
+  groups.push(group);
+  return ["oai-searchbot", "claude-searchbot", "perplexitybot"].every((bot) => {
+    const specific = groups.filter((g) =>
+      g.agents.some((agent) => agent !== "*" && bot.includes(agent)),
+    );
+    const applicable = specific.length ? specific : groups.filter((g) => g.agents.includes("*"));
+    const allowsRoot = applicable.some((g) => g.allow.includes("/"));
+    return (
+      allowsRoot ||
+      !applicable.some((g) =>
+        g.disallow.some((path) => path === "/" || path === "/*" || path === "/*$"),
+      )
+    );
+  });
+}

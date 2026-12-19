@@ -1,0 +1,4 @@
+Contact: https://github.com/alvarolealdz
+Expires: 2027-12-01T00:00:00Z
+Canonical: https://readyforagents.dev/.well-known/security.txt
+Preferred-Languages: en, es

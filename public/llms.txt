@@ -1,0 +1,20 @@
+# Ready for Agents
+
+> A free, no-signup public website scanner. It scores observable agent-readiness signals in four 25-point blocks and generates editable file drafts. It is not a security audit or protocol certification.
+
+Base URL: https://readyforagents.dev/
+
+## Product
+
+- [Product overview](index.md): Scope, limits and what the scanner returns.
+- [Free pricing](pricing.md): No paid plans or accounts in v1.
+
+## Documentation
+
+- [Scoring methodology](methodology): Exact rubric, sources and limitations.
+- [Privacy and data](privacy): Public reports, retention and usage measurement.
+- [Example report](example): Clearly labeled illustrative fixture, not a live scan.
+
+## Support
+
+- [Source and issue tracker](https://github.com/alvarolealdz/readyforagents): Bugs and public-domain data requests. Never post secrets.
