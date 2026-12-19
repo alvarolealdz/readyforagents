@@ -143,7 +143,8 @@ function botChallenge(p?: Probe): boolean {
       .toLowerCase()
       .replace(/^please\s+/, "")
       .replace(/[\s.!…]+$/, "");
-    // Politeness, articles and destination/purpose clauses do not add evidence.
+    // Only complete gate phrases share a key despite polite or expanded wording.
+    if (!gateLabel.test(cue)) return cue;
     if (/^verify (?:that )?you are (?:a )?human\b/.test(cue)) return "human-verification";
     if (/^checking your browser\b/.test(cue)) return "browser-check";
     if (/^enable javascript and cookies\b/.test(cue)) return "browser-features";

@@ -98,6 +98,17 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
       status: "not-evaluable",
     },
     {
+      label: "200 denied gate despite a descriptive browser-check title",
+      response: {
+        ...challenge,
+        body: cuePage("Access denied", "Checking your browser...").replace(
+          "<title>Public guide</title>",
+          "<title>Checking your browser settings</title>",
+        ),
+      },
+      status: "not-evaluable",
+    },
+    {
       label: "200 denied page with a standalone browser-check message",
       response: {
         ...challenge,
