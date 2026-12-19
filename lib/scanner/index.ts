@@ -1,7 +1,7 @@
 import { normalizeDomain } from "../domain";
 import type { Probe, Report, Requester } from "../types";
 import { analyze, catalogCardEntries, type Observations } from "./analyze";
-import { safeGet } from "./network";
+import { safeGet, validateTarget } from "./network";
 import { attr, elements, jsonObject } from "./parse";
 
 export const MAX_REQUESTS = 24;
@@ -23,8 +23,9 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
     count++;
   };
   const get = async (key: string, path: string, accept = "*/*") => {
-    const url = new URL(path, origin).href;
+    let url = "";
     try {
+      url = validateTarget(new URL(path, origin).href).href;
       let probe: Probe;
       if (request) {
         consume();
