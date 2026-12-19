@@ -78,6 +78,17 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
       response: { ...challenge, body: cuePage("Verify you are human", "Please wait.") },
       status: "not-evaluable",
     },
+    ...[
+      ["Verify you are human", "Please verify that you are a human to continue."],
+      ["Checking your browser", "Checking your browser before accessing example.com."],
+    ].map(([heading, instruction]) => ({
+      label: `200 branded gate with repeated cues and a distinct wait: ${heading}`,
+      response: {
+        ...challenge,
+        body: cuePage(heading, instruction).replace("</article>", "<p>Please wait.</p></article>"),
+      },
+      status: "not-evaluable",
+    })),
     {
       label: "200 denied page with verification instructions below the heading",
       response: {

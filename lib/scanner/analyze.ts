@@ -151,10 +151,11 @@ function botChallenge(p?: Probe): boolean {
   };
   const instruction =
     /^(?:please\s+)?(?:wait(?: while we (?:check|verify) your (?:browser|connection|identity))?|checking your browser(?: before accessing [a-z\d.-]+)?|verify (?:that )?you are (?:a )?human(?: to (?:continue|proceed))?|complete (?:the )?verification(?: to (?:continue|proceed))?|enable javascript and cookies(?: to (?:continue|proceed))?)[\s.!…]*$/i;
-  const instructions = blocks.filter(
+  const instructionBlocks = blocks.filter(
+    ({ node, text }) => !["title", ...chrome].includes(node.tagName) && instruction.test(text),
+  );
+  const instructions = instructionBlocks.filter(
     ({ node, text }) =>
-      !["title", ...chrome].includes(node.tagName) &&
-      instruction.test(text) &&
       !labels.some((label) => label.node === node || cueKey(label.text) === cueKey(text)),
   );
   // Even short explanatory text is real evidence. A 120-character scoring floor
@@ -171,7 +172,9 @@ function botChallenge(p?: Probe): boolean {
     const cue = gateLabel.test(text) ? text : text.match(wording)?.[0];
     if (cue) content = content.replace(cue, "");
   }
-  for (const item of instructions) content = content.replace(item.text, "");
+  for (const item of instructionBlocks) {
+    if (!labels.some((label) => label.node === item.node)) content = content.replace(item.text, "");
+  }
   // Do not mistake a large amount of remaining chrome text for a sparse gate.
   return content.replace(/\s+/g, " ").trim().length < 120;
 }
