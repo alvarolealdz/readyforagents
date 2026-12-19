@@ -76,10 +76,19 @@ function botChallenge(p?: Probe): boolean {
   return elements(prefix)
     .filter(
       (node) =>
-        node.tagName === "body" ||
-        (node.tagName === "title" && node.parentNode?.nodeName === "head"),
+        node.namespaceURI === "http://www.w3.org/1999/xhtml" &&
+        (node.tagName === "body" ||
+          node.tagName === "h1" ||
+          (node.tagName === "title" && node.parentNode?.nodeName === "head")),
     )
-    .some((node) => message.test(textOf(node)));
+    .some((node) => {
+      let parent = node.parentNode;
+      while (parent && "tagName" in parent) {
+        if (parent.tagName === "svg") return false;
+        parent = parent.parentNode;
+      }
+      return message.test(textOf(node));
+    });
 }
 const ok = (p?: Probe) => p?.status === 200 && !p.error && !botChallenge(p);
 const isText = (p?: Probe) =>

@@ -6,7 +6,7 @@ import { exampleObservations, exampleProbe } from "../lib/example";
 import { scanDomain } from "../lib/scanner";
 import { analyze, validMarkdown } from "../lib/scanner/analyze";
 import type { Probe, Report } from "../lib/types";
-import { challengePage, remoteCard } from "./fixtures";
+import { brandedChallengePage, challengePage, remoteCard } from "./fixtures";
 
 const explanation =
   "A bot challenge prevented us from evaluating the response. This does not show that the signal is absent.";
@@ -18,6 +18,11 @@ const card = exampleProbe("/card", JSON.stringify(remoteCard), "application/json
 describe("challenge responses are unavailable, not evidence of absence", () => {
   it.each([
     { label: "200 HTML challenge", response: challenge, status: "not-evaluable" },
+    {
+      label: "200 branded HTML challenge with a neutral page title",
+      response: { ...challenge, body: brandedChallengePage },
+      status: "not-evaluable",
+    },
     {
       label: "200 complete HTML challenge mislabeled as JSON",
       response: { ...challenge, headers: { "content-type": "application/json" } },
@@ -96,7 +101,7 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     const p = exampleObservations();
     p.home.body = p.home.body.replace(
       "<h1>Example Product</h1>",
-      '<svg xmlns="http://www.w3.org/2000/svg"><title>Access denied</title><path d="M0 0"/></svg><h1>Example Product</h1>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><title>Access denied</title><foreignObject><h1>Access denied</h1></foreignObject><path d="M0 0"/></svg><h1>Example Product</h1>',
     );
     const report = analyze("example.com", p);
     expect(check(report, "html")?.points).toBe(5);
