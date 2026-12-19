@@ -10,7 +10,7 @@ export const exampleProbe = (path: string, body: string, type = "text/plain"): P
 export function exampleObservations(): Observations {
   const home = exampleProbe(
     "/",
-    '<!doctype html><html><head><title>Example Product</title><meta name="description" content="An illustrative product for demonstrating the readiness report."><link rel="describedby" href="/llms.txt"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Example Product"}</script></head><body><h1>Example Product</h1><p>A fictional product for a demonstration report. This is fixture content, not a live observation of example.com. We use these examples to show how public signals, recommendations and file editors appear in the product.</p><a href="/docs">Documentation</a><a href="/pricing">Pricing</a><a href="/blog">Blog</a></body></html>',
+    '<!doctype html><html><head><title>Example Product</title><meta name="description" content="An illustrative product for demonstrating the public signal report."><link rel="describedby" href="/llms.txt"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Example Product"}</script></head><body><h1>Example Product</h1><p>A fictional product for a demonstration report. This is fixture content, not a live observation of example.com. We use these examples to show how public signals, recommendations and file editors appear in the product.</p><a href="/docs">Documentation</a><a href="/pricing">Pricing</a><a href="/blog">Blog</a></body></html>',
     "text/html",
   );
   home.headers["strict-transport-security"] = "max-age=31536000";

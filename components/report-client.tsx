@@ -89,7 +89,7 @@ export function ReportClient({ domain, production }: { domain: string; productio
       ) : (
         <output aria-live="polite">
           <span className="spinner" aria-hidden="true" />
-          <p>Checking discovery, content, protocols and trust. Usually under 10 seconds.</p>
+          <p>Checking public signals. The network scan has an eight-second limit.</p>
         </output>
       )}
       <p>Read-only public HTTPS. No account required.</p>

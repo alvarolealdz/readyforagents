@@ -9,7 +9,7 @@ export function Generator({ report }: { report: Report }) {
   const allFiles = generateFiles(report);
   const checks = report.blocks.flatMap((b) => b.checks);
   const ids = ["llms", "pricing", "a2a"];
-  const missing = allFiles.filter(
+  const suggested = allFiles.filter(
     (_file, i) => checks.find((c) => c.id === ids[i])?.status === "fail",
   );
   const [files, setFiles] = useState<GeneratedFile[]>([]);
@@ -17,7 +17,7 @@ export function Generator({ report }: { report: Report }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const file = files[active];
   function generate(useAll = false) {
-    const templates = useAll || !missing.length ? allFiles : missing;
+    const templates = useAll || !suggested.length ? allFiles : suggested;
     // Adding templates or repeating Generate must never discard an edited draft.
     setFiles((current) => [
       ...current,
@@ -42,13 +42,11 @@ export function Generator({ report }: { report: Report }) {
       <div className="section-heading">
         <div>
           <span className="eyebrow">FROM CHECK TO CHANGE</span>
-          <h2 id="files-title">Fill the gaps. Keep control.</h2>
+          <h2 id="files-title">Review and edit file drafts.</h2>
           <p>Editable drafts from the metadata we found. No AI calls, no invented prices.</p>
         </div>
         <button type="button" className="button button-primary" onClick={() => generate()}>
-          {missing.length
-            ? `Generate ${missing.length} missing ${missing.length === 1 ? "file" : "files"}`
-            : "Generate file templates"}{" "}
+          {suggested.length ? "Generate suggested drafts" : "Generate file templates"}{" "}
           <span aria-hidden="true">↓</span>
         </button>
       </div>

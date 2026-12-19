@@ -11,6 +11,7 @@ import { retrievalAllowed, sitemapLocations } from "../lib/scanner/parse";
 import { badgeToken, readBadgeToken } from "../lib/signed-badge";
 import { getStore, MemoryStore } from "../lib/store";
 import { blockScore, COOLDOWN_MS } from "../lib/types";
+import { paymentRequired, remoteCard } from "./fixtures";
 
 afterEach(() => vi.unstubAllEnvs());
 describe("public target boundary", () => {
@@ -121,14 +122,11 @@ describe("rubric and structured discovery", () => {
     );
     p.mcpCard = exampleProbe(
       "/.well-known/mcp/server-card.json",
-      JSON.stringify({
-        name: "Example",
-        version: "1.0.0",
-        remotes: [{ type: "streamable-http", url: "https://example.com/mcp" }],
-      }),
+      JSON.stringify(remoteCard),
       "application/json",
     );
     const card = JSON.parse(generateFiles(exampleReport)[2].content);
+    card.version = "1.0.0";
     card.supportedInterfaces[0].url = "https://example.com/a2a";
     p.a2a = exampleProbe("/.well-known/agent-card.json", JSON.stringify(card), "application/json");
     p.apiCatalog = exampleProbe(
@@ -146,6 +144,13 @@ describe("rubric and structured discovery", () => {
       '{"x402Version":2,"resources":[{"url":"https://example.com/data"}]}',
       "application/json",
     );
+    p.paidResource = {
+      ...exampleProbe("/data", "Payment required"),
+      status: 402,
+      headers: {
+        "payment-required": Buffer.from(JSON.stringify(paymentRequired)).toString("base64"),
+      },
+    };
     const report = analyze("example.com", p, 24, 200, new Date(exampleReport.scannedAt));
     expect(report.blocks.map(blockScore)).toEqual([25, 25, 25, 25]);
     expect(report.score).toBe(100);

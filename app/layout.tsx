@@ -10,11 +10,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://readyforagents.dev"),
   title: {
-    default: "Ready for Agents — Check your website’s agent readiness",
+    default: "Ready for Agents — Check your website’s public agent signals",
     template: "%s · Ready for Agents",
   },
   description:
-    "Check your public website’s agent readiness in four transparent blocks. Get a 0–100 score, editable agent files and a shareable report. Free, no signup.",
+    "See which public discovery files, readable pages and protocol metadata we detect. Get a 0–100 checklist score, editable drafts and a shareable report. Free, no signup.",
   openGraph: { type: "website", siteName: "Ready for Agents", locale: "en_US" },
   twitter: { card: "summary" },
 };

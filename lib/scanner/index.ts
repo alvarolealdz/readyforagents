@@ -2,15 +2,13 @@ import { normalizeDomain } from "../domain";
 import type { Probe, Report, Requester } from "../types";
 import {
   analyze,
-  catalogCardEntries,
   json,
   type Observations,
-  validAgentCard,
   validMarkdown,
   validOAuthMetadata,
-  validServerCard,
   validSitemap,
 } from "./analyze";
+import { catalogCardEntries, validAgentCard, validServerCard } from "./declarations";
 import { safeGet, validateTarget } from "./network";
 import { attr, elements } from "./parse";
 
@@ -70,7 +68,7 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
       ["pricing", "/pricing.md"],
       ["aiCatalog", "/.well-known/ai-catalog.json"],
       ["a2a", "/.well-known/agent-card.json"],
-      ["apiCatalog", "/.well-known/api-catalog"],
+      ["apiCatalog", "/.well-known/api-catalog", "application/linkset+json"],
       ["oauth", "/.well-known/oauth-protected-resource"],
       ["security", "/.well-known/security.txt"],
       ["x402", "/.well-known/x402"],

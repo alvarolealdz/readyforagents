@@ -1,6 +1,12 @@
 import type { Block, Check, Probe, Report, SiteMetadata } from "../types";
 import { COOLDOWN_MS, scoreBand } from "../types";
 import {
+  catalogCardEntries,
+  validAgentCard,
+  validPaymentRequired,
+  validServerCard,
+} from "./declarations";
+import {
   attr,
   cleanMarkdown,
   elements,
@@ -18,17 +24,42 @@ export const SOURCES = {
   sitemap: "https://www.sitemaps.org/protocol.html",
   llms: "https://llmstxt.org/",
   links: "https://www.rfc-editor.org/rfc/rfc8288",
-  pricing:
-    "https://github.com/ItamarZand88/awesome-agent-conventions/tree/main/conventions/pricing-md",
+  pricing: "https://resend.com/pricing.md",
   schema: "https://schema.org/SoftwareApplication",
   mcp: "https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md",
-  a2a: "https://a2a-protocol.org/latest/specification/",
-  api: "https://www.rfc-editor.org/rfc/rfc9727",
-  webmcp: "https://webmachinelearning.github.io/webmcp/",
+  a2a: "https://a2a-protocol.org/v1.0.0/specification/",
+  api: "https://www.rfc-editor.org/rfc/rfc9727#section-4",
+  webmcp: "https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md",
   tls: "https://www.rfc-editor.org/rfc/rfc6797",
   oauth: "https://www.rfc-editor.org/rfc/rfc9728",
   security: "https://www.rfc-editor.org/rfc/rfc9116",
   x402: "https://github.com/x402-foundation/x402/blob/main/specs/x402-specification-v2.md",
+  x402Discovery:
+    "https://datatracker.ietf.org/doc/html/draft-hawkins-x402-dns-discovery-03#section-4",
+};
+const sourceLabels: Record<string, string> = {
+  robots: "RFC 9309",
+  sitemap: "Sitemaps protocol",
+  pricing: "Published example",
+  mcp: "Server Card discovery draft",
+  a2a: "A2A 1.0 specification",
+  api: "RFC 9727 §4",
+  webmcp: "Declarative explainer",
+  oauth: "RFC 9728",
+  security: "RFC 9116",
+  payments: "x402 v2 specification",
+};
+const additionalSources: Record<string, { label: string; url: string }[]> = {
+  robots: [{ label: "Content Signals", url: SOURCES.signals }],
+  mcp: [
+    {
+      label: "Server Card schema",
+      url: "https://github.com/modelcontextprotocol/ext-server-card/blob/main/schema.json",
+    },
+  ],
+  api: [{ label: "OpenAPI specification", url: "https://spec.openapis.org/oas/latest.html" }],
+  webmcp: [{ label: "Community Group draft", url: "https://webmachinelearning.github.io/webmcp/" }],
+  oauth: [{ label: "RFC 8414", url: "https://www.rfc-editor.org/rfc/rfc8414" }],
 };
 const ok = (p?: Probe) => p?.status === 200 && !p.error;
 const isText = (p?: Probe) =>
@@ -48,9 +79,6 @@ export function validOAuthMetadata(p?: Probe) {
 }
 const unreadable = (p?: Probe) =>
   !!p && (!!p.error || p.status === 0 || (p.status >= 400 && ![404, 410].includes(p.status)));
-// A denial, throttling or outage cannot establish that an optional signal is absent.
-const unavailable = (probes: (Probe | undefined)[]) =>
-  probes.some(unreadable) || probes.every((p) => !p);
 const evidence = (p?: Probe) =>
   !p
     ? "Not requested within the scan budget."
@@ -67,14 +95,18 @@ function check(
   fix: string,
   source: string,
   probes: (Probe | undefined)[],
-  note?: string,
+  headersOnly = false,
 ): Check {
+  // An HTTP denial hides a document, but its received headers can still be inspected.
+  const notEvaluable = probes.filter((p) =>
+    headersOnly ? !!p && (!!p.error || p.status === 0) : unreadable(p),
+  );
   const status: Check["status"] =
     points === max
       ? "pass"
       : points > 0
         ? "partial"
-        : unavailable(probes)
+        : notEvaluable.length || probes.every((p) => !p)
           ? "not-evaluable"
           : "fail";
   return {
@@ -83,80 +115,23 @@ function check(
     max,
     points,
     status,
-    evidence: detail,
+    evidence:
+      (status === "partial" || status === "not-evaluable") && notEvaluable.length
+        ? `${detail} Could not evaluate these sampled sources: ${[
+            ...new Set(notEvaluable.map((p) => `${p?.url || "Requested URL"} (${evidence(p)})`)),
+          ].join("; ")}.`
+        : detail,
     fix:
       status === "not-evaluable"
         ? "This check could not be read reliably. Review access restrictions or retry later before changing your site."
-        : note
-          ? `${fix} ${note}`
-          : fix,
+        : fix,
     source,
+    sourceLabel: sourceLabels[id] ?? "Specification / proposal",
+    additionalSources: additionalSources[id],
     url:
-      (status === "not-evaluable" ? probes.find((p) => p?.url && unreadable(p)) : undefined)?.url ??
+      (status === "not-evaluable" ? notEvaluable.find((p) => p?.url) : undefined)?.url ??
       probes.find((p) => p?.url)?.url,
   };
-}
-
-export function validAgentCard(value: Record<string, unknown> | null): boolean {
-  return (
-    !!value &&
-    typeof value.name === "string" &&
-    !!value.name.trim() &&
-    typeof value.description === "string" &&
-    !!value.description.trim() &&
-    typeof value.version === "string" &&
-    Array.isArray(value.supportedInterfaces) &&
-    value.supportedInterfaces.length > 0 &&
-    value.supportedInterfaces.every((item: unknown) => {
-      if (!item || typeof item !== "object") return false;
-      const entry = item as Record<string, unknown>;
-      return (
-        typeof entry.url === "string" &&
-        /^https:\/\//.test(entry.url) &&
-        ["JSONRPC", "HTTP+JSON", "GRPC"].includes(String(entry.protocolBinding)) &&
-        typeof entry.protocolVersion === "string"
-      );
-    }) &&
-    !!value.capabilities &&
-    typeof value.capabilities === "object" &&
-    Array.isArray(value.defaultInputModes) &&
-    value.defaultInputModes.length > 0 &&
-    Array.isArray(value.defaultOutputModes) &&
-    value.defaultOutputModes.length > 0 &&
-    Array.isArray(value.skills) &&
-    value.skills.length > 0 &&
-    value.skills.every((s: unknown) => {
-      const skill = s as Record<string, unknown> | null;
-      return (
-        skill &&
-        ["id", "name", "description"].every(
-          (key) => typeof skill[key] === "string" && !!skill[key],
-        ) &&
-        Array.isArray(skill.tags)
-      );
-    })
-  );
-}
-export function validServerCard(value: unknown): boolean {
-  if (!value || typeof value !== "object") return false;
-  const card = value as Record<string, unknown>;
-  return (
-    typeof card.name === "string" &&
-    typeof card.version === "string" &&
-    ((Array.isArray(card.remotes) && card.remotes.length > 0) ||
-      (Array.isArray(card.packages) && card.packages.length > 0))
-  );
-}
-export function catalogCardEntries(
-  value: Record<string, unknown> | null,
-): Record<string, unknown>[] {
-  if (!Array.isArray(value?.entries)) return [];
-  return value.entries.filter(
-    (entry: unknown) =>
-      entry &&
-      typeof entry === "object" &&
-      (entry as Record<string, unknown>).type === "application/mcp-server-card+json",
-  ) as Record<string, unknown>[];
 }
 
 export function metadataFrom(probes: Observations, domain: string): SiteMetadata {
@@ -295,9 +270,12 @@ export function analyze(
     return (
       card &&
       typeof card.name === "string" &&
+      !!card.name.trim() &&
       typeof card.description === "string" &&
+      !!card.description.trim() &&
       Array.isArray(card.skills) &&
-      (typeof card.url === "string" || Array.isArray(card.supportedInterfaces))
+      ((typeof card.url === "string" && !!card.url.trim()) ||
+        (Array.isArray(card.supportedInterfaces) && card.supportedInterfaces.length > 0))
     );
   });
   const api = json(p.apiCatalog);
@@ -329,10 +307,12 @@ export function analyze(
   for (const probe of Object.values(p)) {
     if (probe.status !== 402 || !probe.headers["payment-required"]) continue;
     try {
-      const value = jsonObject(
-        Buffer.from(probe.headers["payment-required"], "base64").toString("utf8"),
-      );
-      if (value?.x402Version === 2 && Array.isArray(value.accepts) && value.accepts.length > 0) {
+      const encoded = probe.headers["payment-required"];
+      if (encoded.length > 32_768 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) continue;
+      const decoded = Buffer.from(encoded, "base64");
+      if (decoded.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "")) continue;
+      const value = jsonObject(decoded.toString("utf8"));
+      if (validPaymentRequired(value)) {
         paymentHeader = true;
         paymentProbe = probe;
       }
@@ -341,22 +321,18 @@ export function analyze(
     }
   }
   const x402 = json(p.x402);
-  const paymentDraft =
-    x402?.x402Version === 2 &&
-    ((Array.isArray(x402.resources) && x402.resources.length > 0) ||
-      (Array.isArray(x402.accepts) && x402.accepts.length > 0));
   const blocks: Block[] = [
     {
       id: "discovery",
       label: "Discovery",
-      description: "Can agents find your entry points?",
+      description: "Discovery files and links",
       checks: [
         check(
           "robots",
           "Robots & content signals",
           8,
           (retrieval ? 4 : 0) + (signals ? 4 : 0),
-          `${evidence(robots)}. Retrieval access: ${retrieval ? "no blanket block detected" : "not established"}. Content-Signal: ${signals ? "found" : "not found"}.`,
+          `${evidence(robots)}. Sampled robots rules: ${retrieval ? "User-agent line and no blanket restriction detected for OAI-SearchBot, Claude-SearchBot or PerplexityBot" : "no qualifying rules detected"}. Content-Signal preference: ${signals ? "detected" : "not detected"}. This does not establish whether a crawler can fetch a particular URL.`,
           "Publish text/plain robots.txt with explicit retrieval policy and Content-Signal preferences. Access preferences are your choice, not a security flaw.",
           SOURCES.robots,
           [robots],
@@ -366,8 +342,10 @@ export function analyze(
           "XML sitemap",
           5,
           sitemap ? 5 : 0,
-          sitemap ? `Valid sitemap at ${sitemap.url}` : evidence(p.sitemap),
-          "Publish a valid XML sitemap or declare one in robots.txt.",
+          sitemap
+            ? "Sitemap-shaped XML with a urlset or sitemapindex root and a loc element detected."
+            : `${evidence(p.sitemap)}. No matching sitemap shape detected.`,
+          "Publish an XML sitemap following the Sitemaps protocol, or declare its location in robots.txt. This scan does not validate every entry.",
           SOURCES.sitemap,
           [sitemap, p.sitemap, p.declaredSitemap],
         ),
@@ -398,7 +376,7 @@ export function analyze(
     {
       id: "content",
       label: "Content for agents",
-      description: "Can agents read what you offer?",
+      description: "Public content",
       checks: [
         check(
           "markdown",
@@ -414,13 +392,13 @@ export function analyze(
         ),
         check(
           "pricing",
-          "Machine-readable pricing",
+          "Pricing in Markdown",
           8,
           pricingFull ? 8 : pricePartial ? 4 : 0,
           pricingFull
-            ? "Structured /pricing.md detected."
+            ? "pricing.md with a heading and a table-like row, currency amount or the word ‘free’ detected. Commercial terms not verified."
             : pricePartial
-              ? "Pricing text detected in linked SSR pricing page; no structured pricing.md."
+              ? "Price-like text detected on a linked pricing page. No qualifying pricing.md detected. Commercial terms not verified."
               : evidence(pricing),
           "Publish /pricing.md with real plans, prices, billing periods and limits; keep it in sync with your pricing page.",
           SOURCES.pricing,
@@ -457,7 +435,7 @@ export function analyze(
     {
       id: "protocols",
       label: "Protocols / Tools",
-      description: "Can agents discover ways to act?",
+      description: "Protocol declarations",
       checks: [
         check(
           "mcp",
@@ -465,9 +443,9 @@ export function analyze(
           10,
           mcp ? 10 : 0,
           mcp
-            ? "MCP server card with name, version and connection metadata found (discovery only)."
-            : "No usable MCP server card found in checked catalogs or draft card paths.",
-          "Advertise a real MCP server card in an AI catalog. This is read-only discovery, not a connection or tool execution test.",
+            ? "Remote MCP Server Card metadata detected. Connection not tested."
+            : "No remote MCP Server Card detected at the locations checked.",
+          "If you operate a remote MCP server, link its card from /.well-known/ai-catalog.json using the draft AI Catalog format.",
           SOURCES.mcp,
           [
             mcpCard,
@@ -486,9 +464,9 @@ export function analyze(
           8,
           validAgentCard(a2a) ? 8 : a2aPartial ? 4 : 0,
           validAgentCard(a2a)
-            ? "A2A v1-style required fields, interfaces and skills found."
+            ? "A2A 1.0 card shape detected at /.well-known/agent-card.json. Endpoint not tested."
             : a2aPartial
-              ? "Legacy or incomplete agent card; review migration to supportedInterfaces."
+              ? "Recognizable legacy or incomplete A2A metadata detected. Full-points recognition covers A2A 1.0 JSONRPC, HTTP+JSON and GRPC interfaces only; other bindings are not classified as invalid. Endpoint not tested."
               : evidence(p.a2a),
           "Describe an existing A2A agent at /.well-known/agent-card.json. A generated template does not create an agent.",
           SOURCES.a2a,
@@ -500,10 +478,10 @@ export function analyze(
           4,
           apiCatalog || hasOpenapi ? 4 : 0,
           apiCatalog
-            ? "API catalog linkset found."
+            ? "JSON response with a nonempty linkset detected. Full linkset not validated."
             : hasOpenapi
-              ? "Linked OpenAPI JSON with paths found."
-              : "No valid API catalog or linked OpenAPI JSON detected.",
+              ? "Linked JSON with OpenAPI markers and paths detected. Full schema not validated."
+              : "No nonempty catalog linkset or linked JSON with OpenAPI markers and paths detected.",
           "Publish an RFC 9727 API catalog or Link: <schema-url>; rel=service-desc. YAML-only schemas are not parsed in v1.",
           SOURCES.api,
           [apiCatalog ? p.apiCatalog : hasOpenapi ? p.openapi : undefined, p.apiCatalog, p.openapi],
@@ -514,9 +492,9 @@ export function analyze(
           3,
           webmcp ? 3 : 0,
           webmcp
-            ? "Form with toolname and tooldescription detected."
+            ? "Initial-HTML form with toolname and tooldescription detected. Tool behavior not tested."
             : "No declarative tool form detected in initial HTML.",
-          "WebMCP is an emerging draft. Imperative document.modelContext is not evaluable without browser JavaScript in v1.",
+          "This form shape comes from the separate WebMCP declarative explainer. We cannot evaluate document.modelContext or tool behavior without running JavaScript.",
           SOURCES.webmcp,
           [root],
         ),
@@ -525,7 +503,7 @@ export function analyze(
     {
       id: "trust",
       label: "Trust / Payments",
-      description: "Are trust and payment signals explicit?",
+      description: "Trust and payment signals",
       checks: [
         check(
           "https",
@@ -543,8 +521,8 @@ export function analyze(
           7,
           oauth ? 7 : 0,
           oauth
-            ? `OAuth resource or issuer metadata found at ${oauth.url}`
-            : "No valid protected-resource or authorization-server metadata found.",
+            ? `HTTPS resource or issuer declaration detected at ${oauth.url}. Identifier, endpoints and OAuth flow not verified.`
+            : "No HTTPS resource or issuer declaration detected at the sampled OAuth paths.",
           "Publish discovery metadata for the OAuth service you actually operate; not every site needs OAuth.",
           SOURCES.oauth,
           [oauth, p.oauth, p.oauthServer],
@@ -555,8 +533,8 @@ export function analyze(
           5,
           validSecurity ? 5 : 0,
           validSecurity
-            ? `Contact and unexpired Expires found (${expires}).`
-            : `${evidence(security)}. Valid Contact + future Expires required.`,
+            ? `mailto: or HTTPS Contact and an Expires value that parses to a future date detected (${expires}). This is not full security.txt validation.`
+            : `${evidence(security)}. No qualifying Contact and future Expires pair detected.`,
           "Publish /.well-known/security.txt with a real Contact and a future Expires timestamp.",
           SOURCES.security,
           [security],
@@ -565,15 +543,14 @@ export function analyze(
           "payments",
           "Agentic payments · optional",
           6,
-          paymentHeader || paymentDraft ? 6 : 0,
+          paymentHeader ? 6 : 0,
           paymentHeader
-            ? "HTTP 402 with a parseable x402 v2 PAYMENT-REQUIRED header found."
-            : paymentDraft
-              ? "x402 v2 declaration found at the draft discovery path; payment flow not tested."
-              : "No x402 v2 signal on checked responses or draft discovery path.",
+            ? "x402 v2 payment requirements detected on a checked response. No payment attempted."
+            : "No structurally valid x402 v2 payment-required signal detected on checked responses.",
           "Optional if your product does not charge per HTTP call. The 100-point scale stays fixed for comparison; no payment is attempted.",
           SOURCES.x402,
-          [paymentProbe, p.x402, root],
+          [paymentProbe, ...Object.values(p)],
+          true,
         ),
       ],
     },
@@ -592,6 +569,18 @@ export function analyze(
     requests,
     durationMs,
     coverage:
-      "Public HTTP signals only. Missing, blocked and not-evaluable checks earn no points; this is not a security audit or protocol certification. Independent rubric v1, not an industry standard.",
+      "Public HTTP signals only. Not-detected and not-evaluable checks earn no points; this is not a security audit or protocol certification. Independent rubric v1, not an industry standard.",
+    unscoredSignals: [
+      {
+        label: "Experimental x402 domain discovery · unscored",
+        evidence: unreadable(p.x402)
+          ? `${evidence(p.x402)}. The /.well-known/x402 response could not be evaluated. No points awarded.`
+          : x402
+            ? "JSON metadata detected at /.well-known/x402. Not validated against the individual Internet-Draft. No points awarded."
+            : `${evidence(p.x402)}. No JSON metadata detected at /.well-known/x402. No points awarded.`,
+        url: p.x402?.url,
+        source: SOURCES.x402Discovery,
+      },
+    ],
   };
 }

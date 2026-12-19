@@ -8,6 +8,8 @@ export type Check = {
   evidence: string;
   fix: string;
   source: string;
+  sourceLabel?: string;
+  additionalSources?: { label: string; url: string }[];
   url?: string;
 };
 export type Block = { id: string; label: string; description: string; checks: Check[] };
@@ -30,6 +32,7 @@ export type Report = {
   requests: number;
   durationMs: number;
   coverage: string;
+  unscoredSignals: { label: string; evidence: string; url?: string; source: string }[];
 };
 export type Probe = {
   url: string;
@@ -48,4 +51,10 @@ export const CACHE_HEADERS = {
 export const blockScore = (block: Block) =>
   block.checks.reduce((sum, check) => sum + check.points, 0);
 export const scoreBand = (score: number) =>
-  score >= 85 ? "Agent-native" : score >= 65 ? "Agent-ready" : score >= 40 ? "Basic" : "Not ready";
+  score >= 85
+    ? "Most points observed"
+    : score >= 65
+      ? "Many points observed"
+      : score >= 40
+        ? "Some points observed"
+        : "Few points observed";

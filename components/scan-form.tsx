@@ -72,7 +72,7 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
             )
           ) : (
             <>
-              Check readiness <span aria-hidden="true">↗</span>
+              Check public signals <span aria-hidden="true">↗</span>
             </>
           )}
         </button>
@@ -85,7 +85,7 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
       <output aria-live="polite">
         {busy && (
           <p className="form-help">
-            Checking discovery, content, protocols and trust. Usually under 10 seconds.
+            Checking public signals. The network scan has an eight-second limit.
           </p>
         )}
       </output>

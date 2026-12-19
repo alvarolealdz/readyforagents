@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { analyze } from "@/lib/scanner/analyze";
+import { analyze, SOURCES } from "@/lib/scanner/analyze";
 
 export const metadata: Metadata = {
   title: "Methodology",
@@ -8,32 +8,32 @@ export const metadata: Metadata = {
 };
 const criteria: Record<string, string> = {
   robots:
-    "4 points for a 200 text/plain robots.txt with user-agent groups and no blanket restriction for OAI-SearchBot, Claude-SearchBot or PerplexityBot. Another 4 for an explicit Content-Signal search, ai-input or ai-train preference. Restricting access is a valid publisher choice.",
+    "4 points if the sampled robots.txt has a User-agent line and our rules check finds no blanket restriction for OAI-SearchBot, Claude-SearchBot or PerplexityBot. Another 4 for a detected Content-Signal preference. This does not establish whether a crawler can fetch a particular URL.",
   sitemap:
-    "5 for well-formed XML with a urlset or sitemapindex and at least one location, at /sitemap.xml or a same-site Sitemap URL declared in robots.txt. No deep crawl.",
+    "5 points for sitemap-shaped XML with a urlset or sitemapindex root and a loc element, at /sitemap.xml or a sampled same-site Sitemap URL declared in robots.txt. We do not validate entries against the Sitemaps protocol or require a nonempty loc. No deep crawl.",
   llms: "8 for a text response with H1, blockquote summary, H2 section and Markdown list link; 4 for an existing text file lacking that recommended structure. The llms.txt v2.1 proposal requires only H1; this scoring preference is stricter, not a claim of invalidity.",
   links:
     "4 for a describedby or api-catalog relation, or a text/markdown alternate, in the homepage Link header or HTML link element. This check detects the declaration, not every linked target’s availability.",
   markdown:
     "9 for a clean Markdown response with a heading from GET / with Accept: text/markdown, /index.md or /llms-full.txt. HTML soft-404 pages do not pass.",
   pricing:
-    "8 for structured /pricing.md with a heading and a table, currency price or explicit free plan. 4 if a linked same-site /pricing page contains visible price text in initial HTML. Commercial accuracy is not verified.",
+    "8 points for a pricing.md response with a heading and a table-like row, a detected currency amount or the word ‘free’. 4 for price-like text on a linked pricing page. This is a convention, not a schema or verification of commercial terms.",
   html: "5 for HTTP 200 with at least 120 visible-text characters in initial HTML and no obvious challenge text. This is a heuristic; a bot challenge or unusual page may be misclassified.",
   schema:
     "3 for parseable application/ld+json with a typed object (including arrays and @graph). We do not validate the full schema or the truth of its claims.",
-  mcp: "10 for an MCP server card with identity/version and nonempty connection metadata, embedded or linked from an AI catalog, or at checked draft card paths. A catalog entry alone is not enough. No connection initialization, package execution or tool call is made.",
-  a2a: "8 for a v1-style card with name, description, version, supportedInterfaces, capabilities, input/output modes and skills. 4 for a legacy or incomplete recognizable card. Structural detection only, not full protocol certification.",
-  api: "4 for an RFC 9727 JSON linkset or an OpenAPI JSON schema linked with service-desc. YAML-only schemas are outside v1 coverage.",
+  mcp: "10 points for a remote MCP Server Card with an identifier, version and a declared transport and endpoint, found through the draft AI Catalog or a compatibility probe. Compatibility URLs are scanner heuristics, not standard Server Card locations. We do not connect to servers, start packages or call tools. The recognizer requires the v1 schema URI and a description; it covers SSE/streamable-http with concrete HTTP(S) URLs, not templated endpoints.",
+  a2a: "8 points for an A2A 1.0 card shape declaring a supported interface, capabilities, modes and skills; 4 for recognizable legacy or incomplete metadata. We check only the listed public card paths and do not connect to the agent. Full-points recognition uses /.well-known/agent-card.json with protocol version 1.0: JSONRPC/HTTP+JSON with HTTPS URLs or GRPC with host:port. Other bindings are outside this recognizer, not classified as invalid. /.well-known/agent.json is a legacy compatibility probe, not an alternate v1 path.",
+  api: "4 points for a JSON response with a nonempty linkset at the catalog path, or a linked JSON document with OpenAPI markers and paths. We do not validate the full linkset or schema. YAML-only descriptions are not parsed.",
   webmcp:
-    "3 for an initial-HTML form with toolname and tooldescription. WebMCP is a draft. The imperative document.modelContext API is not evaluable in this static scan; JavaScript is never executed.",
+    "3 points for an initial-HTML form with toolname and tooldescription, from the separate WebMCP declarative explainer. We cannot evaluate document.modelContext or tool behavior without running JavaScript.",
   https:
     "3 for an HTTPS response with TLS validation, plus 4 for a Strict-Transport-Security max-age greater than zero. HTTP→HTTPS redirect testing is deliberately omitted because the scanner only connects over HTTPS.",
   oauth:
-    "7 for JSON with a public HTTPS resource or issuer at the protected-resource or authorization-server well-known path. We do not run an OAuth flow or assess authorization security.",
+    "7 points when JSON fetched from either sampled OAuth metadata path declares a resource or issuer starting with https://. We do not verify the identifier or endpoints, or run an OAuth flow.",
   security:
-    "5 for text/plain security.txt with a Contact using mailto: or HTTPS and an Expires timestamp in the future at scan time.",
+    "5 points for a text security.txt with a mailto: or HTTPS Contact and an Expires value that parses to a future date. This is not full security.txt validation.",
   payments:
-    "6 for an observed 402 response with a parseable x402 v2 PAYMENT-REQUIRED header and nonempty accepts, or an x402 v2 declaration with resources/accepts at the draft well-known path. Discovery remains a draft. Optional if you do not charge per HTTP call; no payment is attempted.",
+    "6 points for an HTTP 402 with a structurally valid x402 v2 PAYMENT-REQUIRED header. We report /.well-known/x402 separately as an experimental domain discovery signal; it does not earn points. We do not attempt payments. The header check requires resource.url and typed required fields on each accepts entry, including a CAIP-2-shaped network, integer amount string and positive integer timeout. Network support, assets, commercial terms and extensions are not verified.",
 };
 const rubric = analyze("example.com", {});
 export default function Methodology() {
@@ -51,14 +51,17 @@ export default function Methodology() {
       </div>
       <h2>The scale</h2>
       <p>
-        0–39: Not ready. 40–64: Basic. 65–84: Agent-ready. 85–100: Agent-native. These are labels
-        for our independent fixed rubric, not industry-standard guarantees. All checks keep the same
-        denominator, including optional capabilities.
+        0–39: Few points observed. 40–64: Some points observed. 65–84: Many points observed. 85–100:
+        Most points observed. The bands describe points earned on this checklist, not whether a site
+        is ready for agents. Optional and not-evaluable checks stay in the denominator.
       </p>
       <p>
-        Pass earns full points; Partial earns the specified subset. Not found and Not evaluable earn
-        zero. A timeout, blocked request or unsupported destination is not proof that a capability
-        is absent. Expand a check to see the HTTP evidence and limitation.
+        Pass earns full points; Partial earns the specified subset. Not detected and Not evaluable
+        earn zero. A timeout, blocked request or unsupported destination is not proof that a
+        capability is absent. Expand a check to see the HTTP evidence and limitation. Partial
+        results also disclose sampled alternatives that could not be evaluated. Markdown checks
+        require an H1, at least 30 trimmed characters and no HTML document wrapper. Text checks
+        accept plain text or Markdown Content-Type responses.
       </p>
       {rubric.blocks.map((block) => (
         <section key={block.id} className="method-block">
@@ -72,8 +75,18 @@ export default function Methodology() {
                 <h4>{check.label}</h4>
                 <p>{criteria[check.id]}</p>
                 <a href={check.source} target="_blank" rel="noreferrer">
-                  Specification / proposal ↗
+                  {check.sourceLabel ?? "Specification / proposal"} ↗
                 </a>
+                {check.additionalSources?.map((source) => (
+                  <a key={source.url} href={source.url} target="_blank" rel="noreferrer">
+                    {source.label} ↗
+                  </a>
+                ))}
+                {check.id === "payments" && (
+                  <a href={SOURCES.x402Discovery} target="_blank" rel="noreferrer">
+                    Unscored discovery · individual Internet-Draft ↗
+                  </a>
+                )}
               </div>
               <span>{check.max}</span>
             </div>
@@ -92,26 +105,30 @@ export default function Methodology() {
         We inspect the root, standard entry points, a linked pricing page, and selected declared
         discovery files. We do not deeply crawl, execute JavaScript, bypass challenges, send
         credentials, initialize MCP, call tools or attempt payments. A WAF may treat our transparent
-        ReadyForAgentsBot differently from another agent. A missing signal means “not detected
+        ReadyForAgentsBot differently from another agent. A not-detected signal means “not detected
         within this scan,” not “does not exist anywhere.”
       </p>
       <p>
         Emerging conventions such as pricing.md, MCP server cards, WebMCP and x402 discovery can
         change. Sources are linked beside each check. This is structural detection, not an
         exhaustive standards validator. Content-Signal preferences do not confer or verify a
-        license.
+        license. Content Signals is separate from RFC 9309; the WebMCP declarative explainer is
+        separate from the Community Group draft.
       </p>
       <h2 id="generators">Generators: useful drafts, not new capabilities</h2>
       <p>
         Generators run deterministically in your browser using detected titles, descriptions and
         navigation. llms.txt drafts include a Base URL and grouped links. pricing.md preserves
-        detected excerpts as unverified text and leaves plan terms as TODOs. agent-card.json uses
-        A2A v1-style interfaces but leaves an unmistakable endpoint and skill placeholder.
+        detected excerpts as unverified text and leaves plan terms as TODOs. agent-card.json uses an
+        A2A 1.0-shaped JSON draft with endpoint, skill and agent release placeholders. JSONRPC and
+        protocol version 1.0 are editable examples, not detected facts about your site.
       </p>
       <p>
-        Review and edit every draft. Only publish an A2A card when you operate the corresponding
-        agent. No generator changes your site, deploys files, verifies prices or creates a working
-        endpoint. Downloading or copying a file does not change your score; publish it and re-scan.
+        Review and edit every draft. Only publish if you operate an A2A agent. Replace the endpoint,
+        skill and agent release placeholders. Confirm the transport, protocol version, capabilities
+        and modes against your running agent. This draft does not create a server. No generator
+        changes your site, deploys files or verifies prices. Downloading or copying a file does not
+        change your score; publish it and re-scan.
       </p>
       <h2>Freshness, fairness and free limits</h2>
       <p>

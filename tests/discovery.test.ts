@@ -3,6 +3,7 @@ import { exampleReport } from "../lib/example";
 import { generateFiles } from "../lib/generators";
 import { scanDomain } from "../lib/scanner";
 import type { Probe } from "../lib/types";
+import { paymentRequired, remoteCard } from "./fixtures";
 
 type Fixture = { body: string; status?: number; type?: string; headers?: Record<string, string> };
 function requester(fixtures: Record<string, Fixture>) {
@@ -23,7 +24,16 @@ function requester(fixtures: Record<string, Fixture>) {
   });
 }
 const catalog = (url: string): Fixture => ({
-  body: JSON.stringify({ entries: [{ type: "application/mcp-server-card+json", url }] }),
+  body: JSON.stringify({
+    specVersion: "1.0",
+    entries: [
+      {
+        identifier: "urn:air:example.com:mcp:fixture",
+        type: "application/mcp-server-card+json",
+        url,
+      },
+    ],
+  }),
 });
 describe("bounded alternate discovery", () => {
   it.each([
@@ -39,12 +49,9 @@ describe("bounded alternate discovery", () => {
           headers:
             status === 402
               ? {
-                  "payment-required": Buffer.from(
-                    JSON.stringify({
-                      x402Version: 2,
-                      accepts: [{ scheme: "exact", network: "eip155:8453" }],
-                    }),
-                  ).toString("base64"),
+                  "payment-required": Buffer.from(JSON.stringify(paymentRequired)).toString(
+                    "base64",
+                  ),
                 }
               : {},
         },
@@ -70,11 +77,7 @@ describe("bounded alternate discovery", () => {
         "/primary-card.json": { body: "Forbidden", status: 403 },
         "/.well-known/mcp/catalog.json": catalog("https://example.com/secondary-card.json"),
         "/secondary-card.json": {
-          body: JSON.stringify({
-            name: "Fixture",
-            version: "1.0.0",
-            remotes: [{ type: "streamable-http", url: "https://example.com/mcp" }],
-          }),
+          body: JSON.stringify(remoteCard),
         },
       }),
     );
@@ -145,11 +148,7 @@ describe("bounded alternate discovery", () => {
       requester({
         "/.well-known/ai-catalog.json": catalog("https://example.com/stale-card.json"),
         "/.well-known/mcp/server-card.json": {
-          body: JSON.stringify({
-            name: "Fixture",
-            version: "1.0.0",
-            remotes: [{ type: "streamable-http", url: "https://example.com/mcp" }],
-          }),
+          body: JSON.stringify(remoteCard),
         },
       }),
     );

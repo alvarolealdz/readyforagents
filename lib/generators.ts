@@ -10,7 +10,7 @@ const label = (text: string) => line(text).replace(/[()]/g, "");
 
 export function generateFiles(report: Report): GeneratedFile[] {
   const { metadata, origin } = report;
-  const name = line(metadata.name);
+  const name = line(metadata.name) || report.domain;
   const description =
     line(metadata.description) || "TODO: add a factual one-sentence description of your service.";
   const groups: Record<string, { title: string; url: string }[]> = {};
@@ -37,7 +37,7 @@ export function generateFiles(report: Report): GeneratedFile[] {
         `## ${group}\n\n${entries.map((entry) => `- [${label(entry.title)}](${entry.url})`).join("\n")}`,
     )
     .join("\n\n")}\n`;
-  const prices = `# ${name} Pricing\n\n> Editorial draft. Verify every price, limit and billing term before publishing.\n\nSource: ${metadata.links.find((l) => /\/pricing\/?$/.test(new URL(l.url).pathname))?.url ?? `${origin}/pricing`}\nUpdated: ${report.scannedAt.slice(0, 10)}\n\n| Plan | Price | Billing | Included limits | Overages |\n| --- | --- | --- | --- | --- |\n| TODO: real plan name | TODO: price and currency | TODO: billing period | TODO: included limits | TODO: overage policy |\n\n${
+  const prices = `# ${name} Pricing\n\n> Editorial draft. Verify every price, limit and billing term before publishing.\n\nSource: ${metadata.links.find((l) => /\/pricing\/?$/.test(new URL(l.url).pathname))?.url ?? "TODO: add the URL of your public pricing page."}\nDraft generated: ${report.scannedAt.slice(0, 10)}\n\n| Plan | Price | Billing | Included limits | Overages |\n| --- | --- | --- | --- | --- |\n| TODO: real plan name | TODO: price and currency | TODO: billing period | TODO: included limits | TODO: overage policy |\n\n${
     metadata.pricingExcerpt
       ? `## Detected pricing excerpts (unverified)\n\n${metadata.pricingExcerpt
           .split("\n")
@@ -49,7 +49,7 @@ export function generateFiles(report: Report): GeneratedFile[] {
     {
       name,
       description,
-      version: "1.0.0",
+      version: "TODO: actual agent release version",
       provider: { organization: name, url: origin },
       supportedInterfaces: [
         {
@@ -94,7 +94,7 @@ export function generateFiles(report: Report): GeneratedFile[] {
       path: "/.well-known/agent-card.json",
       content: `${a2a}\n`,
       warning:
-        "Only publish if you operate an A2A agent. Replace the endpoint and skill placeholders with implemented capabilities; this file does not create a server.",
+        "Only publish if you operate an A2A agent. Replace the endpoint, skill and agent release placeholders. Confirm the transport, protocol version, capabilities and modes against your running agent. This draft does not create a server. JSONRPC and protocol version 1.0 are editable examples.",
     },
   ];
 }

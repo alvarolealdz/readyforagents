@@ -1,6 +1,6 @@
 # Ready for Agents
 
-> A free, no-signup public website scanner. It scores observable agent-readiness signals in four 25-point blocks and generates editable file drafts. It is not a security audit or protocol certification.
+> A free, no-signup public website scanner. It scores observed public signals in four 25-point blocks and generates editable file drafts. It does not test whether an agent can use the site, and is not a security audit or protocol certification.
 
 Base URL: https://readyforagents.dev/
 

@@ -1,6 +1,6 @@
 # Ready for Agents
 
-A free, no-signup public website scanner. Paste a domain, inspect a transparent 0–100 score in four equal blocks, and generate editable agent-facing file drafts.
+A free, no-signup public website scanner. Paste a domain, inspect a transparent 0–100 public signal score in four equal blocks, and generate editable file drafts. Bands describe points observed, not whether an agent can use a site.
 
 ## Run
 
@@ -22,6 +22,8 @@ Public files: `/llms.txt`, `/index.md`, `/pricing.md`, `/robots.txt`, `/sitemap.
 ## Boundaries
 
 Public HTTPS/443, DNS-pinned public IPv4 only. No JavaScript execution, deep crawl, auth, MCP initialization, code execution, tool calls or payments. Hard network limits: <=24 GETs including redirects, <=6 concurrent, 1 MB/response, 4 seconds/request and 8 seconds total network time. Structural detection, not certification. Optional capabilities retain fixed weights; a lower score is not proof of a bad website.
+
+MCP points require declared remote metadata (packages alone never qualify); full A2A points require a recognized 1.0 interface shape; x402 points require structural v2 requirements on an actual HTTP 402 header. Experimental `/.well-known/x402` JSON is unscored. See the methodology for exact shape checks and sources; endpoints, tools, agents and payments are never exercised.
 
 Recent reports and cooldowns use bounded process memory. Per-instance rate budgets reset on cold starts and are not a fleet-wide guarantee. Free Vercel platform limits still apply. Never promise durable storage or silently switch to a paid service.
 

@@ -9,7 +9,7 @@ import { ScanForm } from "./scan-form";
 const statuses = {
   pass: "Pass",
   partial: "Partial",
-  fail: "Not found",
+  fail: "Not detected",
   "not-evaluable": "Not evaluable",
 };
 export function ReportView({
@@ -66,17 +66,14 @@ export function ReportView({
       <section className="score-panel" aria-labelledby="score-title">
         <div className="score-summary">
           <span className="eyebrow" id="score-title">
-            AGENT READINESS SCORE
+            PUBLIC SIGNAL SCORE
           </span>
           <div className="score-number">
             {report.score}
             <span>/100</span>
           </div>
           <span className="band">{report.band}</span>
-          <p>
-            Observed public signals.
-            <br /> Not a certification.
-          </p>
+          <p>Observed public signals only. Not a test of whether an agent can use this site.</p>
         </div>
         <div className="score-breakdown">
           {report.blocks.map((block, i) => (
@@ -93,14 +90,15 @@ export function ReportView({
             </a>
           ))}
           <p className="score-note">
-            Four equal blocks. Optional capabilities still count toward the fixed scale.
+            Four equal blocks. Optional features and checks we couldn’t evaluate stay in the
+            denominator.
           </p>
         </div>
       </section>
       <p className="coverage-note">{report.coverage}</p>
       {topFixes.length > 0 && (
         <section className="next-steps">
-          <h2>Start here</h2>
+          <h2>Checks with the most available points</h2>
           <div className="priority-list">
             {topFixes.map((check, i) => (
               <a href={`#check-${check.id}`} key={check.id}>
@@ -116,7 +114,7 @@ export function ReportView({
         </section>
       )}
       <div className="checks-heading">
-        <h2>The full picture</h2>
+        <h2>Checks in this scan</h2>
         <span>
           {checks.filter((c) => c.status === "pass").length} of {checks.length} checks pass
         </span>
@@ -175,16 +173,38 @@ export function ReportView({
                     <p>
                       <strong>What to do</strong> {check.fix}
                     </p>
-                    <div>
+                    <div className="check-source-links">
                       {check.url && (
                         <a href={check.url} rel="noreferrer" target="_blank">
                           Checked URL ↗
                         </a>
                       )}
                       <a href={check.source} rel="noreferrer" target="_blank">
-                        Specification / proposal ↗
+                        {check.sourceLabel ?? "Specification / proposal"} ↗
                       </a>
+                      {check.additionalSources?.map((source) => (
+                        <a key={source.url} href={source.url} rel="noreferrer" target="_blank">
+                          {source.label} ↗
+                        </a>
+                      ))}
                     </div>
+                    {check.id === "payments" &&
+                      report.unscoredSignals.map((signal) => (
+                        <div className="unscored-note" key={signal.source}>
+                          <strong>{signal.label}</strong>
+                          <p>{signal.evidence}</p>
+                          <div className="check-source-links">
+                            {signal.url && (
+                              <a href={signal.url} rel="noreferrer" target="_blank">
+                                Checked discovery URL ↗
+                              </a>
+                            )}
+                            <a href={signal.source} rel="noreferrer" target="_blank">
+                              Individual Internet-Draft ↗
+                            </a>
+                          </div>
+                        </div>
+                      ))}
                   </div>
                 </details>
               ))}
@@ -192,8 +212,8 @@ export function ReportView({
             {block.id === "protocols" && noMcp && (
               <aside className="mcp-note">
                 <div>
-                  <strong>No MCP discovery found on this domain.</strong>
-                  <p>Explore public servers and see how they expose MCP on MCP District.</p>
+                  <strong>No MCP discovery signal detected in this scan.</strong>
+                  <p>Browse public MCP servers on MCP District.</p>
                 </div>
                 <a href="https://mcpdistrict.com" target="_blank" rel="noreferrer">
                   Explore MCP District ↗
@@ -215,16 +235,19 @@ export function ReportView({
           <div>
             <span className="eyebrow">MAKE IT VISIBLE</span>
             <h2 id="share-title">Share what you’ve checked.</h2>
-            <p>Your report is public. The badge shows this dated snapshot, not a live guarantee.</p>
+            <p>
+              The link checks the public domain again when opened, or reuses a recent result. The
+              badge shows the score from this scan and expires after 30 days.
+            </p>
             <a
               className="badge-link"
               href={reportUrl}
-              aria-label={`Agent Ready ${report.score} out of 100 — view report`}
+              aria-label={`Public signal score ${report.score} out of 100 — view report`}
             >
               {/* The SVG is generated from bounded integers only, not remote markup. */}
               <span
                 role="img"
-                aria-label={`Agent Ready ${report.score}/100`}
+                aria-label={`Public signal score ${report.score}/100`}
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: badgeSvg accepts a bounded integer, never remote markup.
                 dangerouslySetInnerHTML={{ __html: badgeSvg(report.score) }}
               />
@@ -236,20 +259,24 @@ export function ReportView({
               <input
                 id="badge-markdown"
                 readOnly
-                value={`[![Agent Ready](${badgeUrl})](${reportUrl})`}
+                value={`[![Public signal score ${report.score}/100](${badgeUrl})](${reportUrl})`}
                 onFocus={undefined}
               />
-              <CopyButton text={`[![Agent Ready](${badgeUrl})](${reportUrl})`}>Copy</CopyButton>
+              <CopyButton
+                text={`[![Public signal score ${report.score}/100](${badgeUrl})](${reportUrl})`}
+              >
+                Copy
+              </CopyButton>
             </div>
             <label htmlFor="badge-html">HTML badge</label>
             <div className="embed-code">
               <input
                 id="badge-html"
                 readOnly
-                value={`<a href="${reportUrl}"><img src="${badgeUrl}" alt="Agent Ready ${report.score}/100" width="210" height="28"></a>`}
+                value={`<a href="${reportUrl}"><img src="${badgeUrl}" alt="Public signal score ${report.score}/100" width="210" height="28"></a>`}
               />
               <CopyButton
-                text={`<a href="${reportUrl}"><img src="${badgeUrl}" alt="Agent Ready ${report.score}/100" width="210" height="28"></a>`}
+                text={`<a href="${reportUrl}"><img src="${badgeUrl}" alt="Public signal score ${report.score}/100" width="210" height="28"></a>`}
               >
                 Copy
               </CopyButton>

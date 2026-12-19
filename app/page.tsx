@@ -2,22 +2,10 @@ import Link from "next/link";
 import { ScanForm } from "@/components/scan-form";
 
 const blocks = [
-  ["Discovery", "Can agents find you?", "robots.txt, sitemaps, llms.txt and discovery links."],
-  [
-    "Content for agents",
-    "Can they understand you?",
-    "Clean Markdown, readable pricing, server HTML and JSON-LD.",
-  ],
-  [
-    "Protocols / Tools",
-    "Can they work with you?",
-    "MCP, A2A, API catalogs and declarative WebMCP.",
-  ],
-  [
-    "Trust / Payments",
-    "Are the rules clear?",
-    "HTTPS, OAuth metadata, security contacts and optional x402.",
-  ],
+  ["Discovery files and links", "robots.txt, sitemaps, llms.txt and discovery links."],
+  ["Public content", "Clean Markdown, readable pricing, server HTML and JSON-LD."],
+  ["Protocol declarations", "MCP, A2A, API catalogs and declarative WebMCP."],
+  ["Trust and payment signals", "HTTPS, OAuth metadata, security contacts and optional x402."],
 ];
 
 export default function Home() {
@@ -25,39 +13,28 @@ export default function Home() {
     <>
       <section className="home-hero">
         <div className="hero-main">
-          <span className="eyebrow">
-            <span className="tiny-square" aria-hidden="true" /> THE PUBLIC WEBSITE CHECK
-          </span>
-          <h1>
-            A clearer path
-            <br />
-            from website to agent.
-          </h1>
+          <span className="eyebrow">PUBLIC WEBSITE CHECK</span>
+          <h1>Check your website’s public agent signals.</h1>
           <p className="hero-description">
-            Find out what AI agents can discover, read and use on your site. Get a transparent
-            score—and the files to improve it.
+            See which discovery files, readable pages and protocol metadata we detect. Get a 0–100
+            checklist score and editable drafts.
           </p>
           <ScanForm />
           <p className="hero-note">
-            A readiness check, not a security audit.
+            Checks public signals only. We don’t test what an agent can do.
             <br className="mobile-only" />{" "}
             <Link href="/methodology">Here’s exactly what we measure.</Link>
           </p>
         </div>
         <aside className="hero-output" aria-label="What your report includes">
           <div className="output-heading">
-            <span className="eyebrow">YOUR OUTPUT</span>
-            <span className="mono">01—04</span>
+            <span className="eyebrow">YOUR REPORT</span>
           </div>
-          <h2>
-            Less guesswork.
-            <br /> A useful starting point.
-          </h2>
+          <h2>What you’ll get</h2>
           <div className="output-list">
             <div>
-              <span className="output-symbol">↗</span>
               <div>
-                <strong>One score, every signal</strong>
+                <strong>One score across four blocks</strong>
                 <p>
                   0–100, split into four equal blocks.
                   <br /> See the evidence behind each check.
@@ -65,17 +42,15 @@ export default function Home() {
               </div>
             </div>
             <div>
-              <span className="output-symbol">↓</span>
               <div>
-                <strong>Missing files, drafted</strong>
+                <strong>Editable file drafts.</strong>
                 <p>
-                  Generate llms.txt, pricing.md and
-                  <br /> an A2A card. Edit, copy, publish.
+                  Create drafts for llms.txt, pricing.md and an A2A card. Review each before
+                  publishing.
                 </p>
               </div>
             </div>
             <div>
-              <span className="output-symbol">↗</span>
               <div>
                 <strong>A report you can share</strong>
                 <p>
@@ -94,16 +69,14 @@ export default function Home() {
         <div className="section-heading">
           <div>
             <span className="eyebrow">A TRANSPARENT RUBRIC</span>
-            <h2 id="blocks-title">Four questions worth answering.</h2>
+            <h2 id="blocks-title">Four blocks of public signals.</h2>
           </div>
           <span className="muted mono">4 blocks × 25 points</span>
         </div>
         <div className="four-columns">
-          {blocks.map(([name, question, description], i) => (
+          {blocks.map(([name, description]) => (
             <article key={name}>
-              <span className="block-index">0{i + 1}</span>
               <h3>{name}</h3>
-              <p className="block-question">{question}</p>
               <p>{description}</p>
             </article>
           ))}
@@ -127,9 +100,6 @@ export default function Home() {
         </div>
         <div className="code-preview">
           <div>
-            <span className="file-symbol" aria-hidden="true">
-              ↳
-            </span>
             <code>llms.txt</code>
             <span>EXAMPLE TEMPLATE</span>
           </div>
@@ -152,7 +122,7 @@ export default function Home() {
             name: "Ready for Agents",
             url: "https://readyforagents.dev",
             description:
-              "Free public website agent readiness scanner with transparent evidence and editable agent files.",
+              "Free public website signal checklist with observed evidence and editable file drafts.",
             applicationCategory: "DeveloperApplication",
             operatingSystem: "Web",
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

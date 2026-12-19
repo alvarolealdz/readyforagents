@@ -1,15 +1,15 @@
 # Ready for Agents
 
-> Check what agents can discover, read and use on a public website, without signing up.
+> Check which public discovery, content and protocol signals are detected on a website, without signing up.
 
-Paste a public HTTPS domain at https://readyforagents.dev/. The scanner returns an independent 0–100 score across Discovery, Content for agents, Protocols / Tools and Trust / Payments. Each block contributes 25 points. Scores are evidence-backed observations, not certifications.
+Paste a public HTTPS domain at https://readyforagents.dev/. The scanner returns an independent 0–100 public signal score across Discovery, Content for agents, Protocols / Tools and Trust / Payments. Each block contributes 25 points. The bands describe points observed, not whether an agent can use the site. Optional and not-evaluable checks stay in the denominator.
 
 ## Outputs
 
 - A public report with HTTP evidence, timestamps, sources and practical next steps.
 - Editable llms.txt, pricing.md and A2A agent-card.json drafts, generated in-browser without an LLM.
 - A public SVG score badge and copyable Markdown/HTML embeds.
-- A link to MCP District when MCP discovery is not detected.
+- A link to MCP District when the scanner completes its MCP check without detecting a discovery signal.
 
 ## Limits
 
