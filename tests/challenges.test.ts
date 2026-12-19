@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ReportView } from "../components/report-view";
 import { exampleObservations, exampleProbe } from "../lib/example";
 import { scanDomain } from "../lib/scanner";
-import { analyze } from "../lib/scanner/analyze";
+import { analyze, validMarkdown } from "../lib/scanner/analyze";
 import type { Probe, Report } from "../lib/types";
 import { challengePage, remoteCard } from "./fixtures";
 
@@ -18,6 +18,11 @@ const card = exampleProbe("/card", JSON.stringify(remoteCard), "application/json
 describe("challenge responses are unavailable, not evidence of absence", () => {
   it.each([
     { label: "200 HTML challenge", response: challenge, status: "not-evaluable" },
+    {
+      label: "200 complete HTML challenge mislabeled as JSON",
+      response: { ...challenge, headers: { "content-type": "application/json" } },
+      status: "not-evaluable",
+    },
     {
       label: "200 HTML fragment behind an edge comment",
       response: { ...challenge, body: "<!-- edge --><main><h1>Verify you are human</h1></main>" },
@@ -97,6 +102,19 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     expect(check(report, "html")?.points).toBe(5);
     expect(check(report, "schema")?.points).toBe(3);
     expect(report.metadata.name).toBe("Example Product");
+  });
+
+  it.each([
+    "text/markdown",
+    "text/plain",
+  ])("does not block %s Markdown with an inline HTML heading", (type) => {
+    const markdown = exampleProbe(
+      "/index.md",
+      "<h1>Access denied</h1>\n\n# Troubleshooting\n\nThis public guide explains access-control error messages.",
+      type,
+    );
+    expect(validMarkdown(markdown)).toBe(true);
+    expect(check(analyze("example.com", { markdown }), "markdown")?.points).toBe(9);
   });
 
   it("does not confuse ordinary documentation and JSON descriptions with challenge pages", () => {

@@ -70,7 +70,7 @@ function botChallenge(p?: Probe): boolean {
   // quoted in ordinary docs or JSON descriptions. This never solves a challenge.
   const prefix = p.body.slice(0, 16_384);
   const html = /(?:text\/html|application\/xhtml\+xml)/i.test(p.headers["content-type"] ?? "");
-  if (!html && !/^\s*<(?:!doctype\s+html|html|head|body|title|h1)\b/i.test(prefix)) return false;
+  if (!html && !/^\s*<(?:!doctype\s+html|html|head|body)\b/i.test(prefix)) return false;
   const message =
     /^(?:just a moment\b|(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser\b|access denied\b|(?:please\s+)?enable javascript and cookies\b|attention required\b|sorry,? you have been blocked\b)/i;
   return elements(prefix)
