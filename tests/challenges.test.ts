@@ -19,6 +19,14 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
   it.each([
     { label: "200 HTML challenge", response: challenge, status: "not-evaluable" },
     {
+      label: "200 known waiting-page title without a heading",
+      response: {
+        ...challenge,
+        body: "<html><head><title>Just a moment...</title></head><body>Request processing</body></html>",
+      },
+      status: "not-evaluable",
+    },
+    {
       label: "200 branded HTML challenge with a neutral page title",
       response: { ...challenge, body: brandedChallengePage },
       status: "not-evaluable",
@@ -97,11 +105,14 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     );
   });
 
-  it("does not treat an SVG icon title as the HTML page title", () => {
+  it.each([
+    "Access denied",
+    "Checking your browser",
+  ])("does not treat SVG %s text as a page challenge", (title) => {
     const p = exampleObservations();
     p.home.body = p.home.body.replace(
       "<h1>Example Product</h1>",
-      '<svg xmlns="http://www.w3.org/2000/svg"><title>Access denied</title><foreignObject><h1>Access denied</h1></foreignObject><path d="M0 0"/></svg><h1>Example Product</h1>',
+      `<svg xmlns="http://www.w3.org/2000/svg"><title>${title}</title><foreignObject><h1>Verify you are human</h1></foreignObject><path d="M0 0"/></svg><h1>Example Product</h1>`,
     );
     const report = analyze("example.com", p);
     expect(check(report, "html")?.points).toBe(5);
@@ -110,12 +121,29 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
   });
 
   it.each([
-    "text/markdown",
-    "text/plain",
-  ])("does not block %s Markdown with an inline HTML heading", (type) => {
+    "Access denied",
+    "Access denied troubleshooting",
+    "Attention required",
+  ])("does not infer a challenge solely from the docs heading %s", (heading) => {
+    const p = exampleObservations();
+    p.home.body = p.home.body.replace(
+      "<h1>Example Product</h1>",
+      `<header>Public documentation</header><h1>${heading}</h1>`,
+    );
+    const report = analyze("example.com", p);
+    expect(check(report, "html")?.points).toBe(5);
+    expect(check(report, "schema")?.points).toBe(3);
+    expect(report.metadata.name).toBe("Example Product");
+  });
+
+  it.each(
+    ["text/markdown", "text/plain"].flatMap((type) =>
+      ["Access denied", "Checking your browser"].map((heading) => ({ type, heading })),
+    ),
+  )("does not block $type Markdown with inline $heading HTML", ({ type, heading }) => {
     const markdown = exampleProbe(
       "/index.md",
-      "<h1>Access denied</h1>\n\n# Troubleshooting\n\nThis public guide explains access-control error messages.",
+      `<h1>${heading}</h1>\n\n# Troubleshooting\n\nThis public guide explains access-control error messages.`,
       type,
     );
     expect(validMarkdown(markdown)).toBe(true);

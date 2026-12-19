@@ -72,7 +72,7 @@ function botChallenge(p?: Probe): boolean {
   const html = /(?:text\/html|application\/xhtml\+xml)/i.test(p.headers["content-type"] ?? "");
   if (!html && !/^\s*<(?:!doctype\s+html|html|head|body)\b/i.test(prefix)) return false;
   const message =
-    /^(?:just a moment\b|(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser\b|access denied\b|(?:please\s+)?enable javascript and cookies\b|attention required\b|sorry,? you have been blocked\b)/i;
+    /^(?:(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser\b|(?:please\s+)?enable javascript and cookies\b|sorry,? you have been blocked\b)/i;
   return elements(prefix)
     .filter(
       (node) =>
@@ -87,7 +87,11 @@ function botChallenge(p?: Probe): boolean {
         if (parent.tagName === "svg") return false;
         parent = parent.parentNode;
       }
-      return message.test(textOf(node));
+      const text = textOf(node);
+      // Generic error/topic headings (e.g. Access denied) are not challenge evidence.
+      return (
+        message.test(text) || (node.tagName === "title" && /^just a moment[.\s…!]*$/i.test(text))
+      );
     });
 }
 const ok = (p?: Probe) => p?.status === 200 && !p.error && !botChallenge(p);
