@@ -27,6 +27,14 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
       status: "not-evaluable",
     },
     {
+      label: "200 denied page with a standalone browser-check message",
+      response: {
+        ...challenge,
+        body: "<html><head><title>Example Security</title></head><body><header>Example Brand</header><h1>Access denied</h1><p>Checking your browser...</p></body></html>",
+      },
+      status: "not-evaluable",
+    },
+    {
       label: "200 known waiting-page title without a heading",
       response: {
         ...challenge,
@@ -156,6 +164,20 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     );
     expect(validMarkdown(markdown)).toBe(true);
     expect(check(analyze("example.com", { markdown }), "markdown")?.points).toBe(9);
+  });
+
+  it.each([
+    "<h1>Checking your browser for a valid session cookie</h1>",
+    "<h1>Access denied</h1><p>Checking your browser for a valid session cookie is a troubleshooting step.</p>",
+  ])("keeps descriptive browser-check documentation readable: %s", (content) => {
+    const p = exampleObservations();
+    p.home.body = p.home.body.replace(
+      "<h1>Example Product</h1>",
+      `<header>Public documentation</header>${content}`,
+    );
+    const report = analyze("example.com", p);
+    expect(check(report, "html")?.points).toBe(5);
+    expect(check(report, "schema")?.points).toBe(3);
   });
 
   it.each([

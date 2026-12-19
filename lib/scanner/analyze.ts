@@ -73,7 +73,7 @@ function botChallenge(p?: Probe): boolean {
   const html = /(?:text\/html|application\/xhtml\+xml)/i.test(p.headers["content-type"] ?? "");
   if (!html && !/^\s*<(?:!doctype\s+html|html|head|body)\b/i.test(prefix)) return false;
   const message =
-    /^(?:(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser\b|(?:please\s+)?enable javascript and cookies\b|sorry,? you have been blocked\b)/i;
+    /^(?:(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser(?=\s*(?:[.!…]|$))|(?:please\s+)?enable javascript and cookies\b|sorry,? you have been blocked\b)/i;
   const quotedTags = ["svg", "pre", "code", "blockquote", "q"];
   const candidates = elements(prefix)
     .filter(
