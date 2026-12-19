@@ -17,6 +17,9 @@ export function elements(html: string): Element[] {
   return found;
 }
 export function textOf(node: Node): string {
+  return textOfExcluding(node, []);
+}
+export function textOfExcluding(node: Node, ignoredTags: readonly string[]): string {
   const out: string[] = [];
   const stack = [node];
   while (stack.length) {
@@ -24,7 +27,8 @@ export function textOf(node: Node): string {
     if (!current) continue;
     if (
       "tagName" in current &&
-      ["script", "style", "noscript", "template", "svg"].includes(current.tagName)
+      (["script", "style", "noscript", "template", "svg"].includes(current.tagName) ||
+        ignoredTags.includes(current.tagName))
     )
       continue;
     if ("value" in current) out.push(current.value);

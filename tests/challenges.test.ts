@@ -19,6 +19,14 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
   it.each([
     { label: "200 HTML challenge", response: challenge, status: "not-evaluable" },
     {
+      label: "200 denied page with verification instructions below the heading",
+      response: {
+        ...challenge,
+        body: "<html><head><title>Example Security</title></head><body><header>Example Brand</header><h1>Access denied</h1><p>Please verify you are human to continue.</p></body></html>",
+      },
+      status: "not-evaluable",
+    },
+    {
       label: "200 known waiting-page title without a heading",
       response: {
         ...challenge,
@@ -148,6 +156,21 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     );
     expect(validMarkdown(markdown)).toBe(true);
     expect(check(analyze("example.com", { markdown }), "markdown")?.points).toBe(9);
+  });
+
+  it.each([
+    "<blockquote><h1>Verify you are human</h1><p>Please verify you are human to continue.</p></blockquote>",
+    "<p><code>Please verify you are human to continue.</code></p>",
+    "<p><q>Please verify you are human to continue.</q></p>",
+  ])("does not treat quoted verification instructions in docs as an active gate: %s", (quote) => {
+    const p = exampleObservations();
+    p.home.body = p.home.body.replace(
+      "<h1>Example Product</h1>",
+      `<header>Public documentation</header><h1>Access denied</h1>${quote}`,
+    );
+    const report = analyze("example.com", p);
+    expect(check(report, "html")?.points).toBe(5);
+    expect(check(report, "schema")?.points).toBe(3);
   });
 
   it("does not confuse ordinary documentation and JSON descriptions with challenge pages", () => {

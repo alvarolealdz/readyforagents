@@ -15,6 +15,7 @@ import {
   scriptText,
   sitemapLocations,
   textOf,
+  textOfExcluding,
 } from "./parse";
 
 export type Observations = Record<string, Probe>;
@@ -66,33 +67,42 @@ const challengeEvidence =
 function botChallenge(p?: Probe): boolean {
   if (!p) return false;
   if (p.headers["cf-mitigated"]?.trim().toLowerCase() === "challenge") return true;
-  // Inspect only a bounded HTML prefix and leading page/heading text, not phrases
-  // quoted in ordinary docs or JSON descriptions. This never solves a challenge.
+  // Inspect only a bounded HTML prefix and page-level or corroborating paragraph
+  // text, excluding quoted examples. This never solves a challenge.
   const prefix = p.body.slice(0, 16_384);
   const html = /(?:text\/html|application\/xhtml\+xml)/i.test(p.headers["content-type"] ?? "");
   if (!html && !/^\s*<(?:!doctype\s+html|html|head|body)\b/i.test(prefix)) return false;
   const message =
     /^(?:(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser\b|(?:please\s+)?enable javascript and cookies\b|sorry,? you have been blocked\b)/i;
-  return elements(prefix)
+  const quotedTags = ["svg", "pre", "code", "blockquote", "q"];
+  const candidates = elements(prefix)
     .filter(
       (node) =>
         node.namespaceURI === "http://www.w3.org/1999/xhtml" &&
         (node.tagName === "body" ||
           node.tagName === "h1" ||
+          node.tagName === "p" ||
           (node.tagName === "title" && node.parentNode?.nodeName === "head")),
     )
-    .some((node) => {
+    .filter((node) => {
       let parent = node.parentNode;
       while (parent && "tagName" in parent) {
-        if (parent.tagName === "svg") return false;
+        if (quotedTags.includes(parent.tagName)) return false;
         parent = parent.parentNode;
       }
-      const text = textOf(node);
-      // Generic error/topic headings (e.g. Access denied) are not challenge evidence.
-      return (
-        message.test(text) || (node.tagName === "title" && /^just a moment[.\s…!]*$/i.test(text))
-      );
-    });
+      return true;
+    })
+    .map((node) => ({ tag: node.tagName, text: textOfExcluding(node, quotedTags) }));
+  const primary = candidates.filter(({ tag }) => tag !== "p");
+  return (
+    primary.some(
+      ({ tag, text }) =>
+        message.test(text) || (tag === "title" && /^just a moment[.\s…!]*$/i.test(text)),
+    ) ||
+    // A generic denial/topic heading is ambiguous without a verification instruction.
+    (primary.some(({ text }) => /^(?:access denied|attention required)[.!]?$/i.test(text)) &&
+      candidates.some(({ tag, text }) => tag === "p" && message.test(text)))
+  );
 }
 const ok = (p?: Probe) => p?.status === 200 && !p.error && !botChallenge(p);
 const isText = (p?: Probe) =>
