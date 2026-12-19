@@ -1,8 +1,18 @@
 import { normalizeDomain } from "../domain";
 import type { Probe, Report, Requester } from "../types";
-import { analyze, catalogCardEntries, type Observations } from "./analyze";
+import {
+  analyze,
+  catalogCardEntries,
+  json,
+  type Observations,
+  validAgentCard,
+  validMarkdown,
+  validOAuthMetadata,
+  validServerCard,
+  validSitemap,
+} from "./analyze";
 import { safeGet, validateTarget } from "./network";
-import { attr, elements, jsonObject } from "./parse";
+import { attr, elements } from "./parse";
 
 export const MAX_REQUESTS = 24;
 export const SCAN_TIMEOUT_MS = 8_000;
@@ -87,8 +97,7 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
         return null;
       }
     };
-    const markdownType = observations.markdown?.headers["content-type"] ?? "";
-    if (!markdownType.includes("text/markdown"))
+    if (!validMarkdown(observations.markdown))
       fallback.push(["indexMarkdown", "/index.md"], ["fullMarkdown", "/llms-full.txt"]);
     const pricingLink = homeNodes
       .filter((n) => n.tagName === "a")
@@ -96,13 +105,13 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
       .find((url) => url && /\/pricing\/?$/.test(new URL(url).pathname));
     if (pricingLink) fallback.push(["pricingPage", pricingLink, "text/html"]);
     const sitemapLink = observations.robots?.body.match(/^Sitemap:\s*(\S+)/im)?.[1];
-    if (sitemapLink && observations.sitemap?.status !== 200) {
+    if (sitemapLink && !validSitemap(observations.sitemap)) {
       const url = sameSite(sitemapLink);
       if (url) fallback.push(["declaredSitemap", url]);
     }
-    if (!jsonObject(observations.a2a?.body ?? ""))
+    if (!validAgentCard(json(observations.a2a)))
       fallback.push(["legacyA2a", "/.well-known/agent.json"]);
-    if (!jsonObject(observations.oauth?.body ?? ""))
+    if (!validOAuthMetadata(observations.oauth))
       fallback.push(["oauthServer", "/.well-known/oauth-authorization-server"]);
     const apiHeader = observations.home?.headers.link?.match(
       /<([^>]+)>\s*;[^,]*rel\s*=\s*["']?service-desc/i,
@@ -113,7 +122,7 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
     const openapiUrl = sameSite(apiHeader || (apiLink ? attr(apiLink, "href") : ""));
     if ((apiHeader || apiLink) && openapiUrl)
       fallback.push(["openapi", openapiUrl, "application/json"]);
-    const cardEntry = catalogCardEntries(jsonObject(observations.aiCatalog?.body ?? "")).find(
+    const cardEntry = catalogCardEntries(json(observations.aiCatalog)).find(
       (e) => typeof e.url === "string",
     );
     if (cardEntry && typeof cardEntry.url === "string")
@@ -125,8 +134,19 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
         ["legacyMcpCard", "/.well-known/mcp-server-card", "application/mcp-server-card+json"],
       );
     await batch(fallback);
-    if (!observations.linkedMcpCard) {
-      const secondary = catalogCardEntries(jsonObject(observations.mcpCatalog?.body ?? "")).find(
+    if (cardEntry && !validServerCard(json(observations.linkedMcpCard))) {
+      await batch([
+        ["mcpCatalog", "/.well-known/mcp/catalog.json"],
+        ["mcpCard", "/.well-known/mcp/server-card.json", "application/mcp-server-card+json"],
+        ["legacyMcpCard", "/.well-known/mcp-server-card", "application/mcp-server-card+json"],
+      ]);
+    }
+    if (
+      ![observations.linkedMcpCard, observations.mcpCard, observations.legacyMcpCard].some(
+        (probe) => validServerCard(json(probe)),
+      )
+    ) {
+      const secondary = catalogCardEntries(json(observations.mcpCatalog)).find(
         (e) => typeof e.url === "string",
       );
       if (secondary && typeof secondary.url === "string")

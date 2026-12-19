@@ -35,7 +35,17 @@ const isText = (p?: Probe) =>
   ok(p) &&
   /text\/(plain|markdown)/i.test(p?.headers["content-type"] ?? "") &&
   !/<(?:!doctype|html)\b/i.test(p?.body ?? "");
-const json = (p?: Probe) => (ok(p) ? jsonObject(p?.body ?? "") : null);
+export const json = (p?: Probe) => (ok(p) ? jsonObject(p?.body ?? "") : null);
+export const validMarkdown = (p?: Probe) => !!p && isText(p) && cleanMarkdown(p.body);
+export const validSitemap = (p?: Probe) => !!p && ok(p) && !!sitemapLocations(p.body);
+export function validOAuthMetadata(p?: Probe) {
+  const value = json(p);
+  return (
+    !!value &&
+    ((typeof value.resource === "string" && /^https:\/\//.test(value.resource)) ||
+      (typeof value.issuer === "string" && /^https:\/\//.test(value.issuer)))
+  );
+}
 const unavailable = (probes: (Probe | undefined)[]) => probes.every((p) => !p || !!p.error);
 const evidence = (p?: Probe) =>
   !p
@@ -212,9 +222,7 @@ export function analyze(
     /(?:^|\n)\s*Content-Signal\s*:\s*(?:[^\n]*(?:ai-train|search|ai-input)\s*=\s*(?:yes|no))/i.test(
       robots.body,
     );
-  const sitemap = [p.sitemap, p.declaredSitemap].find(
-    (probe) => ok(probe) && sitemapLocations(probe.body),
-  );
+  const sitemap = [p.sitemap, p.declaredSitemap].find(validSitemap);
   const llms = p.llms;
   const llmsExists = isText(llms);
   const llmsFull =
@@ -237,9 +245,7 @@ export function analyze(
           .some((r) => ["describedby", "api-catalog"].includes(r)) ||
           (attr(e, "rel") === "alternate" && attr(e, "type") === "text/markdown")),
     );
-  const markdown = [p.markdown, p.indexMarkdown, p.fullMarkdown].find(
-    (probe) => isText(probe) && cleanMarkdown(probe.body),
-  );
+  const markdown = [p.markdown, p.indexMarkdown, p.fullMarkdown].find(validMarkdown);
   const pricing = p.pricing;
   const pricingFull =
     isText(pricing) &&
@@ -294,14 +300,7 @@ export function analyze(
   const tls = root && root.status > 0;
   const hsts =
     tls && /max-age\s*=\s*[1-9]\d*/i.test(root.headers["strict-transport-security"] ?? "");
-  const oauth = [p.oauth, p.oauthServer].find((probe) => {
-    const value = json(probe);
-    return (
-      value &&
-      ((typeof value.resource === "string" && /^https:\/\//.test(value.resource)) ||
-        (typeof value.issuer === "string" && /^https:\/\//.test(value.issuer)))
-    );
-  });
+  const oauth = [p.oauth, p.oauthServer].find(validOAuthMetadata);
   const security = p.security;
   const expires = isText(security)
     ? security.body.match(/^Expires:\s*(.+)$/im)?.[1]?.trim()
