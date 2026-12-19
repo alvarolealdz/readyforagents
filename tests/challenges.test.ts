@@ -14,10 +14,24 @@ const check = (report: Report, id: string) =>
   report.blocks.flatMap((block) => block.checks).find((item) => item.id === id);
 const challenge = exampleProbe("/", challengePage, "text/html");
 const card = exampleProbe("/card", JSON.stringify(remoteCard), "application/json");
+const activeScript =
+  '<script src="/cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1"></script>';
+const activeForm =
+  '<form id="challenge-form" action="/?__cf_chl_f_tk=fixture"><button>Continue</button></form>';
+const guide = (heading = "Troubleshooting", title = "Public guide", extra = "") =>
+  `<html><head><title>${title}</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Browser troubleshooting"}</script></head><body><article><h1>${heading}</h1><p>This public article explains how browser settings and expired session cookies can affect access to an account. Open the browser settings, inspect the site permissions, and review the session expiry information in the documentation. These explanatory steps are available without completing any verification or solving a challenge.</p>${extra}</article></body></html>`;
 
 describe("challenge responses are unavailable, not evidence of absence", () => {
   it.each([
     { label: "200 HTML challenge", response: challenge, status: "not-evaluable" },
+    ...[activeScript, activeForm].map((markup, index) => ({
+      label: `200 active provider ${index === 0 ? "script" : "form"} without challenge wording`,
+      response: {
+        ...challenge,
+        body: `<html><head><title>Example Security</title></head><body><h1>Security</h1>${markup}</body></html>`,
+      },
+      status: "not-evaluable",
+    })),
     {
       label: "200 browser check with a before-accessing continuation",
       response: {
@@ -38,15 +52,15 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
       label: "200 denied page with a standalone browser-check message",
       response: {
         ...challenge,
-        body: "<html><head><title>Example Security</title></head><body><header>Example Brand</header><h1>Access denied</h1><p>Checking your browser...</p></body></html>",
+        body: "<html><head><title>Example Security</title></head><body><header>Example Brand</header><h1>Access denied</h1><p>Checking your browser...</p><p>Please wait.</p></body></html>",
       },
       status: "not-evaluable",
     },
     {
-      label: "200 known waiting-page title without a heading",
+      label: "200 waiting-page title with a separate instruction",
       response: {
         ...challenge,
-        body: "<html><head><title>Just a moment...</title></head><body>Request processing</body></html>",
+        body: "<html><head><title>Just a moment...</title></head><body><p>Please wait.</p></body></html>",
       },
       status: "not-evaluable",
     },
@@ -62,7 +76,10 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     },
     {
       label: "200 HTML fragment behind an edge comment",
-      response: { ...challenge, body: "<!-- edge --><main><h1>Verify you are human</h1></main>" },
+      response: {
+        ...challenge,
+        body: "<!-- edge --><main><h1>Verify you are human</h1><p>Complete the verification to continue.</p></main>",
+      },
       status: "not-evaluable",
     },
     {
@@ -136,7 +153,7 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     const p = exampleObservations();
     p.home.body = p.home.body.replace(
       "<h1>Example Product</h1>",
-      `<svg xmlns="http://www.w3.org/2000/svg"><title>${title}</title><foreignObject><h1>Verify you are human</h1></foreignObject><path d="M0 0"/></svg><h1>Example Product</h1>`,
+      `<svg xmlns="http://www.w3.org/2000/svg"><title>${title}</title><foreignObject><h1>Verify you are human</h1><p>Complete the verification to continue.</p>${activeScript}</foreignObject><path d="M0 0"/></svg><h1>Example Product</h1>`,
     );
     const report = analyze("example.com", p);
     expect(check(report, "html")?.points).toBe(5);
@@ -225,5 +242,125 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     expect(check(report, "html")?.points).toBe(5);
     expect(check(report, "markdown")?.points).toBe(9);
     expect(check(report, "mcp")?.points).toBe(10);
+  });
+
+  it.each([
+    {
+      label: "descriptive browser-check H1",
+      html: guide("Checking your browser before accessing Example: troubleshooting guide"),
+    },
+    {
+      label: "H1 identical to a gate",
+      html: guide("Checking your browser before accessing example.com"),
+    },
+    {
+      label: "long guide with waiting-page tab title",
+      html: guide(
+        "Browser settings",
+        "Just a moment...",
+        "<p>Additional substantive explanation about session expiry and browser permissions.</p>".repeat(
+          12,
+        ),
+      ),
+    },
+    {
+      label: "real content plus independent wait instructions",
+      html: guide(
+        "Checking your browser before accessing example.com",
+        "Public guide",
+        "<p>Please wait.</p>",
+      ),
+    },
+    {
+      label: "substantive container prose starting with candidate wording",
+      html: guide()
+        .replace("<p>", "<div>Checking your browser before accessing example.com. ")
+        .replace("</p>", "</div><p>Please wait.</p>"),
+    },
+    {
+      label: "quoted challenge wording",
+      html: guide(
+        "Access denied",
+        "Public guide",
+        "<blockquote><h2>Checking your browser before accessing example.com</h2><p>Please wait.</p></blockquote>",
+      ),
+    },
+    ...[activeScript, activeForm].map((markup, index) => ({
+      label: `escaped provider ${index === 0 ? "script" : "form"} example`,
+      html: guide(
+        "Access denied",
+        "Public guide",
+        `<pre><code>${markup.replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</code></pre>`,
+      ),
+    })),
+    {
+      label: "provider script in quoted code",
+      html: guide("Access denied", "Public guide", `<pre><code>${activeScript}</code></pre>`),
+    },
+    {
+      label: "inert script type",
+      html: guide(
+        "Access denied",
+        "Public guide",
+        activeScript.replace("<script ", '<script type="text/plain" '),
+      ),
+    },
+    {
+      label: "ordinary Cloudflare JS detection, not a gate",
+      html: guide(
+        "Browser settings",
+        "Public guide",
+        '<script src="/cdn-cgi/challenge-platform/h/g/scripts/jsd/main.js"></script>',
+      ),
+    },
+    {
+      label: "ordinary embedded Turnstile widget",
+      html: guide(
+        "Browser settings",
+        "Public guide",
+        '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script><form><div class="cf-turnstile"></div></form>',
+      ),
+    },
+  ])("keeps $label readable with independent genuine 404 MCP probes", async ({ html }) => {
+    const report = await scanDomain("example.com", async (url) =>
+      new URL(url).pathname === "/"
+        ? { ...exampleProbe("/", html, "text/html"), url }
+        : { url, status: 404, headers: {}, body: "Not found" },
+    );
+    expect(check(report, "html")).toMatchObject({ status: "pass", points: 5 });
+    expect(check(report, "schema")).toMatchObject({ status: "pass", points: 3 });
+    expect(check(report, "mcp")).toMatchObject({ status: "fail", points: 0 });
+    expect(renderToStaticMarkup(createElement(ReportView, { report, demo: true }))).toContain(
+      "Explore MCP District",
+    );
+  });
+
+  it.each([403, 404])("keeps the homepage readable while MCP returns %s", async (status) => {
+    const report = await scanDomain("example.com", async (url) =>
+      new URL(url).pathname === "/"
+        ? { ...exampleProbe("/", guide(), "text/html"), url }
+        : { url, status, headers: {}, body: status === 403 ? "Forbidden" : "Not found" },
+    );
+    expect(check(report, "html")?.points).toBe(5);
+    expect(check(report, "schema")?.points).toBe(3);
+    expect(check(report, "mcp")?.status).toBe(status === 403 ? "not-evaluable" : "fail");
+    const markup = renderToStaticMarkup(createElement(ReportView, { report, demo: true }));
+    expect(markup.includes("Explore MCP District")).toBe(status === 404);
+  });
+
+  it.each([
+    "<html><head><title>Just a moment...</title></head><body>Request processing</body></html>",
+    "<html><head><title>Verify you are human</title></head><body><h1>Verify you are human</h1></body></html>",
+    "<html><head><title>Just a moment...</title></head><body><h1>Checking your browser before accessing example.com</h1></body></html>",
+  ])("does not confirm a challenge from short or repeated labels alone: %s", async (html) => {
+    const report = await scanDomain("example.com", async (url) => ({
+      ...exampleProbe("/", html, "text/html"),
+      url,
+    }));
+    expect(check(report, "html")?.status).not.toBe("not-evaluable");
+    expect(check(report, "mcp")?.status).toBe("fail");
+    expect(renderToStaticMarkup(createElement(ReportView, { report, demo: true }))).toContain(
+      "Explore MCP District",
+    );
   });
 });

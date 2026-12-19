@@ -67,23 +67,14 @@ const challengeEvidence =
 function botChallenge(p?: Probe): boolean {
   if (!p) return false;
   if (p.headers["cf-mitigated"]?.trim().toLowerCase() === "challenge") return true;
-  // Inspect only a bounded HTML prefix and page-level or corroborating paragraph
-  // text, excluding quoted examples. This never solves a challenge.
+  // Words are only candidates. Require active provider markup or a separate
+  // instruction on a sparse gate, never a heading/title alone. No JS executes.
   const prefix = p.body.slice(0, 16_384);
   const html = /(?:text\/html|application\/xhtml\+xml)/i.test(p.headers["content-type"] ?? "");
   if (!html && !/^\s*<(?:!doctype\s+html|html|head|body)\b/i.test(prefix)) return false;
-  const message =
-    /^(?:(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser(?=\s*(?:[.!…]|$)|\s+before accessing\b)|(?:please\s+)?enable javascript and cookies\b|sorry,? you have been blocked\b)/i;
-  const quotedTags = ["svg", "pre", "code", "blockquote", "q"];
-  const candidates = elements(prefix)
-    .filter(
-      (node) =>
-        node.namespaceURI === "http://www.w3.org/1999/xhtml" &&
-        (node.tagName === "body" ||
-          node.tagName === "h1" ||
-          node.tagName === "p" ||
-          (node.tagName === "title" && node.parentNode?.nodeName === "head")),
-    )
+  const quotedTags = ["svg", "pre", "code", "blockquote", "q", "template", "noscript"];
+  const live = elements(prefix)
+    .filter((node) => node.namespaceURI === "http://www.w3.org/1999/xhtml")
     .filter((node) => {
       let parent = node.parentNode;
       while (parent && "tagName" in parent) {
@@ -91,18 +82,79 @@ function botChallenge(p?: Probe): boolean {
         parent = parent.parentNode;
       }
       return true;
-    })
-    .map((node) => ({ tag: node.tagName, text: textOfExcluding(node, quotedTags) }));
-  const primary = candidates.filter(({ tag }) => tag !== "p");
-  return (
-    primary.some(
-      ({ tag, text }) =>
-        message.test(text) || (tag === "title" && /^just a moment[.\s…!]*$/i.test(text)),
-    ) ||
-    // A generic denial/topic heading is ambiguous without a verification instruction.
-    (primary.some(({ text }) => /^(?:access denied|attention required)[.!]?$/i.test(text)) &&
-      candidates.some(({ tag, text }) => tag === "p" && message.test(text)))
+    });
+  const activeGate = live.some((node) => {
+    if (!["script", "form"].includes(node.tagName)) return false;
+    if (
+      node.tagName === "script" &&
+      !["", "module", "text/javascript", "application/javascript"].includes(
+        attr(node, "type").trim().toLowerCase(),
+      )
+    )
+      return false;
+    try {
+      const target = new URL(attr(node, node.tagName === "script" ? "src" : "action"), p.url);
+      if (target.origin !== new URL(p.url).origin) return false;
+      return node.tagName === "script"
+        ? /^\/cdn-cgi\/challenge-platform\/(?:[^/]+\/){0,2}orchestrate\/chl_page\//.test(
+            target.pathname,
+          )
+        : attr(node, "id") === "challenge-form" &&
+            (target.searchParams.has("__cf_chl_f_tk") || target.searchParams.has("__cf_chl_tk"));
+    } catch {
+      return false;
+    }
+  });
+  if (activeGate) return true;
+  const body = live.find((node) => node.tagName === "body");
+  if (!body) return false;
+  const bodyText = textOfExcluding(body, quotedTags);
+  // Brevity alone is not proof; it only bounds the sparse-gate fallback below.
+  if (bodyText.length > 600) return false;
+  const containers = ["body", "main", "section", "div"];
+  const blocks = live
+    .filter(
+      (node) =>
+        containers.includes(node.tagName) ||
+        node.tagName === "p" ||
+        /^h[1-6]$/.test(node.tagName) ||
+        (node.tagName === "title" && node.parentNode?.nodeName === "head"),
+    )
+    .map((node) => ({
+      node,
+      text: containers.includes(node.tagName)
+        ? node.childNodes
+            .filter((child) => "value" in child)
+            .map((child) => ("value" in child ? child.value : ""))
+            .join(" ")
+            .replace(/\s+/g, " ")
+            .trim()
+        : textOfExcluding(node, quotedTags),
+    }))
+    .filter(({ text }) => !!text);
+  const wording =
+    /^(?:just a moment\b|(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser\b|access denied\b|attention required\b|(?:please\s+)?enable javascript and cookies\b|sorry,? you have been blocked\b)/i;
+  const labels = blocks.filter(({ node, text }) => node.tagName !== "p" && wording.test(text));
+  const instruction =
+    /^(?:please\s+)?(?:wait(?: while we (?:check|verify) your (?:browser|connection|identity))?|verify (?:that )?you are (?:a )?human(?: to (?:continue|proceed))?|complete (?:the )?verification(?: to (?:continue|proceed))?|enable javascript and cookies(?: to (?:continue|proceed))?)[.!…]*$/i;
+  const instructions = blocks.filter(
+    ({ node, text }) =>
+      node.tagName !== "title" &&
+      instruction.test(text) &&
+      !labels.some(
+        (label) => label.node === node || label.text.toLowerCase() === text.toLowerCase(),
+      ),
   );
+  if (!labels.length || !instructions.length) return false;
+  let content = bodyText;
+  for (const { node, text } of labels.filter(({ node }) => node.tagName !== "title")) {
+    // A container may start with a candidate and still contain real explanatory prose.
+    const cue = containers.includes(node.tagName) ? text.match(wording)?.[0] : text;
+    if (cue) content = content.replace(cue, "");
+  }
+  for (const item of instructions) content = content.replace(item.text, "");
+  // Keep substantive prose readable, using the same 120-character floor as HTML points.
+  return content.replace(/\s+/g, " ").trim().length < 120;
 }
 const ok = (p?: Probe) => p?.status === 200 && !p.error && !botChallenge(p);
 const isText = (p?: Probe) =>

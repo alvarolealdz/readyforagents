@@ -18,7 +18,7 @@ const criteria: Record<string, string> = {
     "9 for a clean Markdown response with a heading from GET / with Accept: text/markdown, /index.md or /llms-full.txt. HTML soft-404 pages do not pass.",
   pricing:
     "8 points for a pricing.md response with a heading and a table-like row, a detected currency amount or the word ‘free’. 4 for price-like text on a linked pricing page. This is a convention, not a schema or verification of commercial terms.",
-  html: "5 for HTTP 200 with at least 120 visible-text characters in initial HTML and no obvious challenge text. This is a heuristic; a bot challenge or unusual page may be misclassified.",
+  html: "5 points for HTTP 200 with at least 120 visible-text characters in the initial HTML. A detected bot challenge makes the response not evaluable. A heading or title alone does not establish a challenge. This is a heuristic and may misclassify some responses.",
   schema:
     "3 for parseable application/ld+json with a typed object (including arrays and @graph). We do not validate the full schema or the truth of its claims.",
   mcp: "10 points for a remote MCP Server Card with an identifier, version and a declared transport and endpoint, found through the draft AI Catalog or a compatibility probe. Compatibility URLs are scanner heuristics, not standard Server Card locations. We do not connect to servers, start packages or call tools. The recognizer requires the v1 schema URI and a description; it covers SSE/streamable-http with concrete HTTP(S) URLs, not templated endpoints. We check eligible inline cards and sample at most the first linked card in each catalog we check.",
