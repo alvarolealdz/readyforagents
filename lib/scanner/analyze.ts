@@ -74,7 +74,11 @@ function botChallenge(p?: Probe): boolean {
   const message =
     /^(?:just a moment\b|(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser\b|access denied\b|(?:please\s+)?enable javascript and cookies\b|attention required\b|sorry,? you have been blocked\b)/i;
   return elements(prefix)
-    .filter((node) => ["title", "h1", "body"].includes(node.tagName))
+    .filter(
+      (node) =>
+        node.tagName === "body" ||
+        (node.tagName === "title" && node.parentNode?.nodeName === "head"),
+    )
     .some((node) => message.test(textOf(node)));
 }
 const ok = (p?: Probe) => p?.status === 200 && !p.error && !botChallenge(p);

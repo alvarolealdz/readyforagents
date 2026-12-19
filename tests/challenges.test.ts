@@ -87,6 +87,18 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     );
   });
 
+  it("does not treat an SVG icon title as the HTML page title", () => {
+    const p = exampleObservations();
+    p.home.body = p.home.body.replace(
+      "<h1>Example Product</h1>",
+      '<svg xmlns="http://www.w3.org/2000/svg"><title>Access denied</title><path d="M0 0"/></svg><h1>Example Product</h1>',
+    );
+    const report = analyze("example.com", p);
+    expect(check(report, "html")?.points).toBe(5);
+    expect(check(report, "schema")?.points).toBe(3);
+    expect(report.metadata.name).toBe("Example Product");
+  });
+
   it("does not confuse ordinary documentation and JSON descriptions with challenge pages", () => {
     const p = exampleObservations();
     p.home.body = p.home.body.replace(
