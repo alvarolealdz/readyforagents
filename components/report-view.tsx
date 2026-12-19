@@ -26,7 +26,7 @@ export function ReportView({
   trackingKey?: string;
 }) {
   const checks = report.blocks.flatMap((b) => b.checks);
-  const noMcp = checks.find((c) => c.id === "mcp")?.points === 0;
+  const noMcp = checks.find((c) => c.id === "mcp")?.status === "fail";
   const reportUrl = `${SITE_URL}${links?.reportPath ?? `/report/${report.domain}`}`;
   const badgeUrl = `${SITE_URL}${links?.badgePath ?? `/api/badge/${report.domain}.svg`}`;
   const missing = checks.filter((c) => c.points < c.max);

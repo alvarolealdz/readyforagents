@@ -62,6 +62,27 @@ describe("public target boundary", () => {
 });
 
 describe("rubric and structured discovery", () => {
+  it.each([
+    401, 402, 403, 429, 500, 503,
+  ])("does not call HTTP %s files missing or recommend publishing them", (status) => {
+    const p = exampleObservations();
+    p.llms = { ...p.llms, status };
+    const check = analyze("example.com", p)
+      .blocks.flatMap((b) => b.checks)
+      .find((c) => c.id === "llms");
+    expect(check).toMatchObject({ points: 0, status: "not-evaluable" });
+    expect(check?.fix).toContain("retry later");
+    expect(check?.fix).not.toContain("Add /llms.txt");
+  });
+  it.each([404, 410])("still reports an absent HTTP %s file as a failed signal", (status) => {
+    const p = exampleObservations();
+    p.llms = { ...p.llms, status };
+    expect(
+      analyze("example.com", p)
+        .blocks.flatMap((b) => b.checks)
+        .find((c) => c.id === "llms")?.status,
+    ).toBe("fail");
+  });
   it("links partial pricing and OpenAPI evidence to the resource that earned points", () => {
     const p = exampleObservations();
     p.pricing = exampleProbe("/pricing.md", "<html>Not found</html>", "text/html");

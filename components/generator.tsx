@@ -10,7 +10,7 @@ export function Generator({ report }: { report: Report }) {
   const checks = report.blocks.flatMap((b) => b.checks);
   const ids = ["llms", "pricing", "a2a"];
   const missing = allFiles.filter(
-    (_file, i) => (checks.find((c) => c.id === ids[i])?.points ?? 0) === 0,
+    (_file, i) => checks.find((c) => c.id === ids[i])?.status === "fail",
   );
   const [files, setFiles] = useState<GeneratedFile[]>([]);
   const [active, setActive] = useState(0);

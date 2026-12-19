@@ -46,7 +46,11 @@ export function validOAuthMetadata(p?: Probe) {
       (typeof value.issuer === "string" && /^https:\/\//.test(value.issuer)))
   );
 }
-const unavailable = (probes: (Probe | undefined)[]) => probes.every((p) => !p || !!p.error);
+const unreadable = (p?: Probe) =>
+  !!p && (!!p.error || p.status === 0 || (p.status >= 400 && ![404, 410].includes(p.status)));
+// A denial, throttling or outage cannot establish that an optional signal is absent.
+const unavailable = (probes: (Probe | undefined)[]) =>
+  probes.some(unreadable) || probes.every((p) => !p);
 const evidence = (p?: Probe) =>
   !p
     ? "Not requested within the scan budget."
@@ -65,23 +69,31 @@ function check(
   probes: (Probe | undefined)[],
   note?: string,
 ): Check {
+  const status: Check["status"] =
+    points === max
+      ? "pass"
+      : points > 0
+        ? "partial"
+        : unavailable(probes)
+          ? "not-evaluable"
+          : "fail";
   return {
     id,
     label,
     max,
     points,
-    status:
-      points === max
-        ? "pass"
-        : points > 0
-          ? "partial"
-          : unavailable(probes)
-            ? "not-evaluable"
-            : "fail",
+    status,
     evidence: detail,
-    fix: note ? `${fix} ${note}` : fix,
+    fix:
+      status === "not-evaluable"
+        ? "This check could not be read reliably. Review access restrictions or retry later before changing your site."
+        : note
+          ? `${fix} ${note}`
+          : fix,
     source,
-    url: probes.find((p) => p?.url)?.url,
+    url:
+      (status === "not-evaluable" ? probes.find((p) => p?.url && unreadable(p)) : undefined)?.url ??
+      probes.find((p) => p?.url)?.url,
   };
 }
 
