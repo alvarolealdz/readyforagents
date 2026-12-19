@@ -92,7 +92,7 @@ export default function Home() {
           <h2>Don’t stop at a score.</h2>
           <p>
             Turn detected metadata into editable files. We keep unknown prices and endpoints as
-            clear placeholders—not made-up facts.
+            clear placeholders, never made-up facts.
           </p>
           <Link href="/methodology#generators" className="text-link">
             How the generators work →
