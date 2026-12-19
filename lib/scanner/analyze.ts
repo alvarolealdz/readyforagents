@@ -61,7 +61,23 @@ const additionalSources: Record<string, { label: string; url: string }[]> = {
   webmcp: [{ label: "Community Group draft", url: "https://webmachinelearning.github.io/webmcp/" }],
   oauth: [{ label: "RFC 8414", url: "https://www.rfc-editor.org/rfc/rfc8414" }],
 };
-const ok = (p?: Probe) => p?.status === 200 && !p.error;
+const challengeEvidence =
+  "A bot challenge prevented us from evaluating the response. This does not show that the signal is absent.";
+function botChallenge(p?: Probe): boolean {
+  if (!p) return false;
+  if (p.headers["cf-mitigated"]?.trim().toLowerCase() === "challenge") return true;
+  // Inspect only a bounded HTML prefix and leading page/heading text, not phrases
+  // quoted in ordinary docs or JSON descriptions. This never solves a challenge.
+  const prefix = p.body.slice(0, 16_384);
+  const html = /(?:text\/html|application\/xhtml\+xml)/i.test(p.headers["content-type"] ?? "");
+  if (!html && !/^\s*<(?:!doctype\s+html|html|head|body|title|h1)\b/i.test(prefix)) return false;
+  const message =
+    /^(?:just a moment\b|(?:please\s+)?verify (?:that )?you are (?:a )?human\b|checking your browser\b|access denied\b|(?:please\s+)?enable javascript and cookies\b|attention required\b|sorry,? you have been blocked\b)/i;
+  return elements(prefix)
+    .filter((node) => ["title", "h1", "body"].includes(node.tagName))
+    .some((node) => message.test(textOf(node)));
+}
+const ok = (p?: Probe) => p?.status === 200 && !p.error && !botChallenge(p);
 const isText = (p?: Probe) =>
   ok(p) &&
   /text\/(plain|markdown)/i.test(p?.headers["content-type"] ?? "") &&
@@ -78,7 +94,11 @@ export function validOAuthMetadata(p?: Probe) {
   );
 }
 const unreadable = (p?: Probe) =>
-  !!p && (!!p.error || p.status === 0 || (p.status >= 400 && ![404, 410].includes(p.status)));
+  !!p &&
+  (!!p.error ||
+    p.status === 0 ||
+    botChallenge(p) ||
+    (p.status >= 400 && ![404, 410].includes(p.status)));
 const evidence = (p?: Probe) =>
   !p
     ? "Not requested within the scan budget."
@@ -109,6 +129,11 @@ function check(
         : notEvaluable.length || probes.every((p) => !p)
           ? "not-evaluable"
           : "fail";
+  const limitedDetail = notEvaluable.some(botChallenge)
+    ? status === "not-evaluable"
+      ? challengeEvidence
+      : `${detail} ${challengeEvidence}`
+    : detail;
   return {
     id,
     label,
@@ -117,7 +142,7 @@ function check(
     status,
     evidence:
       (status === "partial" || status === "not-evaluable") && notEvaluable.length
-        ? `${detail} Could not evaluate these sampled sources: ${[
+        ? `${limitedDetail} Could not evaluate these sampled sources: ${[
             ...new Set(notEvaluable.map((p) => `${p?.url || "Requested URL"} (${evidence(p)})`)),
           ].join("; ")}.`
         : detail,
@@ -196,10 +221,7 @@ export function analyze(
     .filter((e) => e.tagName === "body")
     .map(textOf)
     .join(" ");
-  const blocked =
-    /just a moment|verify you are human|checking your browser|access denied|enable javascript and cookies/i.test(
-      homeText.slice(0, 2000),
-    );
+  const blocked = botChallenge(root);
   const metadata = metadataFrom(p, domain);
   const robots = p.robots;
   const robotsValid = isText(robots) && /^\s*user-agent\s*:\s*\S/im.test(robots.body);
@@ -514,6 +536,7 @@ export function analyze(
           "Use valid TLS and an HSTS max-age greater than zero. Plain HTTP is deliberately never requested.",
           SOURCES.tls,
           [root],
+          true,
         ),
         check(
           "oauth",

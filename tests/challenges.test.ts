@@ -1,0 +1,113 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { ReportView } from "../components/report-view";
+import { exampleObservations, exampleProbe } from "../lib/example";
+import { scanDomain } from "../lib/scanner";
+import { analyze } from "../lib/scanner/analyze";
+import type { Probe, Report } from "../lib/types";
+import { challengePage, remoteCard } from "./fixtures";
+
+const explanation =
+  "A bot challenge prevented us from evaluating the response. This does not show that the signal is absent.";
+const check = (report: Report, id: string) =>
+  report.blocks.flatMap((block) => block.checks).find((item) => item.id === id);
+const challenge = exampleProbe("/", challengePage, "text/html");
+const card = exampleProbe("/card", JSON.stringify(remoteCard), "application/json");
+
+describe("challenge responses are unavailable, not evidence of absence", () => {
+  it.each([
+    { label: "200 HTML challenge", response: challenge, status: "not-evaluable" },
+    {
+      label: "200 HTML fragment behind an edge comment",
+      response: { ...challenge, body: "<!-- edge --><main><h1>Verify you are human</h1></main>" },
+      status: "not-evaluable",
+    },
+    {
+      label: "200 explicit provider marker despite parseable JSON",
+      response: { ...card, headers: { ...card.headers, "cf-mitigated": "challenge" } },
+      status: "not-evaluable",
+    },
+    {
+      label: "403 denial",
+      response: { ...challenge, status: 403, body: "Forbidden" },
+      status: "not-evaluable",
+    },
+    {
+      label: "404 absence",
+      response: { ...challenge, status: 404, body: "Not found" },
+      status: "fail",
+    },
+    { label: "valid remote card", response: card, status: "pass" },
+  ])("classifies $label through scanDomain and renders the right MCP CTA", async ({
+    response,
+    status,
+  }) => {
+    const report = await scanDomain("example.com", async (url) => ({ ...response, url }));
+    const mcp = check(report, "mcp");
+    expect(mcp).toMatchObject({ status, points: status === "pass" ? 10 : 0 });
+    const markup = renderToStaticMarkup(createElement(ReportView, { report, demo: true }));
+    expect(markup.includes("Explore MCP District")).toBe(status === "fail");
+    expect(report.requests).toBeLessThanOrEqual(24);
+    if (response.status === 200 && status === "not-evaluable") {
+      expect(mcp?.evidence).toContain(explanation);
+      expect(mcp?.evidence).not.toContain("No remote MCP Server Card detected");
+      expect(check(report, "html")?.status).toBe("not-evaluable");
+      expect(markup).toContain("Not evaluable");
+    }
+  });
+
+  it.each([false, true])("still inspects received TLS/HSTS headers (HSTS: %s)", (hsts) => {
+    const home: Probe = {
+      ...challenge,
+      headers: hsts
+        ? { ...challenge.headers, "strict-transport-security": "max-age=31536000" }
+        : challenge.headers,
+    };
+    const report = analyze("example.com", { home });
+    expect(check(report, "html")?.status).toBe("not-evaluable");
+    const https = check(report, "https");
+    expect(https).toMatchObject({ points: hsts ? 7 : 3, status: hsts ? "pass" : "partial" });
+    expect(https?.evidence).not.toContain(explanation);
+    expect(https?.evidence).not.toContain("Could not evaluate");
+  });
+
+  it("lets genuine positive evidence from a readable secondary card win", () => {
+    const report = analyze("example.com", {
+      home: challenge,
+      aiCatalog: challenge,
+      mcpCatalog: challenge,
+      mcpCard: challenge,
+      linkedMcpCard: challenge,
+      secondaryLinkedMcpCard: card,
+    });
+    expect(check(report, "mcp")).toMatchObject({ status: "pass", points: 10, url: card.url });
+    expect(renderToStaticMarkup(createElement(ReportView, { report, demo: true }))).not.toContain(
+      "Explore MCP District",
+    );
+  });
+
+  it("does not confuse ordinary documentation and JSON descriptions with challenge pages", () => {
+    const p = exampleObservations();
+    p.home.body = p.home.body.replace(
+      "</p>",
+      " Docs can discuss checking your browser or an access denied error without being challenges.</p>",
+    );
+    p.markdown = exampleProbe(
+      "/index.md",
+      "# Troubleshooting\n\nVerify you are human is a challenge message described in these docs.",
+      "text/markdown",
+    );
+    p.mcpCard = {
+      ...card,
+      body: JSON.stringify({
+        ...remoteCard,
+        description: "Verify you are human: documentation about bot challenges.",
+      }),
+    };
+    const report = analyze("example.com", p);
+    expect(check(report, "html")?.points).toBe(5);
+    expect(check(report, "markdown")?.points).toBe(9);
+    expect(check(report, "mcp")?.points).toBe(10);
+  });
+});

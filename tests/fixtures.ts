@@ -1,3 +1,6 @@
+export const challengePage =
+  "<!doctype html><html><head><title>Just a moment...</title></head><body><h1>Checking your browser</h1><p>Enable JavaScript and cookies to continue.</p></body></html>";
+
 export const remoteCard = {
   $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   name: "com.example/fixture",
