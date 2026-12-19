@@ -161,12 +161,27 @@ describe("A2A 1.0 interfaces and honest draft metadata", () => {
   });
 });
 
-it("requests API catalog content negotiation explicitly within the existing budget", async () => {
-  const accepts: string[] = [];
+it.each([
+  "application/linkset+json",
+  "application/json",
+])("recognizes a strict %s API catalog within the existing request budget", async (contentType) => {
+  let catalogRequests = 0;
   const report = await scanDomain("example.com", async (url, accept) => {
-    if (new URL(url).pathname === "/.well-known/api-catalog") accepts.push(accept ?? "");
-    return { url, status: 404, body: "", headers: {} };
+    const absent = { url, status: 404, body: "", headers: {} };
+    if (new URL(url).pathname !== "/.well-known/api-catalog") return absent;
+    catalogRequests++;
+    const acceptedTypes = accept?.split(",").map((value) => value.split(";")[0].trim());
+    if (!acceptedTypes?.includes(contentType)) return { ...absent, status: 406 };
+    return {
+      url,
+      status: 200,
+      headers: { "content-type": contentType },
+      body: JSON.stringify({ linkset: [{ anchor: "https://example.com/" }] }),
+    };
   });
-  expect(accepts).toEqual(["application/linkset+json"]);
+  expect(
+    report.blocks.flatMap((block) => block.checks).find((item) => item.id === "api")?.points,
+  ).toBe(4);
+  expect(catalogRequests).toBe(1);
   expect(report.requests).toBeLessThanOrEqual(24);
 });

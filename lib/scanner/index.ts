@@ -68,7 +68,11 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
       ["pricing", "/pricing.md"],
       ["aiCatalog", "/.well-known/ai-catalog.json"],
       ["a2a", "/.well-known/agent-card.json"],
-      ["apiCatalog", "/.well-known/api-catalog", "application/linkset+json"],
+      [
+        "apiCatalog",
+        "/.well-known/api-catalog",
+        "application/linkset+json, application/json;q=0.9",
+      ],
       ["oauth", "/.well-known/oauth-protected-resource"],
       ["security", "/.well-known/security.txt"],
       ["x402", "/.well-known/x402"],
