@@ -237,7 +237,8 @@ export function ReportView({
             <h2 id="share-title">Share what you’ve checked.</h2>
             <p>
               The link checks the public domain again when opened, or reuses a recent result. The
-              badge shows the score from this scan and expires after 30 days.
+              signed badge shows that scan's score for up to 30 days; cached copies may remain
+              visible briefly.
             </p>
             <a
               className="badge-link"

@@ -37,7 +37,7 @@ export function generateFiles(report: Report): GeneratedFile[] {
         `## ${group}\n\n${entries.map((entry) => `- [${label(entry.title)}](${entry.url})`).join("\n")}`,
     )
     .join("\n\n")}\n`;
-  const prices = `# ${name} Pricing\n\n> Editorial draft. Verify every price, limit and billing term before publishing.\n\nSource: ${metadata.links.find((l) => /\/pricing\/?$/.test(new URL(l.url).pathname))?.url ?? "TODO: add the URL of your public pricing page."}\nDraft generated: ${report.scannedAt.slice(0, 10)}\n\n| Plan | Price | Billing | Included limits | Overages |\n| --- | --- | --- | --- | --- |\n| TODO: real plan name | TODO: price and currency | TODO: billing period | TODO: included limits | TODO: overage policy |\n\n${
+  const prices = `# ${name} Pricing\n\n> Editorial draft. Verify every price, limit and billing term before publishing.\n\nSource: ${metadata.links.find((l) => /\/pricing\/?$/.test(new URL(l.url).pathname))?.url ?? "TODO: add the URL of your public pricing page."}\nSource scan date (UTC): ${report.scannedAt.slice(0, 10)}\n\n| Plan | Price | Billing | Included limits | Overages |\n| --- | --- | --- | --- | --- |\n| TODO: real plan name | TODO: price and currency | TODO: billing period | TODO: included limits | TODO: overage policy |\n\n${
     metadata.pricingExcerpt
       ? `## Detected pricing excerpts (unverified)\n\n${metadata.pricingExcerpt
           .split("\n")

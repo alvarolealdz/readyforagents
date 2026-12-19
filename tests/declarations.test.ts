@@ -157,7 +157,7 @@ describe("A2A 1.0 interfaces and honest draft metadata", () => {
     expect(files[0].content).toMatch(/^# example.com\n/);
     expect(JSON.parse(files[2].content).version).toBe("TODO: actual agent release version");
     expect(files[1].content).toContain("Source: TODO: add the URL");
-    expect(files[1].content).toContain("Draft generated:");
+    expect(files[1].content).toContain(`Source scan date (UTC): ${report.scannedAt.slice(0, 10)}`);
   });
 });
 
