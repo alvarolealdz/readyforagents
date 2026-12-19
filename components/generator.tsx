@@ -17,7 +17,12 @@ export function Generator({ report }: { report: Report }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const file = files[active];
   function generate(useAll = false) {
-    setFiles(useAll || !missing.length ? allFiles : missing);
+    const templates = useAll || !missing.length ? allFiles : missing;
+    // Adding templates or repeating Generate must never discard an edited draft.
+    setFiles((current) => [
+      ...current,
+      ...templates.filter((template) => !current.some((file) => file.name === template.name)),
+    ]);
     setActive(0);
     setTimeout(() => heading.current?.focus(), 0);
   }
