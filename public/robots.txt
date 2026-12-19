@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /report/
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+
+Sitemap: https://readyforagents.dev/sitemap.xml
