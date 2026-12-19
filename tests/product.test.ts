@@ -200,6 +200,12 @@ describe("drafts, sharing and no-database lifecycle", () => {
     vi.stubEnv("REPORT_SIGNING_KEY", "test-fixture-key-at-least-32-characters");
     expect(() => badgeToken(exampleReport)).not.toThrow();
   });
+  it("fails closed without a configured key in self-hosted production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("REPORT_SIGNING_KEY", "");
+    expect(() => badgeToken(exampleReport)).toThrow("not configured");
+  });
   it("caches cooldown results, prevents simultaneous same-domain scans and releases failed locks", async () => {
     const time = Date.parse(exampleReport.scannedAt);
     const store = new MemoryStore(() => time);

@@ -5,7 +5,9 @@ import type { Report } from "./types";
 function signature(value: string) {
   const secret =
     process.env.REPORT_SIGNING_KEY ||
-    (!process.env.VERCEL ? "local-development-only-not-a-production-key" : "");
+    (!process.env.VERCEL && ["development", "test"].includes(process.env.NODE_ENV ?? "")
+      ? "local-development-only-not-a-production-key"
+      : "");
   if (secret.length < 32) throw new Error("Badge signing is not configured.");
   return createHmac("sha256", secret).update(`badge-v1:${value}`).digest("base64url");
 }
