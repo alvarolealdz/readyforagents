@@ -3,7 +3,9 @@ import { ReportView } from "@/components/report-view";
 import { exampleReport } from "@/lib/example";
 export const metadata: Metadata = {
   title: "Example public signal report",
-  robots: { index: false },
+  description:
+    "Explore a sample Ready for Agents report and try editable file drafts without scanning a website.",
+  alternates: { canonical: "/example" },
 };
 export default function ExamplePage() {
   return <ReportView report={exampleReport} demo />;
