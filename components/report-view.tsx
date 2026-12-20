@@ -3,6 +3,7 @@ import { badgeSvg } from "@/lib/badge";
 import { compareToBenchmarks, formatBenchmarkDate, REFERENCE_BENCHMARKS } from "@/lib/benchmarks";
 import { blockScore, getScoreBand, type Report, SCORE_BANDS, SITE_URL } from "@/lib/types";
 import { CopyButton } from "./copy-button";
+import { EvidenceLink } from "./evidence-link";
 import { Generator } from "./generator";
 import { ReportTracker } from "./report-tracker";
 import { ScanForm } from "./scan-form";
@@ -146,6 +147,23 @@ export function ReportView({
         </div>
       </section>
       <p className="coverage-note">{report.coverage}</p>
+      {topFixes.length > 0 && (
+        <section className="next-steps">
+          <h2>Checks with the most available points</h2>
+          <div className="priority-list">
+            {topFixes.map((check, i) => (
+              <EvidenceLink id={`check-${check.id}`} key={check.id}>
+                <span className="priority-index">{i + 1}</span>
+                <span>
+                  {check.label}
+                  <small>{check.max - check.points} points available</small>
+                </span>
+                <span aria-hidden="true">↗</span>
+              </EvidenceLink>
+            ))}
+          </div>
+        </section>
+      )}
       <section className="benchmark-panel" aria-labelledby="benchmark-title">
         <div className="benchmark-header">
           <div>
@@ -195,23 +213,6 @@ export function ReportView({
           </Link>
         </p>
       </section>
-      {topFixes.length > 0 && (
-        <section className="next-steps">
-          <h2>Checks with the most available points</h2>
-          <div className="priority-list">
-            {topFixes.map((check, i) => (
-              <a href={`#check-${check.id}`} key={check.id}>
-                <span className="priority-index">{i + 1}</span>
-                <span>
-                  {check.label}
-                  <small>{check.max - check.points} points available</small>
-                </span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
       <div className="checks-heading">
         <h2>Checks in this scan</h2>
         <span>
