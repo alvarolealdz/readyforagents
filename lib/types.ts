@@ -67,7 +67,7 @@ export const SCORE_BANDS: readonly ScoreBandInfo[] = [
     max: 24,
     range: "0–24",
     level: 1,
-    summary: "Few public agent signals detected.",
+    summary: "Less than one block’s worth of rubric points.",
   },
   {
     id: "fair",
@@ -76,7 +76,7 @@ export const SCORE_BANDS: readonly ScoreBandInfo[] = [
     max: 44,
     range: "25–44",
     level: 2,
-    summary: "Basic signals present; below the reference median.",
+    summary: "At least one block’s worth of rubric points.",
   },
   {
     id: "good",
@@ -85,7 +85,7 @@ export const SCORE_BANDS: readonly ScoreBandInfo[] = [
     max: 64,
     range: "45–64",
     level: 3,
-    summary: "At or above typical public sites in our reference set.",
+    summary: "Near the middle of the scale or higher, short of the Strong band.",
   },
   {
     id: "strong",
@@ -94,7 +94,7 @@ export const SCORE_BANDS: readonly ScoreBandInfo[] = [
     max: 100,
     range: "65–100",
     level: 4,
-    summary: "Among the highest public signal scores observed.",
+    summary: "More than two blocks’ worth of rubric points.",
   },
 ] as const;
 

@@ -620,7 +620,6 @@ code {
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 10px;
   font-weight: 500;
-  opacity: 0.85;
 }
 .band-low {
   color: var(--band-low);
@@ -898,6 +897,14 @@ code {
 .method-band-row p {
   font-size: 13px;
   margin: 0;
+}
+.benchmark-table-scroll-note {
+  display: none;
+}
+@media (max-width: 700px) {
+  .benchmark-table-scroll-note {
+    display: block;
+  }
 }
 .benchmark-table-wrap {
   margin: 18px 0 28px;

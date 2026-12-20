@@ -149,7 +149,7 @@ export function ReportView({
       <section className="benchmark-panel" aria-labelledby="benchmark-title">
         <div className="benchmark-header">
           <div>
-            <h2 id="benchmark-title">How this compares to real sites</h2>
+            <h2 id="benchmark-title">Comparison with the reference set</h2>
             <p className="benchmark-summary">{benchmark.summary}</p>
           </div>
           <span className="benchmark-meta">
@@ -166,9 +166,11 @@ export function ReportView({
                 <strong>{peer.domain}</strong>
                 <span>
                   {peer.isCurrent
-                    ? peer.referenceScore !== undefined
-                      ? `This scan · ref ${peer.referenceScore}`
-                      : "This scan"
+                    ? demo
+                      ? "Illustrative score"
+                      : peer.referenceScore !== undefined
+                        ? `This scan · reference score ${peer.referenceScore}/100`
+                        : "This scan"
                     : peer.category}
                 </span>
               </div>
@@ -184,10 +186,12 @@ export function ReportView({
           ))}
         </div>
         <p className="benchmark-footnote">
-          Real on-demand scans from {benchmarkDate} (Rubric v1). Scores reflect observed public
-          signals on that date, not a ranking of site quality.{" "}
+          The reference bars show selected examples from a fixed list of{" "}
+          {benchmark.stats.sampleSize} sites scanned on {benchmarkDate} (Rubric v1). This is not a
+          representative sample or a site-quality ranking. Checks that could not be evaluated earned
+          zero points.{" "}
           <Link href="/methodology#benchmarks">
-            See all {benchmark.stats.sampleSize} reference sites →
+            See all {benchmark.stats.sampleSize} reference sites and limitations →
           </Link>
         </p>
       </section>

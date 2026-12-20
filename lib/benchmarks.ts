@@ -108,13 +108,13 @@ export function compareToBenchmarks(
   if (stats.sampleSize === 0) {
     summary = "No reference benchmark sites loaded.";
   } else if (higherThanCount === stats.sampleSize) {
-    summary = `Higher than all ${stats.sampleSize} reference sites (median ${stats.median}, max ${stats.max}).`;
+    summary = `Above all ${stats.sampleSize} reference scores (median ${stats.median}, range ${stats.min}–${stats.max}).`;
   } else if (higherThanCount === 0 && equalCount === 0) {
-    summary = `Below all ${stats.sampleSize} reference sites (median ${stats.median}, range ${stats.min}–${stats.max}).`;
+    summary = `Below all ${stats.sampleSize} reference scores (median ${stats.median}, range ${stats.min}–${stats.max}).`;
   } else if (higherThanCount === 0) {
-    summary = `Tied with the lowest score in our ${stats.sampleSize}-site reference set (median ${stats.median}, range ${stats.min}–${stats.max}).`;
+    summary = `Tied with the lowest of ${stats.sampleSize} reference scores (median ${stats.median}, range ${stats.min}–${stats.max}).`;
   } else {
-    summary = `Higher than ${higherThanCount} of ${stats.sampleSize} reference sites (median ${stats.median}, range ${stats.min}–${stats.max}).`;
+    summary = `Above ${higherThanCount} of ${stats.sampleSize} reference scores (median ${stats.median}, range ${stats.min}–${stats.max}).`;
   }
 
   const normalized = domain.toLowerCase();

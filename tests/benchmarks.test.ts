@@ -75,6 +75,7 @@ describe("reference benchmarks", () => {
   it("compares an arbitrary domain against reference anchors without duplicates", () => {
     const comparison = compareToBenchmarks(50, "example.com");
     expect(comparison.band.id).toBe("good");
+    expect(comparison.summary).toBe("Above 12 of 20 reference scores (median 47, range 7–78).");
     expect(comparison.peers.some((peer) => peer.domain === "example.com" && peer.isCurrent)).toBe(
       true,
     );

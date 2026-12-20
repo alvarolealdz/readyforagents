@@ -54,10 +54,11 @@ export default function Methodology() {
       </div>
       <h2>The scale</h2>
       <p>
-        Bands are calibrated against real scans of our {stats.sampleSize}-site public reference set
-        (median {stats.median}, range {stats.min}–{stats.max} on {benchmarkDate}). Optional and
-        not-evaluable checks stay in the denominator, so even strong adopters rarely approach 100
-        when protocols like x402 or WebMCP are absent.
+        These are editorial bands, not an industry standard. We use 25 as the first cutoff because
+        it is one block’s worth of points. Good starts at 45, near the midpoint of the 100-point
+        scale, and does not mean above the reference median. Strong starts at 65, well above two
+        blocks’ worth of points. In the {benchmarkDate} reference set, {stats.bandCounts.strong} of{" "}
+        {stats.sampleSize} sites reached Strong. Points can come from any block.
       </p>
       <div className="method-bands">
         {SCORE_BANDS.map((band) => (
@@ -76,8 +77,8 @@ export default function Methodology() {
         ))}
       </div>
       <p>
-        The bands describe observed points on this checklist relative to real public sites, not
-        whether an agent can complete tasks on a site.
+        Bands describe points on this checklist, not whether an agent can complete tasks on a site.
+        Optional and not-evaluable checks remain in the 100-point denominator.
       </p>
       <p>
         Pass earns full points; Partial earns the specified subset. Not detected and Not evaluable
@@ -121,10 +122,14 @@ export default function Methodology() {
         Reference benchmark set
       </h2>
       <p>
-        To give every score real-world context without inventing averages, we ran Ready for Agents
-        Rubric v1 against {stats.sampleSize} public websites on {benchmarkDate} (median{" "}
-        {stats.median}, average {stats.average}, range {stats.min}–{stats.max}). Sites behind strict
-        WAF or bot challenges can show multiple not-evaluable checks, which earn zero points in v1.
+        We scanned a fixed list of {stats.sampleSize} public websites with Rubric v1 on{" "}
+        {benchmarkDate} (median {stats.median}, range {stats.min}–{stats.max}). The list spans
+        several categories, including developer tools, AI, commerce and media. It is not a random
+        sample and is not representative of the web or of any industry. Bot challenges and other
+        access limits can leave checks not evaluable; those checks earn zero points.
+      </p>
+      <p className="benchmark-table-scroll-note">
+        Scroll the table horizontally to see bands, block scores and not-evaluable checks.
       </p>
       <div className="benchmark-table-wrap">
         <table className="benchmark-table">
