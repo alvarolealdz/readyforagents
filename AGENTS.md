@@ -14,7 +14,7 @@ Next.js App Router, React, strict TypeScript, plain CSS, Vercel. No database, pa
 
 ## Weekly methodology review
 
-Each week, check `app/methodology/page.tsx` against `lib/scanner/`, `lib/generators.ts` and the linked specs or proposals. Correct any drift, then add a dated changelog entry at the top of `lib/methodology.ts`; that date sets “Last reviewed.” If nothing changed, record that explicitly. The review date is separate from the benchmark scan date.
+Each week, verify `app/methodology/page.tsx` against `lib/scanner/`, `lib/types.ts`, `lib/generators.ts`, the report and badge routes, `lib/store.ts`, `data/reference-benchmarks.json` and the linked standards or proposals. Correct any drift and prepend a dated summary to `lib/methodology.ts`; that date sets “Last reviewed.” If there was no drift, say so in the entry. Keep the review date separate from the benchmark scan date.
 
 ## Weekly numbers
 

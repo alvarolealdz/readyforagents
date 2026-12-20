@@ -189,6 +189,8 @@ describe("public search metadata", () => {
   it("keeps the methodology anchors and groups rubric headings under a rubric section", () => {
     const nodes = elements(renderToStaticMarkup(<MethodologyPage />));
     const headings = nodes.filter((node) => /^h[1-4]$/.test(node.tagName));
+    expect(headings[0]?.tagName).toBe("h1");
+    expect(textOf(headings[0])).toBe("How we score websites");
     const rubric = headings.findIndex(
       (node) => node.tagName === "h2" && textOf(node) === "Scoring rubric",
     );
@@ -221,6 +223,25 @@ describe("public search metadata", () => {
     const latest = nodes.slice(changelog + 1).find((node) => node.tagName === "li");
     expect(latest && textOf(latest)).toContain(methodologyChangelog[0].summary);
     expect(attr(dates[1], "datetime")).toBe(lastReviewed);
+  });
+
+  it("names rubric sources and distinguishes related reading from specifications", () => {
+    const nodes = elements(renderToStaticMarkup(<MethodologyPage />));
+    const sources = nodes
+      .filter((node) => node.tagName === "a" && attr(node, "target") === "_blank")
+      .map(textOf);
+    expect(sources).toEqual(
+      expect.arrayContaining([
+        "llms.txt proposal ↗",
+        "RFC 8288 (Web Linking) ↗",
+        "Schema.org SoftwareApplication ↗",
+        "RFC 6797 (HSTS) ↗",
+      ]),
+    );
+    expect(
+      sources.filter((source) => source === "Related reading: llms.txt proposal ↗"),
+    ).toHaveLength(2);
+    expect(sources).not.toContain("Specification / proposal ↗");
   });
 
   it.each(
