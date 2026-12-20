@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ScanForm } from "@/components/scan-form";
+import { exampleReport } from "@/lib/example";
+import { blockScore } from "@/lib/types";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -10,6 +12,10 @@ const blocks = [
   ["Protocol declarations", "MCP, A2A, API catalogs and declarative WebMCP."],
   ["Trust and payment signals", "HTTPS, OAuth metadata, security contacts and optional x402."],
 ];
+
+const exampleCheck = exampleReport.blocks
+  .flatMap((block) => block.checks)
+  .find((check) => check.id === "robots");
 
 export default function Home() {
   return (
@@ -28,39 +34,47 @@ export default function Home() {
             <Link href="/methodology">Here’s exactly what we measure.</Link>
           </p>
         </div>
-        <aside className="hero-output" aria-label="What your report includes">
-          <h2>What you’ll get</h2>
-          <div className="output-list">
+        <aside className="example-preview" aria-labelledby="example-preview-title">
+          <div className="example-preview-heading">
             <div>
-              <div>
-                <strong>One score across four blocks</strong>
-                <p>
-                  0–100, split into four equal blocks.
-                  <br /> See the evidence behind each check.
-                </p>
-              </div>
+              <h2 id="example-preview-title">Example report</h2>
+              <p>Illustrative data, not a live scan.</p>
             </div>
-            <div>
-              <div>
-                <strong>Editable file drafts.</strong>
-                <p>
-                  Create drafts for llms.txt, pricing.md and an A2A card. Review each before
-                  publishing.
-                </p>
-              </div>
-            </div>
-            <div>
-              <div>
-                <strong>A report you can share</strong>
-                <p>
-                  A public link and an embeddable badge.
-                  <br /> No account required.
-                </p>
-              </div>
-            </div>
+            <span className="example-preview-score">
+              <span className="sr-only">Public signal score: </span>
+              <strong>{exampleReport.score}</strong>/100
+            </span>
           </div>
+          <ul className="example-preview-blocks">
+            {exampleReport.blocks.map((block, i) => (
+              <li key={block.id}>
+                <span className="block-index" aria-hidden="true">
+                  0{i + 1}
+                </span>
+                <span>{block.label}</span>
+                <strong>{blockScore(block)}/25</strong>
+              </li>
+            ))}
+          </ul>
+          {exampleCheck && (
+            <details className="example-preview-check">
+              <summary>{exampleCheck.label}</summary>
+              <p>{exampleCheck.evidence}</p>
+              <a href={exampleCheck.source} rel="noreferrer" target="_blank">
+                {exampleCheck.sourceLabel ?? "Specification / proposal"} ↗
+              </a>
+              {exampleCheck.additionalSources?.map((source) => (
+                <span key={source.url}>
+                  {" "}
+                  <a href={source.url} rel="noreferrer" target="_blank">
+                    {source.label} ↗
+                  </a>
+                </span>
+              ))}
+            </details>
+          )}
           <Link className="text-link" href="/example">
-            <span className="text-link-label">See an example report</span>
+            <span className="text-link-label">Open the full example</span>
             <span aria-hidden="true">→</span>
           </Link>
         </aside>

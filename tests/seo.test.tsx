@@ -4,13 +4,15 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import AgentCardPage, { metadata as agentCard } from "../app/agent-card/page";
-import { metadata as example } from "../app/example/page";
+import ExamplePage, { metadata as example } from "../app/example/page";
 import LlmsTxtPage, { metadata as llmsTxt } from "../app/llms-txt/page";
 import McpServerCardPage, { metadata as mcpServerCard } from "../app/mcp-server-card/page";
 import Home from "../app/page";
 import PricingMdPage, { metadata as pricingMd } from "../app/pricing-md/page";
 import WebMcpX402Page, { metadata as webMcpX402 } from "../app/webmcp-x402/page";
+import { exampleReport } from "../lib/example";
 import { attr, elements, scriptText, sitemapLocations, textOf } from "../lib/scanner/parse";
+import { blockScore } from "../lib/types";
 
 vi.mock("@/components/scan-form", () => ({ ScanForm: () => null }));
 
@@ -67,6 +69,45 @@ describe("public search metadata", () => {
     const allLinks = nodes.filter((node) => node.tagName === "a").map((node) => attr(node, "href"));
     expect(allLinks).toEqual(expect.arrayContaining(cases.map(([path]) => path)));
     expect(nodes.some((node) => attr(node, "id") === "scan")).toBe(true);
+  });
+
+  it("shows illustrative report scores and one disclosure with fixture evidence and its sources", () => {
+    const nodes = elements(renderToStaticMarkup(<Home />));
+    const preview = nodes.find((node) => attr(node, "class") === "example-preview");
+    expect(preview && textOf(preview)).toContain("Illustrative data, not a live scan.");
+    expect(preview && textOf(preview)).toContain(`${exampleReport.score} /100`);
+    for (const block of exampleReport.blocks) {
+      expect(preview && textOf(preview)).toContain(`${block.label} ${blockScore(block)}/25`);
+    }
+    const disclosures = nodes.filter((node) => node.tagName === "details");
+    expect(disclosures).toHaveLength(1);
+    const robots = exampleReport.blocks
+      .flatMap((block) => block.checks)
+      .find((check) => check.id === "robots");
+    expect(robots).toBeDefined();
+    expect(textOf(disclosures[0])).toContain(robots?.evidence);
+    expect(nodes.some((node) => attr(node, "href") === robots?.source)).toBe(true);
+    expect(textOf(disclosures[0])).toContain("Content Signals ↗");
+    const contentSignals = nodes.find(
+      (node) => attr(node, "href") === "https://contentsignals.org/",
+    );
+    expect(contentSignals && textOf(contentSignals)).toBe("Content Signals ↗");
+  });
+
+  it("shows checks with available points before the benchmark and links to their evidence", () => {
+    const nodes = elements(renderToStaticMarkup(<ExamplePage />));
+    const priorities = nodes.findIndex((node) => attr(node, "class") === "priority-list");
+    const benchmark = nodes.findIndex((node) => attr(node, "class") === "benchmark-panel");
+    expect(priorities).toBeGreaterThan(-1);
+    expect(benchmark).toBeGreaterThan(priorities);
+    const links = nodes.slice(priorities, benchmark).filter((node) => node.tagName === "a");
+    expect(links).toHaveLength(3);
+    for (const link of links) {
+      const id = attr(link, "href").slice(1);
+      expect(nodes.some((node) => node.tagName === "details" && attr(node, "id") === id)).toBe(
+        true,
+      );
+    }
   });
 
   it.each(
