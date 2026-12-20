@@ -54,7 +54,7 @@ export default function Home() {
                 <strong>A report you can share</strong>
                 <p>
                   A public link and an embeddable badge.
-                  <br /> No account required, for anyone.
+                  <br /> No account required.
                 </p>
               </div>
             </div>

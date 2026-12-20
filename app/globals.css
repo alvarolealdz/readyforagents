@@ -232,6 +232,7 @@ code {
   border-radius: 2px;
 }
 .scan-form .domain-field {
+  border-color: #77818d;
   box-shadow: 2px 2px 0 var(--line);
 }
 .scan-form .domain-field > span {
@@ -401,17 +402,22 @@ code {
   margin: 18px 0 0;
   padding: 0;
 }
-.standard-links a {
+.standard-links a,
+.home-files .text-link {
   color: var(--accent);
   font-size: 13px;
+  font-weight: 400;
+}
+.standard-links a {
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 .code-preview {
   background: var(--surface);
-  border: 1px solid #d7dbe0;
+  border: 1px solid #77818d;
   border-radius: 3px;
-  box-shadow: 3px 3px 0 var(--line);
+  box-shadow: 4px 4px 0 #cbd0d8;
   overflow: hidden;
 }
 .code-preview > div {
