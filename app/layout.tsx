@@ -20,11 +20,13 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Ready for Agents",
     locale: "en_US",
-    images: [{ url: "/apple-icon.png", width: 180, height: 180, alt: "Ready for Agents logo" }],
+    images: [
+      { url: "/brand/social-logo.png", width: 256, height: 256, alt: "Ready for Agents logo" },
+    ],
   },
   twitter: {
     card: "summary",
-    images: [{ url: "/apple-icon.png", alt: "Ready for Agents logo" }],
+    images: [{ url: "/brand/social-logo.png", alt: "Ready for Agents logo" }],
   },
 };
 
