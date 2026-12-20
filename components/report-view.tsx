@@ -65,9 +65,9 @@ export function ReportView({
       </div>
       <section className="score-panel" aria-labelledby="score-title">
         <div className="score-summary">
-          <span className="eyebrow" id="score-title">
-            PUBLIC SIGNAL SCORE
-          </span>
+          <h2 className="score-title" id="score-title">
+            Public signal score
+          </h2>
           <div className="score-number">
             {report.score}
             <span>/100</span>
@@ -233,7 +233,6 @@ export function ReportView({
       {!demo && (
         <section className="share-section" aria-labelledby="share-title">
           <div>
-            <span className="eyebrow">MAKE IT VISIBLE</span>
             <h2 id="share-title">Share what you’ve checked.</h2>
             <p>
               The link checks the public domain again when opened, or reuses a recent result. The

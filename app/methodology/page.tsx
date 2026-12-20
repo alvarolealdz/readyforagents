@@ -39,7 +39,6 @@ const rubric = analyze("example.com", {});
 export default function Methodology() {
   return (
     <article className="prose">
-      <span className="eyebrow">RUBRIC V1 · DECEMBER 2026</span>
       <h1>What the score actually means.</h1>
       <p className="lead">
         A reproducible checklist of public website signals. Four blocks, 25 points each. Evidence

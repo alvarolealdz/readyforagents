@@ -73,7 +73,6 @@ export function ReportClient({ domain, production }: { domain: string; productio
     );
   return (
     <section className="empty-state">
-      <span className="eyebrow">AGENT READINESS REPORT</span>
       <h1>{domain}</h1>
       {error ? (
         <>

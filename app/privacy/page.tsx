@@ -6,7 +6,6 @@ export const metadata: Metadata = {
 export default function Privacy() {
   return (
     <article className="prose">
-      <span className="eyebrow">NO ACCOUNT REQUIRED</span>
       <h1>A small data footprint.</h1>
       <p className="lead">
         Only scan public domains. Reports are public, and anything you edit in a generated file

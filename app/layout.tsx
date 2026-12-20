@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Analytics } from "@/components/analytics";
 import "@fontsource/dm-sans/400.css";
@@ -29,10 +30,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="site-shell">
           <header className="site-header">
             <Link href="/" className="wordmark" aria-label="Ready for Agents home">
-              <span className="brand-mark" aria-hidden="true">
-                r/a
-              </span>
-              readyforagents<span className="wordmark-dot">.dev</span>
+              <Image
+                src="/brand/readyforagents-logo.webp"
+                alt=""
+                width={840}
+                height={163}
+                className="brand-logo"
+                loading="eager"
+                unoptimized
+              />
             </Link>
             <nav aria-label="Main navigation">
               <Link href="/example">Example report</Link>
@@ -44,8 +50,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main">{children}</main>
           <footer className="site-footer">
             <div>
-              <Link href="/" className="footer-brand">
-                Ready for Agents
+              <Link href="/" className="footer-brand" aria-label="Ready for Agents home">
+                <Image
+                  src="/brand/readyforagents-logo.webp"
+                  alt=""
+                  width={840}
+                  height={163}
+                  className="brand-logo"
+                  unoptimized
+                />
               </Link>
               <span>Public signals. Practical next steps.</span>
             </div>
