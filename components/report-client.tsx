@@ -66,11 +66,15 @@ export function ReportClient({ domain, production }: { domain: string; productio
 
   useEffect(() => {
     const focused = document.activeElement;
+    const focusInsideContent =
+      focused !== null &&
+      reportContent.current?.contains(focused) &&
+      !(error !== null && focused instanceof HTMLAnchorElement);
     if (
       (settled || attempt > 0) &&
       (focused === document.body ||
         focused === reportContent.current?.closest("main") ||
-        reportContent.current?.contains(focused))
+        focusInsideContent)
     ) {
       heading.current?.focus();
       setAnnouncement("");
