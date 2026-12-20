@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { benchmarkStats, formatBenchmarkDate, REFERENCE_BENCHMARKS } from "@/lib/benchmarks";
 import { analyze, SOURCES } from "@/lib/scanner/analyze";
+import { getScoreBand, SCORE_BANDS } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Methodology",
@@ -36,6 +38,8 @@ const criteria: Record<string, string> = {
     "6 points for an HTTP 402 with a structurally valid x402 v2 PAYMENT-REQUIRED header. We report /.well-known/x402 separately as an experimental domain discovery signal; it does not earn points. We do not attempt payments. The header check requires resource.url and typed required fields on each accepts entry, including a CAIP-2-shaped network, integer amount string and positive integer timeout. Network support, assets, commercial terms and extensions are not verified.",
 };
 const rubric = analyze("example.com", {});
+const stats = benchmarkStats();
+const benchmarkDate = formatBenchmarkDate(REFERENCE_BENCHMARKS.scannedAt);
 export default function Methodology() {
   return (
     <article className="prose">
@@ -50,9 +54,30 @@ export default function Methodology() {
       </div>
       <h2>The scale</h2>
       <p>
-        0–39: Few points observed. 40–64: Some points observed. 65–84: Many points observed. 85–100:
-        Most points observed. The bands describe points earned on this checklist, not whether a site
-        is ready for agents. Optional and not-evaluable checks stay in the denominator.
+        Bands are calibrated against real scans of our {stats.sampleSize}-site public reference set
+        (median {stats.median}, range {stats.min}–{stats.max} on {benchmarkDate}). Optional and
+        not-evaluable checks stay in the denominator, so even strong adopters rarely approach 100
+        when protocols like x402 or WebMCP are absent.
+      </p>
+      <div className="method-bands">
+        {SCORE_BANDS.map((band) => (
+          <div key={band.id} className="method-band-row">
+            <span className={`band band-${band.id}`}>
+              <span className="band-steps" aria-hidden="true">
+                {[1, 2, 3, 4].map((step) => (
+                  <span key={step} className={step <= band.level ? "filled" : undefined} />
+                ))}
+              </span>
+              <span>{band.label}</span>
+              <span className="band-range">{band.range}</span>
+            </span>
+            <p>{band.summary}</p>
+          </div>
+        ))}
+      </div>
+      <p>
+        The bands describe observed points on this checklist relative to real public sites, not
+        whether an agent can complete tasks on a site.
       </p>
       <p>
         Pass earns full points; Partial earns the specified subset. Not detected and Not evaluable
@@ -92,6 +117,51 @@ export default function Methodology() {
           ))}
         </section>
       ))}
+      <h2 id="benchmarks" className="section-anchor">
+        Reference benchmark set
+      </h2>
+      <p>
+        To give every score real-world context without inventing averages, we ran Ready for Agents
+        Rubric v1 against {stats.sampleSize} public websites on {benchmarkDate} (median{" "}
+        {stats.median}, average {stats.average}, range {stats.min}–{stats.max}). Sites behind strict
+        WAF or bot challenges can show multiple not-evaluable checks, which earn zero points in v1.
+      </p>
+      <div className="benchmark-table-wrap">
+        <table className="benchmark-table">
+          <thead>
+            <tr>
+              <th>Domain</th>
+              <th>Category</th>
+              <th>Score</th>
+              <th>Band</th>
+              <th>Blocks (D/C/P/T)</th>
+              <th>Not eval.</th>
+            </tr>
+          </thead>
+          <tbody>
+            {REFERENCE_BENCHMARKS.sites.map((site) => {
+              const band = getScoreBand(site.score);
+              return (
+                <tr key={site.domain}>
+                  <td>
+                    <Link href={`/report/${site.domain}`}>{site.domain}</Link>
+                  </td>
+                  <td>{site.category}</td>
+                  <td className="mono">{site.score}/100</td>
+                  <td>
+                    <span className={`band-chip band-${band.id}`}>{band.label}</span>
+                  </td>
+                  <td className="mono">
+                    {site.blocks.discovery}/{site.blocks.content}/{site.blocks.protocols}/
+                    {site.blocks.trust}
+                  </td>
+                  <td className="mono">{site.notEvaluableChecks}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       <h2>Scope and limits</h2>
       <p>
         Each on-demand scan uses at most 24 public HTTPS GET requests including redirects, up to six

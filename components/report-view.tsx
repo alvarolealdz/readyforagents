@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { badgeSvg } from "@/lib/badge";
-import { blockScore, type Report, SITE_URL } from "@/lib/types";
+import { compareToBenchmarks, formatBenchmarkDate, REFERENCE_BENCHMARKS } from "@/lib/benchmarks";
+import { blockScore, getScoreBand, type Report, SCORE_BANDS, SITE_URL } from "@/lib/types";
 import { CopyButton } from "./copy-button";
 import { Generator } from "./generator";
 import { ReportTracker } from "./report-tracker";
@@ -35,6 +36,10 @@ export function ReportView({
     .sort((a, b) => b.max - b.points - (a.max - a.points))
     .slice(0, 3);
   const timestamp = `${new Date(report.scannedAt).toISOString().replace("T", " · ").slice(0, 22)} UTC`;
+  const band = getScoreBand(report.score);
+  const benchmark = compareToBenchmarks(report.score, report.domain);
+  const benchmarkDate = formatBenchmarkDate(REFERENCE_BENCHMARKS.scannedAt);
+  const clampedScore = Math.max(0, Math.min(100, Math.round(report.score)));
   return (
     <>
       {!demo && <ReportTracker key={trackingKey} production={production} />}
@@ -64,16 +69,27 @@ export function ReportView({
         </div>
       </div>
       <section className="score-panel" aria-labelledby="score-title">
-        <div className="score-summary">
+        <div className={`score-summary score-summary-${band.id}`}>
           <h2 className="score-title" id="score-title">
             Public signal score
           </h2>
-          <div className="score-number">
+          <div className={`score-number band-text-${band.id}`}>
             {report.score}
             <span>/100</span>
           </div>
-          <span className="band">{report.band}</span>
-          <p>Observed public signals only. Not a test of whether an agent can use this site.</p>
+          <span className={`band band-${band.id}`}>
+            <span className="band-steps" aria-hidden="true">
+              {[1, 2, 3, 4].map((step) => (
+                <span key={step} className={step <= band.level ? "filled" : undefined} />
+              ))}
+            </span>
+            <span>{band.label}</span>
+            <span className="band-range">{band.range}</span>
+          </span>
+          <p className="band-summary">{band.summary}</p>
+          <p className="score-caveat">
+            Observed public signals only. Not a test of whether an agent can use this site.
+          </p>
         </div>
         <div className="score-breakdown">
           {report.blocks.map((block, i) => (
@@ -89,6 +105,40 @@ export function ReportView({
               </span>
             </a>
           ))}
+          <div
+            className="band-scale"
+            role="img"
+            aria-label={`Score ${clampedScore} out of 100 in the ${band.label} band (${band.range}). Reference median is ${benchmark.stats.median}.`}
+          >
+            <div className="band-scale-track">
+              {SCORE_BANDS.map((item) => (
+                <span
+                  key={item.id}
+                  className={`band-scale-seg band-scale-seg-${item.id}${item.id === band.id ? " active" : ""}`}
+                  style={{ width: `${item.max - item.min + 1}%` }}
+                />
+              ))}
+              <span
+                className="band-scale-median"
+                style={{ left: `${benchmark.stats.median}%` }}
+                title={`Reference median: ${benchmark.stats.median}/100`}
+              />
+              <span
+                className={`band-scale-marker band-fill-${band.id}`}
+                style={{ left: `${clampedScore}%` }}
+              />
+            </div>
+            <div className="band-scale-labels" aria-hidden="true">
+              {SCORE_BANDS.map((item) => (
+                <span
+                  key={item.id}
+                  className={item.id === band.id ? `active band-text-${item.id}` : undefined}
+                >
+                  <strong>{item.label}</strong> {item.range}
+                </span>
+              ))}
+            </div>
+          </div>
           <p className="score-note">
             Four equal blocks. Optional features and checks we couldn’t evaluate stay in the
             denominator.
@@ -96,6 +146,51 @@ export function ReportView({
         </div>
       </section>
       <p className="coverage-note">{report.coverage}</p>
+      <section className="benchmark-panel" aria-labelledby="benchmark-title">
+        <div className="benchmark-header">
+          <div>
+            <h2 id="benchmark-title">How this compares to real sites</h2>
+            <p className="benchmark-summary">{benchmark.summary}</p>
+          </div>
+          <span className="benchmark-meta">
+            Median {benchmark.stats.median}/100 · {benchmark.stats.sampleSize} sites
+          </span>
+        </div>
+        <div className="benchmark-list">
+          {benchmark.peers.map((peer) => (
+            <div
+              key={`${peer.domain}-${peer.isCurrent ? "current" : "ref"}`}
+              className={`benchmark-row${peer.isCurrent ? " benchmark-row-current" : ""}`}
+            >
+              <div className="benchmark-site">
+                <strong>{peer.domain}</strong>
+                <span>
+                  {peer.isCurrent
+                    ? peer.referenceScore !== undefined
+                      ? `This scan · ref ${peer.referenceScore}`
+                      : "This scan"
+                    : peer.category}
+                </span>
+              </div>
+              <div className="benchmark-bar" aria-hidden="true">
+                <span className={`band-fill-${peer.band.id}`} style={{ width: `${peer.score}%` }} />
+              </div>
+              <span className="benchmark-score">
+                {peer.score}
+                <small>/100</small>
+              </span>
+              <span className={`band-chip band-${peer.band.id}`}>{peer.band.label}</span>
+            </div>
+          ))}
+        </div>
+        <p className="benchmark-footnote">
+          Real on-demand scans from {benchmarkDate} (Rubric v1). Scores reflect observed public
+          signals on that date, not a ranking of site quality.{" "}
+          <Link href="/methodology#benchmarks">
+            See all {benchmark.stats.sampleSize} reference sites →
+          </Link>
+        </p>
+      </section>
       {topFixes.length > 0 && (
         <section className="next-steps">
           <h2>Checks with the most available points</h2>
@@ -259,11 +354,11 @@ export function ReportView({
               <input
                 id="badge-markdown"
                 readOnly
-                value={`[![Public signal score ${report.score}/100](${badgeUrl})](${reportUrl})`}
+                value={`[![Public signal score ${report.score}/100 · ${band.label}](${badgeUrl})](${reportUrl})`}
                 onFocus={undefined}
               />
               <CopyButton
-                text={`[![Public signal score ${report.score}/100](${badgeUrl})](${reportUrl})`}
+                text={`[![Public signal score ${report.score}/100 · ${band.label}](${badgeUrl})](${reportUrl})`}
               >
                 Copy
               </CopyButton>
@@ -273,10 +368,10 @@ export function ReportView({
               <input
                 id="badge-html"
                 readOnly
-                value={`<a href="${reportUrl}"><img src="${badgeUrl}" alt="Public signal score ${report.score}/100" width="210" height="28"></a>`}
+                value={`<a href="${reportUrl}"><img src="${badgeUrl}" alt="Public signal score ${report.score}/100 · ${band.label}" width="246" height="28"></a>`}
               />
               <CopyButton
-                text={`<a href="${reportUrl}"><img src="${badgeUrl}" alt="Public signal score ${report.score}/100" width="210" height="28"></a>`}
+                text={`<a href="${reportUrl}"><img src="${badgeUrl}" alt="Public signal score ${report.score}/100 · ${band.label}" width="246" height="28"></a>`}
               >
                 Copy
               </CopyButton>

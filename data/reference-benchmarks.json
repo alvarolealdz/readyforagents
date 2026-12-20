@@ -1,0 +1,268 @@
+{
+  "rubricVersion": 1,
+  "scannedAt": "2026-12-20",
+  "sampleSize": 20,
+  "note": "Real on-demand scans of 20 public websites using Ready for Agents Rubric v1. Scores reflect observed public signals on the scan date; WAF or bot challenges can leave checks not evaluable.",
+  "sites": [
+    {
+      "domain": "resend.com",
+      "category": "Developer tools",
+      "score": 78,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 14,
+        "trust": 14
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-20T09:36:58.807Z"
+    },
+    {
+      "domain": "netlify.com",
+      "category": "Developer tools",
+      "score": 71,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 14,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-20T09:37:00.878Z"
+    },
+    {
+      "domain": "supabase.com",
+      "category": "Developer tools",
+      "score": 71,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 14,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-20T09:36:59.821Z"
+    },
+    {
+      "domain": "neon.tech",
+      "category": "Developer tools",
+      "score": 66,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 4,
+        "trust": 12
+      },
+      "notEvaluableChecks": 4,
+      "scannedAt": "2026-12-20T09:37:01.456Z"
+    },
+    {
+      "domain": "vercel.com",
+      "category": "Developer tools",
+      "score": 64,
+      "blocks": {
+        "discovery": 16,
+        "content": 25,
+        "protocols": 4,
+        "trust": 19
+      },
+      "notEvaluableChecks": 2,
+      "scannedAt": "2026-12-20T09:37:02.293Z"
+    },
+    {
+      "domain": "mintlify.com",
+      "category": "Developer tools",
+      "score": 60,
+      "blocks": {
+        "discovery": 21,
+        "content": 25,
+        "protocols": 0,
+        "trust": 14
+      },
+      "notEvaluableChecks": 3,
+      "scannedAt": "2026-12-20T09:37:03.001Z"
+    },
+    {
+      "domain": "linear.app",
+      "category": "SaaS",
+      "score": 55,
+      "blocks": {
+        "discovery": 21,
+        "content": 22,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-20T09:37:03.902Z"
+    },
+    {
+      "domain": "huggingface.co",
+      "category": "AI",
+      "score": 50,
+      "blocks": {
+        "discovery": 13,
+        "content": 9,
+        "protocols": 14,
+        "trust": 14
+      },
+      "notEvaluableChecks": 1,
+      "scannedAt": "2026-12-20T09:37:04.490Z"
+    },
+    {
+      "domain": "cloudflare.com",
+      "category": "Infrastructure",
+      "score": 49,
+      "blocks": {
+        "discovery": 21,
+        "content": 17,
+        "protocols": 4,
+        "trust": 7
+      },
+      "notEvaluableChecks": 8,
+      "scannedAt": "2026-12-20T09:37:06.088Z"
+    },
+    {
+      "domain": "github.com",
+      "category": "Developer tools",
+      "score": 49,
+      "blocks": {
+        "discovery": 13,
+        "content": 14,
+        "protocols": 10,
+        "trust": 12
+      },
+      "notEvaluableChecks": 2,
+      "scannedAt": "2026-12-20T09:37:05.589Z"
+    },
+    {
+      "domain": "modelcontextprotocol.io",
+      "category": "AI standards",
+      "score": 45,
+      "blocks": {
+        "discovery": 21,
+        "content": 17,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-20T09:37:08.291Z"
+    },
+    {
+      "domain": "cursor.com",
+      "category": "AI",
+      "score": 41,
+      "blocks": {
+        "discovery": 17,
+        "content": 12,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-20T09:37:10.612Z"
+    },
+    {
+      "domain": "stripe.com",
+      "category": "Payments",
+      "score": 41,
+      "blocks": {
+        "discovery": 17,
+        "content": 12,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-20T09:37:09.081Z"
+    },
+    {
+      "domain": "anthropic.com",
+      "category": "AI",
+      "score": 29,
+      "blocks": {
+        "discovery": 9,
+        "content": 8,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 5,
+      "scannedAt": "2026-12-20T09:37:12.169Z"
+    },
+    {
+      "domain": "shopify.com",
+      "category": "Commerce",
+      "score": 29,
+      "blocks": {
+        "discovery": 17,
+        "content": 5,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 6,
+      "scannedAt": "2026-12-20T09:37:13.127Z"
+    },
+    {
+      "domain": "notion.so",
+      "category": "SaaS",
+      "score": 28,
+      "blocks": {
+        "discovery": 13,
+        "content": 8,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 8,
+      "scannedAt": "2026-12-20T09:37:13.609Z"
+    },
+    {
+      "domain": "openai.com",
+      "category": "AI",
+      "score": 21,
+      "blocks": {
+        "discovery": 9,
+        "content": 5,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-20T09:37:14.965Z"
+    },
+    {
+      "domain": "slack.com",
+      "category": "SaaS",
+      "score": 20,
+      "blocks": {
+        "discovery": 17,
+        "content": 0,
+        "protocols": 0,
+        "trust": 3
+      },
+      "notEvaluableChecks": 4,
+      "scannedAt": "2026-12-20T09:37:11.186Z"
+    },
+    {
+      "domain": "wikipedia.org",
+      "category": "Reference",
+      "score": 16,
+      "blocks": {
+        "discovery": 4,
+        "content": 5,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 7,
+      "scannedAt": "2026-12-20T09:37:15.578Z"
+    },
+    {
+      "domain": "nytimes.com",
+      "category": "Media",
+      "score": 7,
+      "blocks": {
+        "discovery": 0,
+        "content": 0,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 10,
+      "scannedAt": "2026-12-20T09:37:15.833Z"
+    }
+  ]
+}
