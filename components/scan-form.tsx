@@ -1,15 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { normalizeDomain } from "@/lib/domain";
+import { PendingStatus } from "./pending-status";
 
 export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?: string }) {
   const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(domain ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [remaining, setRemaining] = useState(0);
+  useEffect(() => {
+    if (error) input.current?.focus();
+  }, [error]);
   useEffect(() => {
     if (!nextScanAt) return;
     const update = () =>
@@ -20,12 +25,13 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
   }, [nextScanAt]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
     let normalized: string;
     try {
       normalized = normalizeDomain(value);
-    } catch (error) {
-      setError((error as Error).message);
+    } catch (validationError) {
+      const message = (validationError as Error).message;
+      if (message === error) input.current?.focus();
+      setError(message);
       return;
     }
     if (domain) window.dispatchEvent(new Event("rfa-rescan"));
@@ -35,18 +41,22 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
     }
   }
   return (
-    <form onSubmit={submit} className={domain ? "rescan-form" : "scan-form"} aria-busy={busy}>
+    <form onSubmit={submit} className={domain ? "rescan-form" : "scan-form"}>
       {!domain && <label htmlFor="domain">Your website domain</label>}
       <div className="input-row">
         {!domain && (
           <div className="domain-field">
             <span aria-hidden="true">https://</span>
             <input
+              ref={input}
               id="domain"
               name="domain"
               type="text"
               value={value}
-              onChange={(e) => setValue(e.target.value)}
+              onChange={(e) => {
+                setValue(e.target.value);
+                setError("");
+              }}
               placeholder="yourwebsite.com"
               autoCapitalize="none"
               autoComplete="url"
@@ -59,34 +69,19 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
           </div>
         )}
         <button type="submit" className="button button-primary" disabled={busy || remaining > 0}>
-          {busy ? (
-            <>
-              <span className="spinner" aria-hidden="true" />
-              Checking public signals…
-            </>
-          ) : domain ? (
-            remaining > 0 ? (
-              `Re-scan in ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`
-            ) : (
-              "Re-scan"
-            )
-          ) : (
-            "Check public signals"
-          )}
+          {domain
+            ? remaining > 0
+              ? `Re-scan in ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`
+              : "Re-scan"
+            : "Check public signals"}
         </button>
       </div>
       {!domain && (
         <p id="scan-help" className="form-help">
-          Free. No account. We only read public pages.
+          {!busy && "Free. No account. We only read public pages."}
+          <output>{busy && <PendingStatus />}</output>
         </p>
       )}
-      <output aria-live="polite">
-        {busy && (
-          <p className="form-help">
-            Checking public signals. The network scan has an eight-second limit.
-          </p>
-        )}
-      </output>
       {error && (
         <p id="scan-error" className="form-error" role="alert">
           {error}

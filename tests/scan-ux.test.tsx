@@ -1,0 +1,71 @@
+import { createRef } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import RootLayout from "../app/layout";
+import Loading from "../app/loading";
+import LoadingReport from "../app/report/[domain]/loading";
+import { ReportClient } from "../components/report-client";
+import { ReportView } from "../components/report-view";
+import { ScanForm } from "../components/scan-form";
+import { exampleReport } from "../lib/example";
+import { attr, elements, textOf } from "../lib/scanner/parse";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
+describe("scan flow accessibility", () => {
+  it("makes the skip link target focusable", () => {
+    const nodes = elements(
+      renderToStaticMarkup(
+        <RootLayout>
+          <ScanForm />
+        </RootLayout>,
+      ),
+    );
+    const skip = nodes.find((node) => node.tagName === "a" && attr(node, "class") === "skip-link");
+    const main = nodes.find((node) => node.tagName === "main");
+    expect(skip && attr(skip, "href")).toBe("#main");
+    expect(main && attr(main, "id")).toBe("main");
+    expect(main && attr(main, "tabindex")).toBe("-1");
+  });
+
+  it("keeps the domain field's label and help while providing a separate status region", () => {
+    const nodes = elements(renderToStaticMarkup(<ScanForm />));
+    const input = nodes.find((node) => node.tagName === "input");
+    const label = nodes.find((node) => node.tagName === "label");
+    const button = nodes.find((node) => node.tagName === "button");
+    const help = nodes.find((node) => attr(node, "id") === "scan-help");
+    expect(input && attr(input, "aria-describedby")).toBe("scan-help");
+    expect(input && attr(input, "aria-invalid")).toBe("false");
+    expect(input && attr(input, "id")).toBe(label && attr(label, "for"));
+    expect(button && textOf(button)).toBe("Check public signals");
+    expect(help && textOf(help)).toContain("We only read public pages.");
+    expect(nodes.some((node) => node.tagName === "output")).toBe(true);
+  });
+
+  it("shares the scan pending message without implying that unrelated routes run a scan", () => {
+    const statusText = (html: string) =>
+      elements(html)
+        .filter((node) => node.tagName === "output")
+        .map((node) => textOf(node));
+    expect(statusText(renderToStaticMarkup(<Loading />))).toEqual(["Loading the page…"]);
+    expect(statusText(renderToStaticMarkup(<LoadingReport />))).toEqual([
+      "Checking public signals…",
+    ]);
+    expect(
+      statusText(renderToStaticMarkup(<ReportClient domain="example.com" production={false} />)),
+    ).toContain("Checking public signals…");
+  });
+
+  it("makes the completed report heading a focus target without changing example focus order", () => {
+    const heading = (html: string) => elements(html).find((node) => node.tagName === "h1");
+    const live = heading(
+      renderToStaticMarkup(
+        <ReportView report={exampleReport} headingRef={createRef<HTMLHeadingElement>()} />,
+      ),
+    );
+    const sample = heading(renderToStaticMarkup(<ReportView report={exampleReport} demo />));
+    expect(live && attr(live, "tabindex")).toBe("-1");
+    expect(live && attr(live, "aria-describedby")).toBe("report-availability");
+    expect(sample?.attrs.some(({ name }) => name === "tabindex")).toBe(false);
+  });
+});

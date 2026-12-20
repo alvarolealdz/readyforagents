@@ -98,6 +98,7 @@ h3 {
 }
 h1 {
   font-size: 32px;
+  text-wrap: balance;
 }
 h2 {
   font-size: 24px;
@@ -546,6 +547,11 @@ code {
 .skip-link:focus {
   top: 4px;
 }
+.pending-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 .spinner {
   display: inline-block;
   flex-shrink: 0;
@@ -582,6 +588,11 @@ code {
   font-size: 27px;
   margin: 18px 0 10px;
   overflow-wrap: anywhere;
+}
+.report-top h1:focus-visible,
+.empty-state h1:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
 }
 .report-date {
   font-size: 11px;
@@ -630,6 +641,18 @@ code {
   color: #8a919b;
   letter-spacing: -1px;
   margin-left: 4px;
+}
+.score-number,
+.example-preview-score,
+.example-preview-blocks strong,
+.score-breakdown strong,
+.benchmark-score,
+.checks-heading > span,
+.block-heading > strong,
+.check-points,
+.priority-list small,
+.rescan-form .button {
+  font-variant-numeric: tabular-nums;
 }
 .band {
   display: inline-flex;
@@ -1431,6 +1454,10 @@ code {
 }
 .empty-state p {
   margin: 16px 0 24px;
+  font-size: 14px;
+}
+.empty-state .pending-status {
+  color: var(--muted);
   font-size: 14px;
 }
 .empty-state .text-link {
