@@ -19,9 +19,11 @@ export function standardMetadata({ path, title, description }: Standard): Metada
 export function StandardLanding({
   standard: { path, title, description },
   children,
+  showReportExample = false,
 }: {
   standard: Standard;
   children: ReactNode;
+  showReportExample?: boolean;
 }) {
   return (
     <article className="prose">
@@ -29,7 +31,12 @@ export function StandardLanding({
       <p className="lead">{description}</p>
       <p>
         <Link href="/#scan">Scan your website</Link> or{" "}
-        <Link href="/example#files">try the generator on the example report</Link>.
+        {showReportExample ? (
+          <Link href="/example">see an example report</Link>
+        ) : (
+          <Link href="/example#files">try the generator on the example report</Link>
+        )}
+        .
       </p>
       {children}
       <p>

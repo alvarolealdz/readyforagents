@@ -102,6 +102,12 @@ export default function Home() {
             <li>
               <Link href="/pricing-md">pricing.md checker and generator</Link>
             </li>
+            <li>
+              <Link href="/mcp-server-card">MCP server card validator</Link>
+            </li>
+            <li>
+              <Link href="/webmcp-x402">WebMCP and x402 readiness check</Link>
+            </li>
           </ul>
           <Link href="/methodology#generators" className="text-link">
             <span className="text-link-label">How the generators work</span>
