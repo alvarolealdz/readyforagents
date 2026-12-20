@@ -2059,8 +2059,9 @@ code {
     font-size: 14px;
   }
   .blog > pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
   }
   .method-check p {
     font-size: 11px;
