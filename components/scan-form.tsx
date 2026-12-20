@@ -71,9 +71,7 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
               "Re-scan"
             )
           ) : (
-            <>
-              Check public signals <span aria-hidden="true">↗</span>
-            </>
+            "Check public signals"
           )}
         </button>
       </div>
