@@ -9,10 +9,12 @@ import McpServerCardPost, { metadata as mcpPost } from "../app/blog/publish-mcp-
 import ExamplePage, { metadata as example } from "../app/example/page";
 import LlmsTxtPage, { metadata as llmsTxt } from "../app/llms-txt/page";
 import McpServerCardPage, { metadata as mcpServerCard } from "../app/mcp-server-card/page";
+import MethodologyPage from "../app/methodology/page";
 import Home from "../app/page";
 import PricingMdPage, { metadata as pricingMd } from "../app/pricing-md/page";
 import WebMcpX402Page, { metadata as webMcpX402 } from "../app/webmcp-x402/page";
 import { exampleReport } from "../lib/example";
+import { lastReviewed, methodologyChangelog } from "../lib/methodology";
 import { attr, elements, scriptText, sitemapLocations, textOf } from "../lib/scanner/parse";
 import { blockScore } from "../lib/types";
 
@@ -182,6 +184,64 @@ describe("public search metadata", () => {
         true,
       );
     }
+  });
+
+  it("keeps the methodology anchors and groups rubric headings under a rubric section", () => {
+    const nodes = elements(renderToStaticMarkup(<MethodologyPage />));
+    const headings = nodes.filter((node) => /^h[1-4]$/.test(node.tagName));
+    expect(headings[0]?.tagName).toBe("h1");
+    expect(textOf(headings[0])).toBe("How we score websites");
+    const rubric = headings.findIndex(
+      (node) => node.tagName === "h2" && textOf(node) === "Scoring rubric",
+    );
+    const benchmarks = headings.findIndex(
+      (node) => node.tagName === "h2" && attr(node, "id") === "benchmarks",
+    );
+    expect(rubric).toBeGreaterThan(0);
+    expect(benchmarks).toBeGreaterThan(rubric);
+    expect(
+      headings.some((node) => node.tagName === "h2" && attr(node, "id") === "generators"),
+    ).toBe(true);
+    expect(headings.slice(rubric + 1, benchmarks).map((node) => node.tagName)).toEqual(
+      exampleReport.blocks.flatMap((block) => ["h3", ...block.checks.map(() => "h4")]),
+    );
+  });
+
+  it("renders the latest methodology review date and its changelog entry", () => {
+    const nodes = elements(renderToStaticMarkup(<MethodologyPage />));
+    const review = nodes.find(
+      (node) => node.tagName === "p" && textOf(node).startsWith("Last reviewed "),
+    );
+    expect(review).toBeDefined();
+    const dates = nodes.filter((node) => node.tagName === "time");
+    expect(attr(dates[0], "datetime")).toBe(lastReviewed);
+    expect(textOf(dates[0])).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/);
+    const changelog = nodes.findIndex(
+      (node) => node.tagName === "h2" && textOf(node) === "Changelog",
+    );
+    expect(changelog).toBeGreaterThan(0);
+    const latest = nodes.slice(changelog + 1).find((node) => node.tagName === "li");
+    expect(latest && textOf(latest)).toContain(methodologyChangelog[0].summary);
+    expect(attr(dates[1], "datetime")).toBe(lastReviewed);
+  });
+
+  it("names rubric sources and distinguishes related reading from specifications", () => {
+    const nodes = elements(renderToStaticMarkup(<MethodologyPage />));
+    const sources = nodes
+      .filter((node) => node.tagName === "a" && attr(node, "target") === "_blank")
+      .map(textOf);
+    expect(sources).toEqual(
+      expect.arrayContaining([
+        "llms.txt proposal ↗",
+        "RFC 8288 (Web Linking) ↗",
+        "Schema.org SoftwareApplication ↗",
+        "RFC 6797 (HSTS) ↗",
+      ]),
+    );
+    expect(
+      sources.filter((source) => source === "Related reading: llms.txt proposal ↗"),
+    ).toHaveLength(2);
+    expect(sources).not.toContain("Specification / proposal ↗");
   });
 
   it.each(

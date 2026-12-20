@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { benchmarkStats, formatBenchmarkDate, REFERENCE_BENCHMARKS } from "@/lib/benchmarks";
+import { lastReviewed, methodologyChangelog } from "@/lib/methodology";
+import { MAX_REQUESTS, SCAN_TIMEOUT_MS } from "@/lib/scanner";
 import { analyze, SOURCES } from "@/lib/scanner/analyze";
+import { MAX_BYTES, REQUEST_TIMEOUT_MS } from "@/lib/scanner/network";
 import { getScoreBand, SCORE_BANDS } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -12,20 +15,20 @@ const criteria: Record<string, string> = {
   robots:
     "4 points if the sampled robots.txt has a User-agent line and our rules check finds no blanket restriction for OAI-SearchBot, Claude-SearchBot or PerplexityBot. Another 4 for a detected Content-Signal preference. This does not establish whether a crawler can fetch a particular URL.",
   sitemap:
-    "5 points for sitemap-shaped XML with a urlset or sitemapindex root and a loc element, at /sitemap.xml or a sampled same-site Sitemap URL declared in robots.txt. We do not validate entries against the Sitemaps protocol or require a nonempty loc. No deep crawl.",
+    "5 points for sitemap-shaped XML with a urlset or sitemapindex root and a loc element. If /sitemap.xml does not qualify, we try the first Sitemap entry found in robots.txt when it resolves to an HTTPS URL on the homepage’s final host. The request can follow revalidated public HTTPS redirects. We do not validate entries or require a nonempty loc.",
   llms: "8 for a text response with H1, blockquote summary, H2 section and Markdown list link; 4 for an existing text file lacking that recommended structure. The llms.txt v2.1 proposal requires only H1; this scoring preference is stricter, not a claim of invalidity.",
   links:
     "4 for a describedby or api-catalog relation, or a text/markdown alternate, in the homepage Link header or HTML link element. This check detects the declaration, not every linked target’s availability.",
   markdown:
-    "9 for a clean Markdown response with a heading from GET / with Accept: text/markdown, /index.md or /llms-full.txt. HTML soft-404 pages do not pass.",
+    "9 points for a clean Markdown response from GET / with Accept: text/markdown, /index.md or /llms-full.txt. It must have an H1, at least 30 trimmed characters and no HTML document wrapper. HTML soft-404 pages do not pass.",
   pricing:
-    "8 points for a pricing.md response with a heading and a table-like row, a detected currency amount or the word ‘free’. 4 for price-like text on a linked pricing page. This is a convention, not a schema or verification of commercial terms.",
-  html: "5 points for HTTP 200 with at least 120 visible-text characters in the initial HTML. A detected bot challenge makes the response not evaluable. A heading or title alone does not establish a challenge. This is a heuristic and may misclassify some responses.",
+    "8 points for /pricing.md that meets the Clean Markdown criteria above and includes a table-like row, a detected currency amount or the word ‘free’. 4 for price-like text on a linked pricing page. This is a convention, not verification of commercial terms.",
+  html: "5 points when the homepage returns HTTP 200 and the initial HTML body yields at least 120 characters of text after whitespace normalization. We skip script, style, noscript, template and SVG content, but do not calculate what is visually rendered. A detected bot challenge makes the check not evaluable. A heading or title alone does not establish a challenge.",
   schema:
     "3 for parseable application/ld+json with a typed object (including arrays and @graph). We do not validate the full schema or the truth of its claims.",
   mcp: "10 points for a remote MCP Server Card with an identifier, version and a declared transport and endpoint, found through the draft AI Catalog or a compatibility probe. Compatibility URLs are scanner heuristics, not standard Server Card locations. We do not connect to servers, start packages or call tools. The recognizer requires the v1 schema URI and a description; it covers SSE/streamable-http with concrete HTTP(S) URLs, not templated endpoints. We check eligible inline cards and sample at most the first linked card in each catalog we check.",
-  a2a: "8 points for an A2A 1.0 card shape declaring a supported interface, capabilities, modes and skills; 4 for recognizable legacy or incomplete metadata. We check only the listed public card paths and do not connect to the agent. Full-points recognition uses /.well-known/agent-card.json with protocol version 1.0: JSONRPC/HTTP+JSON with HTTPS URLs or GRPC with host:port. Other bindings are outside this recognizer, not classified as invalid. /.well-known/agent.json is a legacy compatibility probe, not an alternate v1 path.",
-  api: "4 points for a JSON response with a nonempty linkset at the catalog path, or a linked JSON document with OpenAPI markers and paths. We do not validate the full linkset or schema. YAML-only descriptions are not parsed.",
+  a2a: "8 points for a card at /.well-known/agent-card.json with a name, description, agent version, capabilities object, nonempty default input and output modes, and at least one skill. Each skill needs an ID, name, description and tags array. At least one interface must declare protocol version 1.0 and use JSONRPC or HTTP+JSON with an HTTPS URL, or GRPC with a host:port address. 4 points for a card with a name, description, skills array and either a nonempty URL or a nonempty supportedInterfaces array. If the primary card does not earn full points, we also check /.well-known/agent.json for partial credit. We do not connect to the agent or rule on unsupported bindings.",
+  api: "4 points for a JSON object with a nonempty linkset at /.well-known/api-catalog, or for JSON reached through a homepage service-desc link with an openapi string or the swagger string “2.0”, and a truthy paths value. We select the first matching HTTP Link header declaration, or the first matching HTML link when there is no header match, and only fetch an initial target on the homepage’s HTTPS host. We do not validate the full linkset or schema, and we do not parse YAML-only descriptions.",
   webmcp:
     "3 points for an initial-HTML form with toolname and tooldescription, from the separate WebMCP declarative explainer. We cannot evaluate document.modelContext or tool behavior without running JavaScript.",
   https:
@@ -35,18 +38,20 @@ const criteria: Record<string, string> = {
   security:
     "5 points for a text security.txt with a mailto: or HTTPS Contact and an Expires value that parses to a future date. This is not full security.txt validation.",
   payments:
-    "6 points for an HTTP 402 with a structurally valid x402 v2 PAYMENT-REQUIRED header. We report /.well-known/x402 separately as an experimental domain discovery signal; it does not earn points. We do not attempt payments. The header check requires resource.url and typed required fields on each accepts entry, including a CAIP-2-shaped network, integer amount string and positive integer timeout. Network support, assets, commercial terms and extensions are not verified.",
+    "6 points when a sampled probe ends in HTTP 402 with a base64-encoded JSON PAYMENT-REQUIRED header matching the scanner’s x402 v2 checks. It must declare x402Version: 2, an HTTP(S) resource.url and a nonempty accepts array. Each entry needs a nonempty scheme, asset and payTo, a CAIP-2-shaped network, a digits-only amount string and a positive safe integer maxTimeoutSeconds. JSON metadata at /.well-known/x402 is reported separately and never earns points, but a qualifying HTTP 402 header from that path can. We do not attempt payments or verify network support, assets, commercial terms or extensions.",
 };
 const rubric = analyze("example.com", {});
 const stats = benchmarkStats();
 const benchmarkDate = formatBenchmarkDate(REFERENCE_BENCHMARKS.scannedAt);
 export default function Methodology() {
   return (
-    <article className="prose">
-      <h1>What the score actually means.</h1>
+    <article className="prose methodology-page">
+      <h1>How we score websites</h1>
+      <p className="method-reviewed">
+        Last reviewed <time dateTime={lastReviewed}>{formatBenchmarkDate(lastReviewed)}</time>
+      </p>
       <p className="lead">
-        A reproducible checklist of public website signals. Four blocks, 25 points each. Evidence
-        you can inspect, not a certification to buy.
+        We score public website signals across four 25-point blocks. A score is not a certification.
       </p>
       <div className="notice">
         Not every website needs MCP, A2A, OAuth or per-call payments. A lower score can reflect a
@@ -80,19 +85,20 @@ export default function Methodology() {
         Bands describe points on this checklist, not whether an agent can complete tasks on a site.
         Optional and not-evaluable checks remain in the 100-point denominator.
       </p>
+      <h2>Scoring rubric</h2>
       <p>
         Pass earns full points; Partial earns the specified subset. Not detected and Not evaluable
-        earn zero. A timeout, blocked request or unsupported destination is not proof that a
-        capability is absent. Expand a check to see the HTTP evidence and limitation. Partial
-        results also disclose sampled alternatives that could not be evaluated. Markdown checks
-        require an H1, at least 30 trimmed characters and no HTML document wrapper. Text checks
-        accept plain text or Markdown Content-Type responses.
+        earn zero. A timeout, blocked request or unsupported destination does not establish that a
+        capability is absent. In a scan report, expand a check to see its evidence summary. Partial
+        results also list sampled sources that could not be evaluated. Text checks require a
+        plain-text or Markdown response. The llms.txt check has its own structure test, separate
+        from Clean Markdown.
       </p>
       {rubric.blocks.map((block) => (
         <section key={block.id} className="method-block">
           <h3>
             {block.label}
-            <span>25 points</span>
+            <span>{block.checks.reduce((total, check) => total + check.max, 0)} points</span>
           </h3>
           {block.checks.map((check) => (
             <div key={check.id} className="method-check">
@@ -169,18 +175,24 @@ export default function Methodology() {
       </div>
       <h2>Scope and limits</h2>
       <p>
-        Each on-demand scan uses at most 24 public HTTPS GET requests including redirects, up to six
-        concurrently, with a four-second per-request and eight-second overall network budget. Every
-        response is limited to 1 MB; redirects are capped at two and revalidated. We resolve and pin
-        public IPv4 addresses and reject local, private, reserved and metadata destinations.
-        IPv6-only sites are not supported in v1.
+        Each on-demand scan uses at most {MAX_REQUESTS} public HTTPS GET requests, including
+        redirects, with up to six requests running at once. An initial request and its redirects
+        share a {REQUEST_TIMEOUT_MS / 1000}-second timeout within an {SCAN_TIMEOUT_MS / 1000}-second
+        overall network budget. We cap each response body at {MAX_BYTES / 1_000_000} MB and follow
+        at most two redirects per probe, rechecking each destination. We resolve and pin public IPv4
+        addresses. IPv6-only sites are not supported in v1.
       </p>
       <p>
-        We inspect the root, standard entry points, a linked pricing page, and selected declared
-        discovery files. We do not deeply crawl, execute JavaScript, bypass challenges, send
-        credentials, initialize MCP, call tools or attempt payments. A WAF may treat our transparent
-        ReadyForAgentsBot differently from another agent. A not-detected signal means “not detected
-        within this scan,” not “does not exist anywhere.”
+        Alongside the URLs listed in the rubric, we check the homepage, /robots.txt, /llms.txt,
+        /.well-known/ai-catalog.json, /.well-known/oauth-protected-resource and
+        /.well-known/security.txt. Depending on the results, we may also check
+        /.well-known/oauth-authorization-server, /.well-known/mcp/catalog.json,
+        /.well-known/mcp/server-card.json and /.well-known/mcp-server-card. We may sample a
+        same-host homepage link with a path ending in /pricing or /pricing/, and selected discovery
+        files identified by the rubric. We do not crawl links recursively, execute JavaScript,
+        bypass challenges, send credentials, initialize MCP, call tools or attempt payments. A WAF
+        may treat ReadyForAgentsBot differently from another agent. Not detected means the scan did
+        not find the signal, not that the signal does not exist.
       </p>
       <p>
         Emerging conventions such as pricing.md, MCP server cards, WebMCP and x402 discovery can
@@ -198,26 +210,37 @@ export default function Methodology() {
         protocol version 1.0 are editable examples, not detected facts about your site.
       </p>
       <p>
-        Review and edit every draft. Only publish if you operate an A2A agent. Replace the endpoint,
-        skill and agent release placeholders. Confirm the transport, protocol version, capabilities
-        and modes against your running agent. This draft does not create a server. No generator
-        changes your site, deploys files or verifies prices. Downloading or copying a file does not
-        change your score; publish it and re-scan.
+        Review and edit every draft before publishing. Publish agent-card.json only if you operate
+        an A2A agent. Replace its endpoint, skill and agent release placeholders and confirm its
+        transport, protocol version, capabilities and modes against the running agent. The drafts do
+        not create a server, deploy files or verify prices. To see whether a published file affects
+        the score, run a new scan after publishing.
       </p>
       <h2>Freshness, fairness and free limits</h2>
       <p>
-        Reports are public. A shared link runs a scan when opened in a browser, or reuses a warm
-        instance’s recent result. It is not a historical snapshot. A signed badge represents that
-        scan for up to 30 days and never starts a scan. Report shells and badge responses cache for
-        one hour; badges can be served stale for another day. Check the report timestamp before
-        relying on it.
+        Reports are public. Shared report links, including the domain links in the benchmark table,
+        request a scan when opened in a browser. A warm instance may return a recent result instead.
+        These links are not snapshots; check the report timestamp before comparing it with the dated
+        benchmark table. The report shell revalidates after an hour. A signed badge shows the scan’s
+        score without starting a scan. Its token is valid for up to 30 days from the scan; a shared
+        cache can serve the image for one hour and may serve it stale for up to another day while
+        revalidating.
       </p>
       <p>
-        In no-database mode, a best-effort per-instance cache applies a ten-minute domain cooldown,
-        ten new scans per IP per UTC hour, 100 new scans per UTC day and 1,000 per UTC month. These
-        counters can reset on cold starts and are not a fleet-wide guarantee. Platform free-plan
-        limits still apply. There is no database or permanent report archive.
+        A warm instance reuses recent results for ten minutes. Each instance limits new scan
+        attempts to 10 per IP per UTC hour, 100 per UTC day and 1,000 per UTC month. A scan attempt
+        can count even if the scan fails. These limits are best-effort, can reset on cold starts and
+        are not fleet-wide. Platform limits still apply. There is no database or permanent report
+        archive.
       </p>
+      <h2>Changelog</h2>
+      <ul>
+        {methodologyChangelog.map(({ date, summary }) => (
+          <li key={date}>
+            <time dateTime={date}>{formatBenchmarkDate(date)}</time> — {summary}
+          </li>
+        ))}
+      </ul>
       <p>
         <Link href="/privacy">Read the privacy and data notice</Link> or{" "}
         <Link href="/">check your website →</Link>

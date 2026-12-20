@@ -9,8 +9,12 @@ Next.js App Router, React, strict TypeScript, plain CSS, Vercel. No database, pa
 - No pre-commit hooks; GitHub Actions runs the checks. Build needs no secrets.
 - Production (including local `npm run start`) needs stable random `REPORT_SIGNING_KEY` (>=32 characters) solely for dated badge signatures. Generate a throwaway local key for acceptance tests, never commit it; rotating it invalidates issued badges. Only development/test mode has a non-production fallback.
 - A shared `/report/<domain>` link runs a bounded scan when opened in a browser. Never depend on memory surviving cold starts; disclose that cooldown/cache/limits are best-effort per instance. Badges carry the signed score and do not scan.
-- Preserve HTTPS/443, DNS-pinned public IPv4, two redirect hops, 1 MB/response, 4 s/request, 8 s network budget, <=24 wire requests and <=6 concurrent. No JS execution, credentials, MCP initialization, tools or payments. Label draft standards and structural-only detection honestly.
+- Preserve HTTPS/443, DNS-pinned public IPv4, two redirect hops, 1 MB/response, 4 s per request including its redirects, 8 s network budget, <=24 wire requests and <=6 concurrent. No JS execution, credentials, MCP initialization, tools or payments. Label draft standards and structural-only detection honestly.
 - Budgets per instance: 10 new scans/IP/UTC hour, 10-minute domain cooldown, 100 new scans/UTC day and 1,000/month. They reset on cold starts; no global/durable guarantee. Monitor free platform caps, never upgrade or evade limits. No cron or manual preview/redeploy.
+
+## Weekly methodology review
+
+Each week, verify `app/methodology/page.tsx` against `lib/scanner/`, `lib/types.ts`, `lib/generators.ts`, the report and badge routes, `lib/store.ts`, `data/reference-benchmarks.json` and the linked standards or proposals. Correct any drift and prepend a dated summary to `lib/methodology.ts`; that date sets “Last reviewed.” If there was no drift, say so in the entry. Keep the review date separate from the benchmark scan date.
 
 ## Weekly numbers
 
