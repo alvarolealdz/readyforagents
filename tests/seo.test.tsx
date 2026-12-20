@@ -71,7 +71,7 @@ describe("public search metadata", () => {
     expect(nodes.some((node) => attr(node, "id") === "scan")).toBe(true);
   });
 
-  it("shows illustrative report scores and one disclosure with fixture evidence and its source", () => {
+  it("shows illustrative report scores and one disclosure with fixture evidence and its sources", () => {
     const nodes = elements(renderToStaticMarkup(<Home />));
     const preview = nodes.find((node) => attr(node, "class") === "example-preview");
     expect(preview && textOf(preview)).toContain("Illustrative data, not a live scan.");
@@ -87,6 +87,11 @@ describe("public search metadata", () => {
     expect(robots).toBeDefined();
     expect(textOf(disclosures[0])).toContain(robots?.evidence);
     expect(nodes.some((node) => attr(node, "href") === robots?.source)).toBe(true);
+    expect(textOf(disclosures[0])).toContain("Content Signals ↗");
+    const contentSignals = nodes.find(
+      (node) => attr(node, "href") === "https://contentsignals.org/",
+    );
+    expect(contentSignals && textOf(contentSignals)).toBe("Content Signals ↗");
   });
 
   it("shows checks with available points before the benchmark and links to their evidence", () => {

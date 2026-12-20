@@ -63,6 +63,14 @@ export default function Home() {
               <a href={exampleCheck.source} rel="noreferrer" target="_blank">
                 {exampleCheck.sourceLabel ?? "Specification / proposal"} ↗
               </a>
+              {exampleCheck.additionalSources?.map((source) => (
+                <span key={source.url}>
+                  {" "}
+                  <a href={source.url} rel="noreferrer" target="_blank">
+                    {source.label} ↗
+                  </a>
+                </span>
+              ))}
             </details>
           )}
           <Link className="text-link" href="/example">

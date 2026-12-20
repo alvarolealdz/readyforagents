@@ -300,10 +300,11 @@ code {
 }
 .example-preview {
   align-self: start;
-  background: var(--accent-wash);
-  border: 1px solid var(--accent-line);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
   border-radius: 4px;
-  box-shadow: 3px 3px 0 var(--accent-line);
+  box-shadow: 3px 3px 0 var(--line);
   padding: 22px 24px;
   font-size: 13px;
 }
@@ -340,7 +341,7 @@ code {
   align-items: baseline;
   gap: 8px;
   padding: 6px 0;
-  border-bottom: 1px solid var(--accent-line);
+  border-bottom: 1px solid var(--line);
 }
 .example-preview-blocks .block-index,
 .score-breakdown .block-index {
@@ -1099,8 +1100,8 @@ code {
   display: flex;
   align-items: center;
   gap: 15px;
-  background: var(--accent-wash);
-  border-bottom: 1px solid var(--accent-line);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 .block-heading h3 {
   font-size: 16px;
@@ -1135,6 +1136,9 @@ code {
   align-items: center;
   gap: 12px;
   font-size: 12px;
+}
+.check-row > summary:focus-visible {
+  outline-offset: -3px;
 }
 .check-row > summary::-webkit-details-marker {
   display: none;
