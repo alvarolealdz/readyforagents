@@ -1488,6 +1488,9 @@ code {
 .prose .notice {
   margin: 24px 0;
 }
+.methodology-page > .notice {
+  font-size: 14px;
+}
 .blog-date {
   display: block;
   margin-bottom: 10px;
@@ -1509,43 +1512,50 @@ code {
 .blog > .blog-back {
   margin-bottom: 18px;
 }
-.method-block {
+.methodology-page > h1 {
+  margin-bottom: 6px;
+}
+.methodology-page > .method-reviewed {
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+.methodology-page .method-block {
   margin: 28px 0;
 }
-.method-block h3 {
+.methodology-page .method-block h3 {
   display: flex;
   justify-content: space-between;
   margin-bottom: 14px;
 }
-.method-block h3 > span {
+.methodology-page .method-block h3 > span {
   color: var(--muted);
   font-size: 13px;
   font-weight: 400;
 }
-.method-check {
+.methodology-page .method-check {
   display: grid;
   grid-template-columns: 1fr 35px;
   gap: 10px;
   border-top: 1px solid var(--line);
   padding: 16px 0;
 }
-.method-check h4 {
-  font-size: 13px;
-  font-weight: 500;
+.methodology-page .method-check h4 {
+  font-size: 15px;
+  font-weight: 600;
   margin: 0 0 8px;
 }
-.method-check p {
-  font-size: 12px;
-  line-height: 1.8;
+.methodology-page .method-check p {
+  font-size: 14px;
+  line-height: 1.65;
 }
-.method-check > span {
+.methodology-page .method-check > span {
   font-family: monospace;
   font-size: 12px;
   text-align: right;
   color: var(--muted);
 }
-.method-check a {
-  font-size: 11px;
+.methodology-page .method-check a {
+  font-size: 14px;
   display: inline-block;
   margin-top: 7px;
   margin-right: 16px;
@@ -2063,9 +2073,6 @@ code {
     white-space: pre;
     overflow-wrap: normal;
     overflow-x: auto;
-  }
-  .method-check p {
-    font-size: 11px;
   }
   .notice {
     font-size: 11px;

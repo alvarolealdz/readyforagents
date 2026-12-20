@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { benchmarkStats, formatBenchmarkDate, REFERENCE_BENCHMARKS } from "@/lib/benchmarks";
+import { lastReviewed, methodologyChangelog } from "@/lib/methodology";
+import { MAX_REQUESTS, SCAN_TIMEOUT_MS } from "@/lib/scanner";
 import { analyze, SOURCES } from "@/lib/scanner/analyze";
+import { MAX_BYTES, REQUEST_TIMEOUT_MS } from "@/lib/scanner/network";
 import { getScoreBand, SCORE_BANDS } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -12,14 +15,14 @@ const criteria: Record<string, string> = {
   robots:
     "4 points if the sampled robots.txt has a User-agent line and our rules check finds no blanket restriction for OAI-SearchBot, Claude-SearchBot or PerplexityBot. Another 4 for a detected Content-Signal preference. This does not establish whether a crawler can fetch a particular URL.",
   sitemap:
-    "5 points for sitemap-shaped XML with a urlset or sitemapindex root and a loc element, at /sitemap.xml or a sampled same-site Sitemap URL declared in robots.txt. We do not validate entries against the Sitemaps protocol or require a nonempty loc. No deep crawl.",
+    "5 points for sitemap-shaped XML with a urlset or sitemapindex root and a loc element. If /sitemap.xml does not qualify, we try the first Sitemap URL in robots.txt only if it is on the same HTTPS host. We do not validate entries or require a nonempty loc.",
   llms: "8 for a text response with H1, blockquote summary, H2 section and Markdown list link; 4 for an existing text file lacking that recommended structure. The llms.txt v2.1 proposal requires only H1; this scoring preference is stricter, not a claim of invalidity.",
   links:
     "4 for a describedby or api-catalog relation, or a text/markdown alternate, in the homepage Link header or HTML link element. This check detects the declaration, not every linked target’s availability.",
   markdown:
-    "9 for a clean Markdown response with a heading from GET / with Accept: text/markdown, /index.md or /llms-full.txt. HTML soft-404 pages do not pass.",
+    "9 points for a clean Markdown response from GET / with Accept: text/markdown, /index.md or /llms-full.txt. It must have an H1, at least 30 trimmed characters and no HTML document wrapper. HTML soft-404 pages do not pass.",
   pricing:
-    "8 points for a pricing.md response with a heading and a table-like row, a detected currency amount or the word ‘free’. 4 for price-like text on a linked pricing page. This is a convention, not a schema or verification of commercial terms.",
+    "8 points for /pricing.md that meets the Clean Markdown criteria above and includes a table-like row, a detected currency amount or the word ‘free’. 4 for price-like text on a linked pricing page. This is a convention, not verification of commercial terms.",
   html: "5 points for HTTP 200 with at least 120 visible-text characters in the initial HTML. A detected bot challenge makes the response not evaluable. A heading or title alone does not establish a challenge. This is a heuristic and may misclassify some responses.",
   schema:
     "3 for parseable application/ld+json with a typed object (including arrays and @graph). We do not validate the full schema or the truth of its claims.",
@@ -35,18 +38,21 @@ const criteria: Record<string, string> = {
   security:
     "5 points for a text security.txt with a mailto: or HTTPS Contact and an Expires value that parses to a future date. This is not full security.txt validation.",
   payments:
-    "6 points for an HTTP 402 with a structurally valid x402 v2 PAYMENT-REQUIRED header. We report /.well-known/x402 separately as an experimental domain discovery signal; it does not earn points. We do not attempt payments. The header check requires resource.url and typed required fields on each accepts entry, including a CAIP-2-shaped network, integer amount string and positive integer timeout. Network support, assets, commercial terms and extensions are not verified.",
+    "6 points for a structurally valid x402 v2 PAYMENT-REQUIRED header on any sampled HTTP 402 response. JSON metadata at /.well-known/x402 is a separate experimental discovery signal and earns no points. The header check requires resource.url and typed required fields on each accepts entry, including a CAIP-2-shaped network, integer amount string and positive integer timeout. We do not attempt payments or verify network support, assets, commercial terms or extensions.",
 };
 const rubric = analyze("example.com", {});
 const stats = benchmarkStats();
 const benchmarkDate = formatBenchmarkDate(REFERENCE_BENCHMARKS.scannedAt);
 export default function Methodology() {
   return (
-    <article className="prose">
+    <article className="prose methodology-page">
       <h1>What the score actually means.</h1>
+      <p className="method-reviewed">
+        Last reviewed <time dateTime={lastReviewed}>{formatBenchmarkDate(lastReviewed)}</time>
+      </p>
       <p className="lead">
-        A reproducible checklist of public website signals. Four blocks, 25 points each. Evidence
-        you can inspect, not a certification to buy.
+        A checklist of public website signals. Four blocks, 25 points each. Evidence you can
+        inspect, not a certification to buy.
       </p>
       <div className="notice">
         Not every website needs MCP, A2A, OAuth or per-call payments. A lower score can reflect a
@@ -80,19 +86,20 @@ export default function Methodology() {
         Bands describe points on this checklist, not whether an agent can complete tasks on a site.
         Optional and not-evaluable checks remain in the 100-point denominator.
       </p>
+      <h2>Scoring rubric</h2>
       <p>
         Pass earns full points; Partial earns the specified subset. Not detected and Not evaluable
         earn zero. A timeout, blocked request or unsupported destination is not proof that a
         capability is absent. Expand a check to see the HTTP evidence and limitation. Partial
-        results also disclose sampled alternatives that could not be evaluated. Markdown checks
-        require an H1, at least 30 trimmed characters and no HTML document wrapper. Text checks
-        accept plain text or Markdown Content-Type responses.
+        results also disclose sampled alternatives that could not be evaluated. Text checks accept
+        plain text or Markdown Content-Type responses. The llms.txt check uses its own structure
+        test, separate from the Clean Markdown check.
       </p>
       {rubric.blocks.map((block) => (
         <section key={block.id} className="method-block">
           <h3>
             {block.label}
-            <span>25 points</span>
+            <span>{block.checks.reduce((total, check) => total + check.max, 0)} points</span>
           </h3>
           {block.checks.map((check) => (
             <div key={check.id} className="method-check">
@@ -169,11 +176,12 @@ export default function Methodology() {
       </div>
       <h2>Scope and limits</h2>
       <p>
-        Each on-demand scan uses at most 24 public HTTPS GET requests including redirects, up to six
-        concurrently, with a four-second per-request and eight-second overall network budget. Every
-        response is limited to 1 MB; redirects are capped at two and revalidated. We resolve and pin
-        public IPv4 addresses and reject local, private, reserved and metadata destinations.
-        IPv6-only sites are not supported in v1.
+        Each on-demand scan uses at most {MAX_REQUESTS} public HTTPS GET requests including
+        redirects, up to six concurrently. The initial request and its redirects share a{" "}
+        {REQUEST_TIMEOUT_MS / 1000}-second timeout, within a {SCAN_TIMEOUT_MS / 1000}-second overall
+        network budget. Each response is limited to {MAX_BYTES / 1_000_000} MB; redirects are capped
+        at two and revalidated. We resolve and pin public IPv4 addresses and reject local, private,
+        reserved and metadata destinations. IPv6-only sites are not supported in v1.
       </p>
       <p>
         We inspect the root, standard entry points, a linked pricing page, and selected declared
@@ -218,6 +226,14 @@ export default function Methodology() {
         counters can reset on cold starts and are not a fleet-wide guarantee. Platform free-plan
         limits still apply. There is no database or permanent report archive.
       </p>
+      <h2>Changelog</h2>
+      <ul>
+        {methodologyChangelog.map(({ date, summary }) => (
+          <li key={date}>
+            <time dateTime={date}>{formatBenchmarkDate(date)}</time> — {summary}
+          </li>
+        ))}
+      </ul>
       <p>
         <Link href="/privacy">Read the privacy and data notice</Link> or{" "}
         <Link href="/">check your website →</Link>
