@@ -4,6 +4,8 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import AgentCardPage, { metadata as agentCard } from "../app/agent-card/page";
+import BlogPage, { metadata as blog } from "../app/blog/page";
+import McpServerCardPost, { metadata as mcpPost } from "../app/blog/publish-mcp-server-card/page";
 import ExamplePage, { metadata as example } from "../app/example/page";
 import LlmsTxtPage, { metadata as llmsTxt } from "../app/llms-txt/page";
 import McpServerCardPage, { metadata as mcpServerCard } from "../app/mcp-server-card/page";
@@ -57,6 +59,51 @@ describe("public search metadata", () => {
     );
     expect(example.alternates?.canonical).toBe("/example");
     expect(example.robots).not.toMatchObject({ index: false });
+  });
+
+  it("lists and links the blog post, with matching article metadata and sources", () => {
+    const blogPath = "/blog";
+    const postPath = "/blog/publish-mcp-server-card";
+    const sitemap = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+    expect(sitemapLocations(sitemap)).toEqual(
+      expect.arrayContaining([origin + blogPath, origin + postPath]),
+    );
+    expect(blog.alternates?.canonical).toBe(blogPath);
+    expect(blog.openGraph).toMatchObject({ type: "website", url: blogPath });
+    const index = elements(renderToStaticMarkup(<BlogPage />));
+    const entry = index.find((node) => node.tagName === "a" && attr(node, "href") === postPath);
+    expect(entry && textOf(entry)).toBe(mcpPost.title);
+
+    const article = elements(renderToStaticMarkup(<McpServerCardPost />));
+    const heading = article.find((node) => node.tagName === "h1");
+    const date = article.find((node) => node.tagName === "time");
+    const published = date && attr(date, "datetime");
+    expect(heading && textOf(heading)).toBe(mcpPost.title);
+    expect(published).toBe("2026-12-20");
+    expect(mcpPost.alternates?.canonical).toBe(postPath);
+    expect(mcpPost.openGraph).toMatchObject({
+      type: "article",
+      url: postPath,
+      publishedTime: published,
+    });
+    expect(jsonLd(article)).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: mcpPost.title,
+      datePublished: published,
+      url: origin + postPath,
+    });
+    const links = article.filter((node) => node.tagName === "a").map((node) => attr(node, "href"));
+    expect(links).toEqual(
+      expect.arrayContaining([
+        blogPath,
+        "https://blog.modelcontextprotocol.io/posts/swift-sdk-tier-1/",
+        "https://www.tldraw.com/.well-known/ai-catalog.json",
+        "https://www.tldraw.com/api/app/mcp/server-card",
+        "/#scan",
+        "/mcp-server-card",
+      ]),
+    );
   });
 
   it("describes the home scanner and links to each standard", () => {

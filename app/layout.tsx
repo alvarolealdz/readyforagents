@@ -51,10 +51,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               />
             </Link>
             <nav aria-label="Main navigation">
-              <Link href="/example">Example report</Link>
+              <Link href="/example" className="nav-example">
+                Example report
+              </Link>
               <Link href="/methodology">
                 Methodology <span aria-hidden="true">↗</span>
               </Link>
+              <Link href="/blog">Blog</Link>
             </nav>
           </header>
           <main id="main">{children}</main>
@@ -74,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <nav aria-label="Footer navigation">
               <Link href="/methodology">Methodology</Link>
+              <Link href="/blog">Blog</Link>
               <Link href="/privacy">Privacy</Link>
               <a
                 href="https://github.com/alvarolealdz/readyforagents"

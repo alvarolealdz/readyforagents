@@ -1487,6 +1487,23 @@ code {
 .prose .notice {
   margin: 24px 0;
 }
+.blog-date {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+.blog-entry {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
+}
+.blog-entry h2 {
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+.blog > .blog-back {
+  margin-bottom: 18px;
+}
 .method-block {
   margin: 28px 0;
 }
@@ -1603,12 +1620,15 @@ code {
   }
   .wordmark {
     width: min(64%, 220px);
+    flex-shrink: 1;
+    min-width: 0;
   }
   .site-header nav {
-    gap: 0;
+    gap: 14px;
     font-size: 11px;
+    white-space: nowrap;
   }
-  .site-header nav > a:first-child {
+  .site-header .nav-example {
     display: none;
   }
   .home-hero {
@@ -2030,6 +2050,9 @@ code {
   .prose > h2 {
     font-size: 21px;
     margin-top: 30px;
+  }
+  .blog > p:not(.blog-back) {
+    font-size: 14px;
   }
   .method-check p {
     font-size: 11px;
