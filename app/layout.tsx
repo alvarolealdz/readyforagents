@@ -16,8 +16,16 @@ export const metadata: Metadata = {
   },
   description:
     "See which public discovery files, readable pages and protocol metadata we detect. Get a 0–100 checklist score, editable drafts and a shareable report. Free, no signup.",
-  openGraph: { type: "website", siteName: "Ready for Agents", locale: "en_US" },
-  twitter: { card: "summary" },
+  openGraph: {
+    type: "website",
+    siteName: "Ready for Agents",
+    locale: "en_US",
+    images: [{ url: "/apple-icon.png", width: 180, height: 180, alt: "Ready for Agents logo" }],
+  },
+  twitter: {
+    card: "summary",
+    images: [{ url: "/apple-icon.png", alt: "Ready for Agents logo" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

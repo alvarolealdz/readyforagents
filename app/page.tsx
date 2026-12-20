@@ -66,7 +66,7 @@ export default function Home() {
           <div>
             <h2 id="blocks-title">Four blocks of public signals.</h2>
           </div>
-          <span className="muted mono">4 blocks × 25 points</span>
+          <span className="muted rubric-points">25 points per block</span>
         </div>
         <div className="four-columns">
           {blocks.map(([name, description]) => (
