@@ -60,7 +60,8 @@ export default function Home() {
             </div>
           </div>
           <Link className="text-link" href="/example">
-            See an example report <span aria-hidden="true">→</span>
+            <span className="text-link-label">See an example report</span>
+            <span aria-hidden="true">→</span>
           </Link>
         </aside>
       </section>
@@ -103,7 +104,8 @@ export default function Home() {
             </li>
           </ul>
           <Link href="/methodology#generators" className="text-link">
-            How the generators work →
+            <span className="text-link-label">How the generators work</span>
+            <span aria-hidden="true">→</span>
           </Link>
         </div>
         <div className="code-preview">
