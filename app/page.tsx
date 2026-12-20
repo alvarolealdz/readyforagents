@@ -13,7 +13,6 @@ export default function Home() {
     <>
       <section className="home-hero">
         <div className="hero-main">
-          <span className="eyebrow">PUBLIC WEBSITE CHECK</span>
           <h1>Check your website’s public agent signals.</h1>
           <p className="hero-description">
             See which discovery files, readable pages and protocol metadata we detect. Get a 0–100
@@ -27,9 +26,6 @@ export default function Home() {
           </p>
         </div>
         <aside className="hero-output" aria-label="What your report includes">
-          <div className="output-heading">
-            <span className="eyebrow">YOUR REPORT</span>
-          </div>
           <h2>What you’ll get</h2>
           <div className="output-list">
             <div>
@@ -68,7 +64,6 @@ export default function Home() {
       <section className="home-blocks" aria-labelledby="blocks-title">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">A TRANSPARENT RUBRIC</span>
             <h2 id="blocks-title">Four blocks of public signals.</h2>
           </div>
           <span className="muted mono">4 blocks × 25 points</span>
@@ -88,7 +83,6 @@ export default function Home() {
       </section>
       <section className="home-files">
         <div>
-          <span className="eyebrow">DIAGNOSIS → DRAFT</span>
           <h2>Don’t stop at a score.</h2>
           <p>
             Turn detected metadata into editable files. We keep unknown prices and endpoints as
@@ -101,7 +95,7 @@ export default function Home() {
         <div className="code-preview">
           <div>
             <code>llms.txt</code>
-            <span>EXAMPLE TEMPLATE</span>
+            <span>Example template</span>
           </div>
           <pre>
             <code>

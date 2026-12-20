@@ -41,7 +41,6 @@ export function Generator({ report }: { report: Report }) {
     <section className="generator section-anchor" id="files" aria-labelledby="files-title">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">FROM CHECK TO CHANGE</span>
           <h2 id="files-title">Review and edit file drafts.</h2>
           <p>Editable drafts from the metadata we found. No AI calls, no invented prices.</p>
         </div>
