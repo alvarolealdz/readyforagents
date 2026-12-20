@@ -48,13 +48,64 @@ export const SITE_URL = "https://readyforagents.dev";
 export const CACHE_HEADERS = {
   "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
 };
+export type ScoreBandId = "low" | "fair" | "good" | "strong";
+export type ScoreBandInfo = {
+  id: ScoreBandId;
+  label: string;
+  min: number;
+  max: number;
+  range: string;
+  level: 1 | 2 | 3 | 4;
+  summary: string;
+};
+
+export const SCORE_BANDS: readonly ScoreBandInfo[] = [
+  {
+    id: "low",
+    label: "Low",
+    min: 0,
+    max: 24,
+    range: "0–24",
+    level: 1,
+    summary: "Less than one block’s worth of rubric points.",
+  },
+  {
+    id: "fair",
+    label: "Fair",
+    min: 25,
+    max: 44,
+    range: "25–44",
+    level: 2,
+    summary: "At least one block’s worth of rubric points.",
+  },
+  {
+    id: "good",
+    label: "Good",
+    min: 45,
+    max: 64,
+    range: "45–64",
+    level: 3,
+    summary: "Near the middle of the scale or higher, short of the Strong band.",
+  },
+  {
+    id: "strong",
+    label: "Strong",
+    min: 65,
+    max: 100,
+    range: "65–100",
+    level: 4,
+    summary: "More than two blocks’ worth of rubric points.",
+  },
+] as const;
+
+export function getScoreBand(score: number): ScoreBandInfo {
+  const bounded = Math.max(0, Math.min(100, Math.round(score)));
+  if (bounded >= 65) return SCORE_BANDS[3];
+  if (bounded >= 45) return SCORE_BANDS[2];
+  if (bounded >= 25) return SCORE_BANDS[1];
+  return SCORE_BANDS[0];
+}
+
 export const blockScore = (block: Block) =>
   block.checks.reduce((sum, check) => sum + check.points, 0);
-export const scoreBand = (score: number) =>
-  score >= 85
-    ? "Most points observed"
-    : score >= 65
-      ? "Many points observed"
-      : score >= 40
-        ? "Some points observed"
-        : "Few points observed";
+export const scoreBand = (score: number) => getScoreBand(score).label;
