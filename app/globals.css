@@ -71,6 +71,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
+.blog > pre:focus-visible,
 summary:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;

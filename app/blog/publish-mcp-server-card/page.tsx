@@ -44,7 +44,8 @@ export default function McpServerCardPost() {
         either <code>url</code> for a linked card or <code>data</code> for a complete inline card,
         not both.
       </p>
-      <pre>
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex lint/a11y/useSemanticElements: The named preformatted region needs keyboard focus to scroll. */}
+      <pre tabIndex={0} role="region" aria-label="Example ai-catalog.json">
         <code>{`{
   "specVersion": "1.0",
   "entries": [{

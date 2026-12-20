@@ -115,6 +115,9 @@ describe("public search metadata", () => {
   it("publishes a linked-only catalog example and the scanner's literal schema URI", () => {
     const article = elements(renderToStaticMarkup(<McpServerCardPost />));
     const example = article.find((node) => node.tagName === "pre");
+    expect(example && attr(example, "tabindex")).toBe("0");
+    expect(example && attr(example, "role")).toBe("region");
+    expect(example && attr(example, "aria-label")).toBe("Example ai-catalog.json");
     expect(example && JSON.parse(textOf(example))).toEqual({
       specVersion: "1.0",
       entries: [
