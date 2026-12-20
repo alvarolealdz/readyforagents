@@ -304,6 +304,12 @@ code {
 .text-link:hover {
   color: var(--accent);
 }
+.home-hero .text-link,
+.home-files .text-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
 .hero-output > .text-link {
   margin-top: 28px;
 }
@@ -375,8 +381,9 @@ code {
 }
 .code-preview {
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 1px solid #d7dbe0;
+  border-radius: 3px;
+  box-shadow: 3px 3px 0 var(--line);
   overflow: hidden;
 }
 .code-preview > div {
@@ -384,6 +391,7 @@ code {
   align-items: center;
   gap: 10px;
   padding: 12px 18px;
+  background: #fff;
   border-bottom: 1px solid var(--line);
 }
 .code-preview > div > span:last-child {
