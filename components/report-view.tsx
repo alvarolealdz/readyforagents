@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Ref } from "react";
 import { badgeSvg } from "@/lib/badge";
 import { compareToBenchmarks, formatBenchmarkDate, REFERENCE_BENCHMARKS } from "@/lib/benchmarks";
 import { blockScore, getScoreBand, type Report, SCORE_BANDS, SITE_URL } from "@/lib/types";
@@ -20,12 +21,14 @@ export function ReportView({
   links,
   production = false,
   trackingKey,
+  headingRef,
 }: {
   report: Report;
   demo?: boolean;
   links?: { reportPath: string; badgePath: string };
   production?: boolean;
   trackingKey?: string;
+  headingRef?: Ref<HTMLHeadingElement>;
 }) {
   const checks = report.blocks.flatMap((b) => b.checks);
   const noMcp = checks.find((c) => c.id === "mcp")?.status === "fail";
@@ -55,7 +58,13 @@ export function ReportView({
           <Link href="/" className="back-link">
             ← Check another site
           </Link>
-          <h1>{report.domain}</h1>
+          <h1
+            ref={headingRef}
+            tabIndex={headingRef ? -1 : undefined}
+            aria-describedby={headingRef ? "report-availability" : undefined}
+          >
+            {report.domain}
+          </h1>
           <p className="report-date">
             {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Rubric v1
           </p>

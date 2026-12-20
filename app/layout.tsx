@@ -60,7 +60,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/blog">Blog</Link>
             </nav>
           </header>
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
           <footer className="site-footer">
             <div>
               <Link href="/" className="footer-brand" aria-label="Ready for Agents home">
