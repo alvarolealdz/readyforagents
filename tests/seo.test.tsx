@@ -73,6 +73,8 @@ describe("public search metadata", () => {
     const index = elements(renderToStaticMarkup(<BlogPage />));
     const entry = index.find((node) => node.tagName === "a" && attr(node, "href") === postPath);
     expect(entry && textOf(entry)).toBe(mcpPost.title);
+    const entryDate = index.findIndex((node) => node.tagName === "time");
+    expect(entryDate).toBeGreaterThan(index.findIndex((node) => node.tagName === "h2"));
 
     const article = elements(renderToStaticMarkup(<McpServerCardPost />));
     const heading = article.find((node) => node.tagName === "h1");
@@ -80,6 +82,10 @@ describe("public search metadata", () => {
     const published = date && attr(date, "datetime");
     expect(heading && textOf(heading)).toBe(mcpPost.title);
     expect(published).toBe("2026-12-20");
+    expect(attr(index[entryDate], "datetime")).toBe(published);
+    expect(article.findIndex((node) => node.tagName === "time")).toBe(
+      article.findIndex((node) => node.tagName === "h1") + 1,
+    );
     expect(mcpPost.alternates?.canonical).toBe(postPath);
     expect(mcpPost.openGraph).toMatchObject({
       type: "article",
@@ -103,6 +109,24 @@ describe("public search metadata", () => {
         "/#scan",
         "/mcp-server-card",
       ]),
+    );
+  });
+
+  it("publishes a linked-only catalog example and the scanner's literal schema URI", () => {
+    const article = elements(renderToStaticMarkup(<McpServerCardPost />));
+    const example = article.find((node) => node.tagName === "pre");
+    expect(example && JSON.parse(textOf(example))).toEqual({
+      specVersion: "1.0",
+      entries: [
+        {
+          identifier: "urn:air:example.com:mcp:weather",
+          type: "application/mcp-server-card+json",
+          url: "https://example.com/mcp/server-card",
+        },
+      ],
+    });
+    expect(article.filter((node) => node.tagName === "code").map(textOf)).toContain(
+      "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
     );
   });
 

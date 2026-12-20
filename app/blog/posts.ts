@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 export const blog = {
   path: "/blog",
   title: "Blog",
-  description: "Weekly notes on agent standards and what to check on your website.",
+  description: "Guides to publishing and checking public web metadata for AI agents.",
 };
 
 export const mcpPost = {
   path: "/blog/publish-mcp-server-card",
   title: "How to publish a discoverable MCP server card",
   description:
-    "MCP’s Swift SDK reached 1.0 with beta Server Cards support. Here’s how to check that your domain points to your public card.",
+    "Publish your MCP server card, link it from your domain’s AI Catalog, and verify that a scanner can find it before testing the endpoint.",
   date: "2026-12-20",
   dateLabel: "December 20, 2026",
 };
