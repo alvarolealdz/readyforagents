@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+type Standard = {
+  path: `/${string}`;
+  title: string;
+  description: string;
+};
+
+export function standardMetadata({ path, title, description }: Standard): Metadata {
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+  };
+}
+
+export function StandardLanding({
+  standard: { path, title, description },
+  children,
+}: {
+  standard: Standard;
+  children: ReactNode;
+}) {
+  return (
+    <article className="prose">
+      <h1>{title}</h1>
+      <p className="lead">{description}</p>
+      <p>
+        <Link href="/#scan">Scan your website</Link> or{" "}
+        <Link href="/example#files">try the generator on the example report</Link>.
+      </p>
+      {children}
+      <p>
+        <Link href="/methodology">Read the scoring methodology and scan limits</Link>.
+      </p>
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: first-party JSON-LD with HTML delimiters escaped.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: title,
+            description,
+            url: `https://readyforagents.dev${path}`,
+            inLanguage: "en",
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
+    </article>
+  );
+}

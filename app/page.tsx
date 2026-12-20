@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ScanForm } from "@/components/scan-form";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const blocks = [
   ["Discovery files and links", "robots.txt, sitemaps, llms.txt and discovery links."],
@@ -11,7 +14,7 @@ const blocks = [
 export default function Home() {
   return (
     <>
-      <section className="home-hero">
+      <section className="home-hero" id="scan">
         <div className="hero-main">
           <h1>Check your website’s public agent signals.</h1>
           <p className="hero-description">
@@ -88,6 +91,17 @@ export default function Home() {
             Turn detected metadata into editable files. We keep unknown prices and endpoints as
             clear placeholders, never made-up facts.
           </p>
+          <ul className="standard-links">
+            <li>
+              <Link href="/llms-txt">llms.txt checker and generator</Link>
+            </li>
+            <li>
+              <Link href="/agent-card">A2A agent card validator and generator</Link>
+            </li>
+            <li>
+              <Link href="/pricing-md">pricing.md checker and generator</Link>
+            </li>
+          </ul>
           <Link href="/methodology#generators" className="text-link">
             How the generators work →
           </Link>
@@ -112,13 +126,13 @@ export default function Home() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "WebApplication",
+            "@type": "SoftwareApplication",
             name: "Ready for Agents",
             url: "https://readyforagents.dev",
             description:
               "Free public website signal checklist with observed evidence and editable file drafts.",
             applicationCategory: "DeveloperApplication",
-            operatingSystem: "Web",
+            operatingSystem: "Any",
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
           }),
         }}

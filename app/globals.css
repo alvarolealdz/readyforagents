@@ -379,6 +379,19 @@ code {
 .home-files .text-link {
   margin-top: 22px;
 }
+.standard-links {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+.standard-links a {
+  color: var(--accent);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .code-preview {
   background: var(--surface);
   border: 1px solid #d7dbe0;
