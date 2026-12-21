@@ -3,11 +3,6 @@ import { attachmentName, chromeVersion, type Json, type Snapshot } from "./model
 
 export const webMcpLaunchArgs = ["--enable-features=WebMCP", "--enable-blink-features=WebMCPv2"];
 
-type Registry = {
-  registerTool?: unknown;
-  getTools?: () => Promise<{ name: string; inputSchema?: Json }[]>;
-};
-
 export async function observeWebMcp(page: Page) {
   const version = page.context().browser()?.version();
   if (version !== chromeVersion) {
@@ -66,20 +61,33 @@ export async function observeWebMcp(page: Page) {
     const context = { checkpoint, route: `${url.pathname}${url.search}${url.hash}` };
     let snapshot: Snapshot;
     try {
-      const result = await page.evaluate(async () => {
-        const legacy = (document as Document & { modelContext?: Registry }).modelContext;
-        const modern = (window as Window & { toolManager?: Registry }).toolManager;
-        if (
-          !legacy?.getTools ||
-          typeof legacy.registerTool !== "function" ||
-          typeof modern?.registerTool !== "function"
-        )
-          return null;
-        return (await legacy.getTools()).map((tool) => ({
-          name: tool.name,
-          inputSchema: tool.inputSchema ?? null,
-        }));
+      const { frameTree } = await session.send("Page.getFrameTree");
+      const { executionContextId } = await session.send("Page.createIsolatedWorld", {
+        frameId: frameTree.frame.id,
+        worldName: "readyforagents-webmcp-route-tests",
       });
+      const evaluation = await session.send("Runtime.evaluate", {
+        contextId: executionContextId,
+        awaitPromise: true,
+        returnByValue: true,
+        expression: `(async () => {
+          const legacy = document.modelContext;
+          const modern = window.toolManager;
+          if (
+            typeof legacy?.getTools !== "function" ||
+            typeof legacy.registerTool !== "function" ||
+            typeof modern?.registerTool !== "function"
+          ) return null;
+          return (await legacy.getTools()).map((tool) => ({
+            name: tool.name,
+            inputSchema: tool.inputSchema ?? null,
+          }));
+        })()`,
+      });
+      if (evaluation.exceptionDetails || evaluation.result.value === undefined) {
+        throw new Error("Unable to read the native WebMCP registry.");
+      }
+      const result = evaluation.result.value as { name: string; inputSchema: Json }[] | null;
       const observedErrors = await Promise.all(errors);
       errors = [];
       if (observedErrors.includes("removed-api")) {

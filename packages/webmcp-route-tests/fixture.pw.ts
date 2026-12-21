@@ -11,6 +11,8 @@ const fixturePage = (after: boolean) => `<!doctype html>
 </form>
 <script>
   window.invoked = 0;
+  window.enumerated = 0;
+  document.modelContext.getTools = async () => { window.enumerated++; return []; };
   const execute = () => { window.invoked++; throw Error("Tool invoked"); };
   const schema = (type) => ({type: "object", properties: { query: {type} }});
   const controller = new AbortController();
@@ -101,6 +103,9 @@ test("captures tools through an SPA transition without invocation", async ({ pag
     ],
   });
   expect(await page.evaluate(() => (window as Window & { invoked?: number }).invoked)).toBe(0);
+  expect(await page.evaluate(() => (window as Window & { enumerated?: number }).enumerated)).toBe(
+    0,
+  );
   expect(submissions).toBe(0);
 });
 

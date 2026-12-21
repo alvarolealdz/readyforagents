@@ -67,11 +67,11 @@ it("keeps repeated checkpoints separate and reports only the final retry", async
   const outputDir = mkdtempSync(join(tmpdir(), "webmcp-reporter-"));
   try {
     const reporter = new WebMcpReporter({ outputDir });
-    const testCase = (repeatEachIndex: number) =>
+    const testCase = (repeatEachIndex: number, title = ["navigation"]) =>
       ({
-        id: `test-${repeatEachIndex}`,
+        id: JSON.stringify([repeatEachIndex, title]),
         repeatEachIndex,
-        titlePath: () => ["", "", "routes.pw.ts", "navigation"],
+        titlePath: () => ["", "", "routes.pw.ts", ...title],
       }) as TestCase;
     const attempt = (tool: string, retry: number) =>
       ({
@@ -87,15 +87,23 @@ it("keeps repeated checkpoints separate and reports only the final retry", async
     reporter.onTestEnd(testCase(0), attempt("failed_attempt", 0));
     reporter.onTestEnd(testCase(0), attempt("final_attempt", 1));
     reporter.onTestEnd(testCase(1), attempt("second_repeat", 0));
+    reporter.onTestEnd(testCase(0, ["navigation", "repeat #2"]), attempt("titled_repeat", 0));
 
     expect(await reporter.onEnd()).toBeUndefined();
     const report = JSON.parse(readFileSync(join(outputDir, "snapshot.json"), "utf8"));
     expect(report.snapshots).toEqual([
       {
-        ...route("/", { second_repeat: null }),
-        test: ["", "routes.pw.ts", "navigation", "repeat #2"],
+        ...route("/", { titled_repeat: null }),
+        test: ["repeat #1", "", "routes.pw.ts", "navigation", "repeat #2"],
       },
-      route("/", { final_attempt: null }),
+      {
+        ...route("/", { final_attempt: null }),
+        test: ["repeat #1", "", "routes.pw.ts", "navigation"],
+      },
+      {
+        ...route("/", { second_repeat: null }),
+        test: ["repeat #2", "", "routes.pw.ts", "navigation"],
+      },
     ]);
   } finally {
     rmSync(outputDir, { recursive: true, force: true });

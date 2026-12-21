@@ -12,6 +12,7 @@ Base URL: https://readyforagents.dev/
 ## Documentation
 
 - [Scoring methodology](methodology): Exact rubric, sources and limitations.
+- [WebMCP Route Tests](webmcp-route-tests): Compare live WebMCP registrations and input schemas with Playwright in your own CI; separate from the public scanner.
 - [Privacy and data](privacy): Public reports, retention and usage measurement.
 - [Example report](example): Clearly labeled illustrative fixture, not a live scan.
 

@@ -30,9 +30,14 @@ export default function WebMcpRouteTestsPage() {
       <ol>
         <li>Capture a baseline after your app finishes registering tools on each route.</li>
         <li>Run the same Playwright checkpoints on your candidate build in pinned Chrome.</li>
-        <li>Review added or missing tools and before-and-after input schemas in the CI report.</li>
+        <li>
+          Review the CI diff. A missing route or tool, changed input schema, or unavailable capture
+          fails the check; additions are reported without failing it.
+        </li>
       </ol>
-      <p>Example: a schema change and a missing tool on the results route.</p>
+      <p>
+        Abbreviated report: <code>~</code> marks a schema change and <code>-</code> marks a removal.
+      </p>
       <pre>
         <code>{example}</code>
       </pre>

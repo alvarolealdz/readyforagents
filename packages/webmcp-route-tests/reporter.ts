@@ -21,8 +21,7 @@ export default class WebMcpReporter implements Reporter {
   constructor(private options: Options = {}) {}
 
   onTestEnd(test: TestCase, result: TestResult) {
-    const title = test.titlePath().slice(1);
-    if (test.repeatEachIndex > 0) title.push(`repeat #${test.repeatEachIndex + 1}`);
+    const title = [`repeat #${test.repeatEachIndex + 1}`, ...test.titlePath().slice(1)];
     const snapshots = result.attachments
       .filter((attachment) => attachment.name === attachmentName && attachment.body)
       .map(
