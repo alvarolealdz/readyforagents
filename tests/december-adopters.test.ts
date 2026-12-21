@@ -307,6 +307,35 @@ describe("December discovery and presence rules", () => {
     );
   });
 
+  it.each(["inline", "linked"])("scores incomplete %s A2A metadata as partial", async (source) => {
+    const url = `${home}.well-known/ai-catalog.json`;
+    const partial = { name: "Travel", description: "A travel agent", skills: [], url: agent };
+    const report = await scanDomain(
+      "example.com",
+      requester({
+        [url]: fixture(
+          JSON.stringify({
+            specVersion: "0.9",
+            entries: [
+              {
+                identifier: "urn:air:example.com:travel:a2a",
+                type,
+                ...(source === "inline" ? { data: partial } : { url: agent }),
+              },
+            ],
+          }),
+          "application/ai-catalog+json",
+        ),
+        [agent]: fixture(JSON.stringify(partial), "application/json"),
+      }),
+    );
+    expect(check(report, "a2a")).toMatchObject({
+      points: 4,
+      status: "partial",
+      url: source === "inline" ? url : agent,
+    });
+  });
+
   it.each([
     ['<script type="module">const context = document.modelContext;</script>', 3],
     ["<script>const context = navigator.modelContext;</script>", 3],

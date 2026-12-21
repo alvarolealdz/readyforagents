@@ -417,19 +417,29 @@ export function analyze(
     catalogCardEntries(json(probe), "a2a").some((entry) => validAgentCard(entry.data)),
   );
   const a2a = inlineA2a || a2aProbes.find((probe) => validAgentCard(json(probe)));
-  const a2aPartial = [...a2aProbes, p.legacyA2a].find((probe) => {
-    const card = json(probe);
+  const partialAgentCard = (card: unknown) => {
     return (
-      card &&
+      !!card &&
+      typeof card === "object" &&
+      "name" in card &&
       typeof card.name === "string" &&
       !!card.name.trim() &&
+      "description" in card &&
       typeof card.description === "string" &&
       !!card.description.trim() &&
+      "skills" in card &&
       Array.isArray(card.skills) &&
-      ((typeof card.url === "string" && !!card.url.trim()) ||
-        (Array.isArray(card.supportedInterfaces) && card.supportedInterfaces.length > 0))
+      (("url" in card && typeof card.url === "string" && !!card.url.trim()) ||
+        ("supportedInterfaces" in card &&
+          Array.isArray(card.supportedInterfaces) &&
+          card.supportedInterfaces.length > 0))
     );
-  });
+  };
+  const a2aPartial =
+    [...a2aProbes, p.legacyA2a].find((probe) => partialAgentCard(json(probe))) ||
+    catalogs.find((probe) =>
+      catalogCardEntries(json(probe), "a2a").some((entry) => partialAgentCard(entry.data)),
+    );
   const api = json(p.apiCatalog);
   const apiCatalog = api && Array.isArray(api.linkset) && api.linkset.length > 0;
   const openapi = json(p.openapi);
