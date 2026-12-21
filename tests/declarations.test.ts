@@ -58,10 +58,10 @@ describe("remote MCP declarations, never installable packages", () => {
   });
   it("requires an entry identifier and exactly one of url/data", () => {
     const good = entry(remoteCard);
-    expect(catalogCardEntries({ entries: [good] })).toHaveLength(1);
-    expect(catalogCardEntries({ entries: [{ ...good, identifier: "" }] })).toHaveLength(0);
+    expect(catalogCardEntries({ entries: [good] }, "mcp")).toHaveLength(1);
+    expect(catalogCardEntries({ entries: [{ ...good, identifier: "" }] }, "mcp")).toHaveLength(0);
     expect(
-      catalogCardEntries({ entries: [{ ...good, url: "https://example.com/card" }] }),
+      catalogCardEntries({ entries: [{ ...good, url: "https://example.com/card" }] }, "mcp"),
     ).toHaveLength(0);
   });
 });

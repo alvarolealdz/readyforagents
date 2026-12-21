@@ -17,8 +17,9 @@ export default function LlmsTxtPage() {
         The <a href="https://llmstxt.org/">llms.txt proposal</a> describes a Markdown index of a
         site’s useful resources. The scanner requests <code>/llms.txt</code> and looks for a text
         response. It gives full credit for a title, a blockquote summary, a section heading and a
-        linked list item. Only the title is required by the proposal. A scan does not tell you
-        whether any AI service reads or uses the file.
+        linked list item. Links can be absolute or relative, with an optional <code>Base URL</code>.
+        Only the title is required by the proposal. The scanner does not follow the links or tell
+        you whether any AI service reads the file.
       </p>
       <h2>See a published file</h2>
       <p>

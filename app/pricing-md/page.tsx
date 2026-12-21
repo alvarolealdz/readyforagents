@@ -15,9 +15,9 @@ export default function PricingMdPage() {
       <h2>What the checker looks for</h2>
       <p>
         <code>pricing.md</code> is an emerging convention, not a formal standard. The scanner
-        requests <code>/pricing.md</code> and looks for clean Markdown with a top-level heading and
-        price-like text, such as a table row, a currency amount or the word “free.” Price-like text
-        on a linked pricing page can earn partial credit. Neither check verifies commercial terms.
+        requests <code>/pricing.md</code> and looks for readable Markdown or plain text. No
+        particular headings, tables or price syntax are required. Price-like text on a linked
+        pricing page can earn partial credit. Neither check verifies commercial terms.
       </p>
       <h2>See a published file</h2>
       <p>

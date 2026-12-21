@@ -1,5 +1,10 @@
 export const methodologyChangelog = [
   {
+    date: "2026-12-21",
+    summary:
+      "Updated llms.txt v2.1 link handling, WebMCP static signals, AI Catalog discovery for MCP and A2A, and pricing.md presence scoring.",
+  },
+  {
     date: "2026-12-20",
     summary:
       "Reviewed the rubric against the scanner and clarified redirect timeouts, sitemap fallback, Markdown requirements and x402 scoring. The rubric itself did not change.",

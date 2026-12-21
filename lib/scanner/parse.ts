@@ -92,6 +92,32 @@ export function cleanMarkdown(body: string): boolean {
   );
 }
 
+export function llmsListLink(body: string, fileUrl: string): boolean {
+  const intro = body.split(/^ {0,3}##\s/m, 1)[0];
+  const declared = intro.match(/^Base URL:[ \t]*(https?:\/\/\S+)[ \t]*$/im)?.[1];
+  let base = fileUrl;
+  if (declared) {
+    try {
+      const url = new URL(declared);
+      if (!url.pathname.endsWith("/")) url.pathname += "/";
+      base = url.href;
+    } catch {
+      /* Ignore a malformed optional Base URL. */
+    }
+  }
+  for (const match of body.matchAll(
+    /^ {0,3}[-*+]\s+\[[^\]\n]+\]\((?:<([^>\n]+)>|([^\s)]+))(?:[ \t]+[^\n)]*)?\)/gm,
+  )) {
+    try {
+      const url = new URL(match[1] ?? match[2], base);
+      if (["https:", "http:"].includes(url.protocol)) return true;
+    } catch {
+      /* A malformed link is not evidence. */
+    }
+  }
+  return false;
+}
+
 export function retrievalAllowed(body: string): boolean {
   const groups: { agents: string[]; allow: string[]; disallow: string[] }[] = [];
   let group = { agents: [] as string[], allow: [] as string[], disallow: [] as string[] };

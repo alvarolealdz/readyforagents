@@ -11,6 +11,7 @@ import {
   cleanMarkdown,
   elements,
   jsonObject,
+  llmsListLink,
   retrievalAllowed,
   scriptText,
   sitemapLocations,
@@ -65,6 +66,7 @@ const additionalSources: Record<string, { label: string; url: string }[]> = {
     },
   ],
   api: [{ label: "OpenAPI specification", url: "https://spec.openapis.org/oas/latest.html" }],
+  a2a: [{ label: "AI Catalog draft", url: "https://agent-card.github.io/ai-catalog/spec/" }],
   webmcp: [{ label: "Community Group draft", url: "https://webmachinelearning.github.io/webmcp/" }],
   oauth: [{ label: "RFC 8414", url: "https://www.rfc-editor.org/rfc/rfc8414" }],
 };
@@ -347,7 +349,7 @@ export function analyze(
     /^#\s+\S/m.test(llms.body) &&
     /^>\s+\S/m.test(llms.body) &&
     /^##\s+\S/m.test(llms.body) &&
-    /^\s*-\s+\[[^\]]+\]\([^)]+\)/m.test(llms.body);
+    llmsListLink(llms.body, llms.url);
   const discovered =
     /rel\s*=\s*["']?(?:describedby|api-catalog)\b/i.test(root?.headers.link ?? "") ||
     /rel\s*=\s*["']?alternate\b[^,]*type\s*=\s*["']?text\/markdown/i.test(
@@ -366,8 +368,11 @@ export function analyze(
   const pricing = p.pricing;
   const pricingFull =
     isText(pricing) &&
-    cleanMarkdown(pricing.body) &&
-    /(?:\|.+\||[$€£]\s*\d|\bfree\b|\b\d+\s*(USD|EUR|GBP)\b)/i.test(pricing.body);
+    !!pricing.body.trim() &&
+    !/<(?:head|body)\b/i.test(pricing.body) &&
+    !/^(?:(?:error\s+)?(?:404|410)(?:\s*[-:]\s*|\s+))?(?:page\s+)?(?:not found|gone)[.!]?$|^(?:404|410)$/i.test(
+      pricing.body.trim(),
+    );
   const pricePartial = !!metadata.pricingExcerpt && ok(p.pricingPage);
   let schema = false;
   for (const element of nodes.filter(
@@ -387,15 +392,25 @@ export function analyze(
       /* A broken script does not pass. */
     }
   }
-  const inlineCard = [p.aiCatalog, p.mcpCatalog].find((probe) =>
-    catalogCardEntries(json(probe)).some((entry) => validServerCard(entry.data)),
+  const catalogs = [p.advertisedCatalog, p.aiCatalog];
+  const mcpProbes = [
+    p.linkedMcpCard,
+    p.alternateLinkedMcpCard,
+    p.mcpCard,
+    p.legacyMcpCard,
+    p.secondaryLinkedMcpCard,
+  ];
+  const mcpCatalogs = [...catalogs, p.mcpCatalog];
+  const inlineMcp = mcpCatalogs.find((probe) =>
+    catalogCardEntries(json(probe), "mcp").some((entry) => validServerCard(entry.data)),
   );
-  const mcpCard = [p.mcpCard, p.legacyMcpCard, p.linkedMcpCard, p.secondaryLinkedMcpCard].find(
-    (probe) => validServerCard(json(probe)),
+  const mcp = inlineMcp || mcpProbes.find((probe) => validServerCard(json(probe)));
+  const a2aProbes = [p.linkedA2aCard, p.alternateLinkedA2aCard, p.a2a];
+  const inlineA2a = catalogs.find((probe) =>
+    catalogCardEntries(json(probe), "a2a").some((entry) => validAgentCard(entry.data)),
   );
-  const mcp = inlineCard || mcpCard;
-  const a2a = json(p.a2a);
-  const a2aPartial = [p.a2a, p.legacyA2a].find((probe) => {
+  const a2a = inlineA2a || a2aProbes.find((probe) => validAgentCard(json(probe)));
+  const a2aPartial = [...a2aProbes, p.legacyA2a].find((probe) => {
     const card = json(probe);
     return (
       card &&
@@ -415,8 +430,18 @@ export function analyze(
     openapi &&
     (typeof openapi.openapi === "string" || openapi.swagger === "2.0") &&
     !!openapi.paths;
-  const webmcp = nodes.some(
-    (e) => e.tagName === "form" && !!attr(e, "toolname") && !!attr(e, "tooldescription"),
+  const webmcpForm = nodes.some(
+    (e) =>
+      e.tagName === "form" && !!attr(e, "toolname").trim() && !!attr(e, "tooldescription").trim(),
+  );
+  const webmcpScript = nodes.some(
+    (e) =>
+      e.tagName === "script" &&
+      !attr(e, "src") &&
+      ["", "module", "text/javascript", "application/javascript"].includes(
+        attr(e, "type").trim().toLowerCase(),
+      ) &&
+      /\b(?:document|navigator)\s*(?:\?\.|\.)\s*modelContext\b/.test(scriptText(e)),
   );
   const tls = root && root.status > 0;
   const hsts =
@@ -485,7 +510,7 @@ export function analyze(
           8,
           llmsFull ? 8 : llmsExists ? 4 : 0,
           `${evidence(llms)}. ${llmsFull ? "Title, summary, sections and links found." : "Recommended title, summary, sections and links not all found."}`,
-          "Add /llms.txt with a title, summary and curated links. Only the H1 is required by the proposal; this rubric awards full points for recommended structure.",
+          "Add /llms.txt with a title, summary and curated links. Links may be absolute or relative, with an optional Base URL. Only the H1 is required by the proposal; this rubric awards full points for recommended structure.",
           SOURCES.llms,
           [llms],
         ),
@@ -526,7 +551,7 @@ export function analyze(
           8,
           pricingFull ? 8 : pricePartial ? 4 : 0,
           pricingFull
-            ? "pricing.md with a heading and a table-like row, currency amount or the word ‘free’ detected. Commercial terms not verified."
+            ? "Readable pricing.md detected. No pricing schema or commercial terms verified."
             : pricePartial
               ? "Price-like text detected on a linked pricing page. No qualifying pricing.md detected. Commercial terms not verified."
               : evidence(pricing),
@@ -577,30 +602,21 @@ export function analyze(
             : "No remote MCP Server Card detected at the locations checked.",
           "If you operate a remote MCP server, link its card from /.well-known/ai-catalog.json using the draft AI Catalog format.",
           SOURCES.mcp,
-          [
-            mcpCard,
-            inlineCard,
-            p.aiCatalog,
-            p.mcpCatalog,
-            p.mcpCard,
-            p.legacyMcpCard,
-            p.linkedMcpCard,
-            p.secondaryLinkedMcpCard,
-          ],
+          [mcp, ...mcpCatalogs, ...mcpProbes],
         ),
         check(
           "a2a",
           "A2A agent card",
           8,
-          validAgentCard(a2a) ? 8 : a2aPartial ? 4 : 0,
-          validAgentCard(a2a)
-            ? "A2A 1.0 card shape detected at /.well-known/agent-card.json. Endpoint not tested."
+          a2a ? 8 : a2aPartial ? 4 : 0,
+          a2a
+            ? "A2A 1.0 card shape detected. Endpoint not tested."
             : a2aPartial
               ? "Recognizable legacy or incomplete A2A metadata detected. Full-points recognition covers A2A 1.0 JSONRPC, HTTP+JSON and GRPC interfaces only; other bindings are not classified as invalid. Endpoint not tested."
-              : evidence(p.a2a),
-          "Describe an existing A2A agent at /.well-known/agent-card.json. A generated template does not create an agent.",
+              : "No recognizable A2A agent card detected at the locations checked.",
+          "If you operate an A2A agent, publish its card through an AI Catalog or at /.well-known/agent-card.json. A generated template does not create an agent.",
           SOURCES.a2a,
-          [validAgentCard(a2a) ? p.a2a : a2aPartial, p.a2a, p.legacyA2a],
+          [a2a || a2aPartial, ...a2aProbes, p.legacyA2a, ...catalogs],
         ),
         check(
           "api",
@@ -618,13 +634,15 @@ export function analyze(
         ),
         check(
           "webmcp",
-          "Declarative WebMCP",
+          "WebMCP",
           3,
-          webmcp ? 3 : 0,
-          webmcp
+          webmcpForm || webmcpScript ? 3 : 0,
+          webmcpForm
             ? "Initial-HTML form with toolname and tooldescription detected. Tool behavior not tested."
-            : "No declarative tool form detected in initial HTML.",
-          "This form shape comes from the separate WebMCP declarative explainer. We cannot evaluate document.modelContext or tool behavior without running JavaScript.",
+            : webmcpScript
+              ? "A modelContext reference was found in an inline homepage script. Tool registration and behavior were not tested."
+              : "No declarative tool form or inline modelContext reference detected in initial HTML.",
+          "Expose a WebMCP tool using the browser API or a declarative form. The scanner does not run JavaScript or fetch external scripts.",
           SOURCES.webmcp,
           [root],
         ),
