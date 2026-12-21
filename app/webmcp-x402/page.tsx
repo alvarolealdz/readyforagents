@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { StandardLanding, standardMetadata } from "@/components/standard-landing";
 
 const standard = {
@@ -22,6 +23,10 @@ export default function WebMcpX402Page() {
         </a>{" "}
         shows those attributes on a flight search form. The scanner does not run JavaScript, load
         external scripts, verify tool registration or submit forms.
+      </p>
+      <p>
+        To verify live registration after navigation in your own browser tests, use{" "}
+        <Link href="/webmcp-route-tests">WebMCP Route Tests</Link>.
       </p>
       <h2>What the x402 check looks for</h2>
       <p>

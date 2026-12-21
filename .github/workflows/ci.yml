@@ -20,3 +20,21 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run typecheck
+  webmcp-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WEBMCP_CHROME_VERSION: 161.0.8219.4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install playwright install-deps chromium
+      - name: Provision pinned Chrome for Testing
+        run: |
+          curl -fsSL "https://storage.googleapis.com/chrome-for-testing-public/${WEBMCP_CHROME_VERSION}/linux64/chrome-linux64.zip" -o "$RUNNER_TEMP/chrome.zip"
+          unzip -q "$RUNNER_TEMP/chrome.zip" -d "$RUNNER_TEMP"
+      - run: WEBMCP_CHROME="$RUNNER_TEMP/chrome-linux64/chrome" npm run test:webmcp
