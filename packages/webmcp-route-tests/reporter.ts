@@ -16,20 +16,22 @@ type Options = { outputDir?: string; baseline?: string };
 type Report = { version: 1; chrome: string; snapshots: RouteSnapshot[] };
 
 export default class WebMcpReporter implements Reporter {
-  private results = new Map<TestCase, RouteSnapshot[]>();
+  private results = new Map<string, RouteSnapshot[]>();
 
   constructor(private options: Options = {}) {}
 
   onTestEnd(test: TestCase, result: TestResult) {
+    const title = test.titlePath().slice(1);
+    if (test.repeatEachIndex > 0) title.push(`repeat #${test.repeatEachIndex + 1}`);
     const snapshots = result.attachments
       .filter((attachment) => attachment.name === attachmentName && attachment.body)
       .map(
         (attachment): RouteSnapshot => ({
           ...(JSON.parse(attachment.body?.toString("utf8") ?? "") as Snapshot),
-          test: test.titlePath().slice(1),
+          test: title,
         }),
       );
-    this.results.set(test, snapshots);
+    this.results.set(test.id, snapshots);
   }
 
   async onEnd() {

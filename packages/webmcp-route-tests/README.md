@@ -57,6 +57,8 @@ test("search to results", async ({ page }, testInfo) => {
 
 Keep test paths, titles, route URLs and checkpoint names consistent across builds. Run once without `WEBMCP_BASELINE` on a known-good build. Save `test-results/webmcp/snapshot.json` **outside** Playwright's output directory, which Playwright clears between runs. Then run the candidate with `WEBMCP_BASELINE=/path/to/baseline.json`. Archive `snapshot.json`, `diff.json` and `diff.txt` as CI artifacts if needed. Reports contain route paths/query strings/fragments and schema data, so use synthetic data and do not put secrets in URLs or schemas.
 
+Use the same `--repeat-each` setting for both runs. Repetitions get separate checkpoints in the report; retries retain only the final attempt for each repetition.
+
 Added tools and routes are reported without failing CI. A removed route or tool, changed input schema, or unavailable capture fails CI. A change in a schema is a structural diff, not a judgment about backward compatibility. Intentional cleanup during navigation is fine when the same route checkpoint had already omitted that tool in the baseline.
 
 ## Scope

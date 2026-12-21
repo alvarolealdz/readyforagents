@@ -1,10 +1,16 @@
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { TestCase, TestResult } from "@playwright/test/reporter";
 import { describe, expect, it } from "vitest";
 import {
+  attachmentName,
   diffSnapshots,
   formatDiff,
   type Json,
   type RouteSnapshot,
 } from "../packages/webmcp-route-tests/model";
+import WebMcpReporter from "../packages/webmcp-route-tests/reporter";
 
 const route = (path: string, tools: Record<string, Json>): RouteSnapshot => ({
   test: ["", "routes.pw.ts", "navigation"],
@@ -55,4 +61,43 @@ describe("WebMCP route diffs", () => {
       expect.objectContaining({ kind: "tool-removed", tool: "browse" }),
     ]);
   });
+});
+
+it("keeps repeated checkpoints separate and reports only the final retry", async () => {
+  const outputDir = mkdtempSync(join(tmpdir(), "webmcp-reporter-"));
+  try {
+    const reporter = new WebMcpReporter({ outputDir });
+    const testCase = (repeatEachIndex: number) =>
+      ({
+        id: `test-${repeatEachIndex}`,
+        repeatEachIndex,
+        titlePath: () => ["", "", "routes.pw.ts", "navigation"],
+      }) as TestCase;
+    const attempt = (tool: string, retry: number) =>
+      ({
+        retry,
+        attachments: [
+          {
+            name: attachmentName,
+            body: Buffer.from(JSON.stringify(route("/", { [tool]: null }))),
+          },
+        ],
+      }) as TestResult;
+
+    reporter.onTestEnd(testCase(0), attempt("failed_attempt", 0));
+    reporter.onTestEnd(testCase(0), attempt("final_attempt", 1));
+    reporter.onTestEnd(testCase(1), attempt("second_repeat", 0));
+
+    expect(await reporter.onEnd()).toBeUndefined();
+    const report = JSON.parse(readFileSync(join(outputDir, "snapshot.json"), "utf8"));
+    expect(report.snapshots).toEqual([
+      {
+        ...route("/", { second_repeat: null }),
+        test: ["", "routes.pw.ts", "navigation", "repeat #2"],
+      },
+      route("/", { final_attempt: null }),
+    ]);
+  } finally {
+    rmSync(outputDir, { recursive: true, force: true });
+  }
 });
