@@ -6,6 +6,8 @@ Qualified user = someone who completes a domain scan and then sees its report. A
 
 ## Monday read
 
+Before checking production, open a URL with `?internal=1` in every internal browser profile (including QA and automated checks). This browser-specific opt-out persists until site data is cleared or a URL with `?internal=0` is opened. Analytics also drops events from browsers that report WebDriver automation, but not all automated browsers do. Earlier visits and visits from browsers that weren't opted out cannot be separated reliably; report affected weeks as unavailable rather than including internal visits.
+
 1. Open [Vercel Web Analytics](https://vercel.com/alvarolealdz-1944s-projects/readyforagents/analytics), production.
 2. Select the previous complete UTC Monday–Sunday week. Record all-path **Visitors** and **Page Views**.
 3. Filter **Page = `/completed-scan`**. Its **Visitors** is qualified users (approximate); its **Page Views** is completed report views, not users.
