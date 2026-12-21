@@ -195,12 +195,16 @@ const isText = (p?: Probe) =>
   /text\/(plain|markdown)/i.test(p?.headers["content-type"] ?? "") &&
   !/<(?:!doctype|html)\b/i.test(p?.body ?? "");
 const hasLlmsText = (p?: Probe): p is Probe => !!p && isText(p) && !!p.body.trim();
-export const validLlms = (p?: Probe): p is Probe =>
-  hasLlmsText(p) &&
-  /^#\s+\S/m.test(p.body) &&
-  /^>\s+\S/m.test(p.body) &&
-  /^##\s+\S/m.test(p.body) &&
-  llmsListLink(p.body, p.url);
+export const validLlms = (p?: Probe): p is Probe => {
+  if (!hasLlmsText(p)) return false;
+  const body = p.body.startsWith("\uFEFF") ? p.body.slice(1) : p.body;
+  return (
+    /^#\s+\S/m.test(body) &&
+    /^>\s+\S/m.test(body) &&
+    /^##\s+\S/m.test(body) &&
+    llmsListLink(body, p.url)
+  );
+};
 export const json = (p?: Probe) => (ok(p) ? jsonObject(p?.body ?? "") : null);
 export const validMarkdown = (p?: Probe) => !!p && isText(p) && cleanMarkdown(p.body);
 export const validSitemap = (p?: Probe) => !!p && ok(p) && !!sitemapLocations(p.body);

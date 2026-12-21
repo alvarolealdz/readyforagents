@@ -16,7 +16,7 @@ const criteria: Record<string, string> = {
     "4 points if the sampled robots.txt has a User-agent line and our rules check finds no blanket restriction for OAI-SearchBot, Claude-SearchBot or PerplexityBot. Another 4 for a detected Content-Signal preference. This does not establish whether a crawler can fetch a particular URL.",
   sitemap:
     "5 points for sitemap-shaped XML with a urlset or sitemapindex root and a loc element. If /sitemap.xml does not qualify, we try the first Sitemap entry found in robots.txt when it resolves to an HTTPS URL on the homepage’s final host. The request can follow revalidated public HTTPS redirects. We do not validate entries or require a nonempty loc.",
-  llms: "8 for a text response with H1, blockquote summary, H2 section and Markdown list link; 4 for a nonempty text file lacking that recommended structure. If /llms.txt does not earn full points, we try one same-host scoped llms.txt advertised by a describedby link or the llms-txt compatibility relation on the homepage. Links within the index can be absolute or relative to the optional Base URL or the fetched file URL. We do not follow them. The v2.1 proposal requires only H1; the rubric rewards recommended structure.",
+  llms: "8 for a text response with H1, blockquote summary, H2 section and Markdown list link; 4 for a nonempty text file lacking that recommended structure. A single leading UTF-8 BOM is accepted. If /llms.txt does not earn full points, we try one same-host scoped llms.txt advertised by a describedby link or the llms-txt compatibility relation on the homepage. Links within the index can be absolute or relative to the optional Base URL or the fetched file URL. We do not follow them. The v2.1 proposal requires only H1; the rubric rewards recommended structure.",
   links:
     "4 for a describedby or api-catalog relation, or a text/markdown alternate, in the homepage Link header or HTML link element. This check detects the declaration, not every linked target’s availability.",
   markdown:
@@ -240,8 +240,8 @@ export default function Methodology() {
       </p>
       <h2>Changelog</h2>
       <ul>
-        {methodologyChangelog.map(({ date, summary }) => (
-          <li key={summary}>
+        {methodologyChangelog.map(({ id, date, summary }) => (
+          <li key={id}>
             <time dateTime={date}>{formatBenchmarkDate(date)}</time> — {summary}
           </li>
         ))}
