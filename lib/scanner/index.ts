@@ -92,6 +92,7 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
     }
     const homeNodes = elements(observations.home?.status === 200 ? observations.home.body : "");
     const fallback: [string, string, string?][] = [];
+    const additionalDiscovery: typeof fallback = [];
     const sameSite = (raw: string) => {
       try {
         const url = new URL(raw, observations.home?.url || origin);
@@ -125,7 +126,7 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
           const { pathname } = new URL(url);
           return pathname.endsWith("/llms.txt") && pathname !== "/llms.txt";
         });
-      if (scoped) fallback.unshift(["declaredLlms", scoped]);
+      if (scoped) additionalDiscovery.push(["declaredLlms", scoped]);
     }
     if (!validMarkdown(observations.markdown))
       fallback.push(["indexMarkdown", "/index.md"], ["fullMarkdown", "/llms-full.txt"]);
@@ -187,27 +188,15 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
     };
     const [mcpUrl, mcpAlternate] = inlineMcp ? [] : candidateUrls("mcp");
     const [a2aUrl, a2aAlternate] = inlineA2a ? [] : candidateUrls("a2a");
-    if (a2aUrl) fallback.unshift(["linkedA2aCard", a2aUrl, cardTypes.a2a]);
     if (mcpUrl) fallback.unshift(["linkedMcpCard", mcpUrl, cardTypes.mcp]);
     else if (!inlineMcp) fallback.push(...mcpFallback);
     await batch(fallback);
-    const protocolFallback: typeof fallback = [];
-    if (a2aAlternate && !validAgentCard(json(observations.linkedA2aCard)))
-      protocolFallback.push(["alternateLinkedA2aCard", a2aAlternate, cardTypes.a2a]);
-    if (mcpUrl && !validServerCard(json(observations.linkedMcpCard))) {
-      if (mcpAlternate)
-        protocolFallback.push(["alternateLinkedMcpCard", mcpAlternate, cardTypes.mcp]);
-      protocolFallback.push(...mcpFallback);
-    }
-    await batch(protocolFallback);
+    if (mcpUrl && !validServerCard(json(observations.linkedMcpCard))) await batch(mcpFallback);
     if (
       !inlineMcp &&
-      ![
-        observations.linkedMcpCard,
-        observations.alternateLinkedMcpCard,
-        observations.mcpCard,
-        observations.legacyMcpCard,
-      ].some((probe) => validServerCard(json(probe)))
+      ![observations.linkedMcpCard, observations.mcpCard, observations.legacyMcpCard].some(
+        (probe) => validServerCard(json(probe)),
+      )
     ) {
       const secondary = catalogCardEntries(json(observations.mcpCatalog), "mcp").some((entry) =>
         validServerCard(entry.data),
@@ -215,7 +204,13 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
         ? undefined
         : linked(observations.mcpCatalog, "mcp")[0];
       if (secondary) await get("secondaryLinkedMcpCard", secondary, cardTypes.mcp);
+      if (mcpAlternate && !validServerCard(json(observations.secondaryLinkedMcpCard)))
+        additionalDiscovery.unshift(["alternateLinkedMcpCard", mcpAlternate, cardTypes.mcp]);
     }
+    if (a2aUrl) additionalDiscovery.unshift(["linkedA2aCard", a2aUrl, cardTypes.a2a]);
+    await batch(additionalDiscovery);
+    if (a2aAlternate && !validAgentCard(json(observations.linkedA2aCard)))
+      await get("alternateLinkedA2aCard", a2aAlternate, cardTypes.a2a);
     return analyze(domain, observations, count, Date.now() - started);
   } finally {
     clearTimeout(timer);
