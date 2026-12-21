@@ -247,21 +247,21 @@ describe("December discovery and presence rules", () => {
   const card = generateFiles(exampleReport)[2].content;
 
   it.each([
-    "header",
-    "html",
-  ])("discovers a linked A2A card through the advertised %s catalog", async (source) => {
+    [
+      "header",
+      "",
+      '</sitemap.xml>; rel="sitemap", </metadata/discovery.json>; rel="alternate ai-catalog"',
+    ],
+    ["html", '<link rel="alternate ai-catalog" href="/metadata/discovery.json">', ""],
+    ["relative header", '<base href="/ignored/">', '<metadata/discovery.json>; rel="ai-catalog"'],
+    [
+      "relative HTML",
+      '<base href="/metadata/"><base href="/ignored/"><link rel="alternate ai-catalog" href="discovery.json">',
+      "",
+    ],
+  ])("discovers a linked A2A card through the advertised %s catalog", async (_source, html, link) => {
     const request = requester({
-      [home]: fixture(
-        source === "html"
-          ? '<link rel="alternate ai-catalog" href="/metadata/discovery.json">'
-          : "",
-        "text/html",
-        source === "header"
-          ? {
-              link: '</sitemap.xml>; rel="sitemap", </metadata/discovery.json>; rel="alternate ai-catalog"',
-            }
-          : {},
-      ),
+      [home]: fixture(html, "text/html", link ? { link } : {}),
       [catalog]: fixture(
         JSON.stringify({
           specVersion: "0.9",
@@ -274,6 +274,18 @@ describe("December discovery and presence rules", () => {
     const report = await scanDomain("example.com", request);
     expect(check(report, "a2a")).toMatchObject({ points: 8, url: agent });
     expect(report.requests).toBeLessThanOrEqual(MAX_REQUESTS);
+  });
+
+  it("resolves a scoped llms.txt from the HTML base URL", async () => {
+    const request = requester({
+      "https://www.mintlify.com/": fixture(
+        '<base href="/docs/"><link rel="describedby" href="llms.txt">',
+        "text/html",
+      ),
+      ...captured(radar.mintlifyDocs),
+    });
+    const report = await scanDomain("www.mintlify.com", request);
+    expect(check(report, "llms")).toMatchObject({ points: 8, url: radar.mintlifyDocs.url });
   });
 
   it("recognizes inline A2A metadata without probing the agent endpoint", async () => {

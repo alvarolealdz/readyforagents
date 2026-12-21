@@ -93,10 +93,16 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
     const homeNodes = elements(observations.home?.status === 200 ? observations.home.body : "");
     const fallback: [string, string, string?][] = [];
     const additionalDiscovery: typeof fallback = [];
+    const homeUrl = observations.home?.url || origin;
+    const base = homeNodes.find(
+      (node) =>
+        node.tagName === "base" && node.attrs.some((attribute) => attribute.name === "href"),
+    );
+    const htmlBase = (base && absoluteUrl(attr(base, "href"), homeUrl)) || homeUrl;
     const sameSite = (raw: string) => {
       try {
-        const url = new URL(raw, observations.home?.url || origin);
-        const rootHost = new URL(observations.home?.url || origin).host;
+        const url = new URL(raw, homeUrl);
+        const rootHost = new URL(homeUrl).host;
         return url.protocol === "https:" &&
           url.host === rootHost &&
           !url.username &&
@@ -110,14 +116,19 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
     };
     const homepageLinks = (relation: string) =>
       [
-        ...linkTargets(observations.home?.headers.link ?? "", relation),
+        ...linkTargets(observations.home?.headers.link ?? "", relation).map((href) =>
+          absoluteUrl(href, homeUrl),
+        ),
         ...homeNodes
           .filter(
             (n) =>
               n.tagName === "link" && attr(n, "rel").toLowerCase().split(/\s+/).includes(relation),
           )
-          .map((n) => attr(n, "href")),
-      ].filter(Boolean);
+          .map((n) => {
+            const href = attr(n, "href");
+            return href ? absoluteUrl(href, htmlBase) : undefined;
+          }),
+      ].filter((url): url is string => !!url);
     if (!validLlms(observations.llms)) {
       const scoped = [...homepageLinks("describedby"), ...homepageLinks("llms-txt")]
         .map(sameSite)
@@ -153,9 +164,7 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
     const openapiUrl = sameSite(apiHeader || (apiLink ? attr(apiLink, "href") : ""));
     if ((apiHeader || apiLink) && openapiUrl)
       fallback.push(["openapi", openapiUrl, "application/json"]);
-    const advertisedUrl = homepageLinks("ai-catalog")
-      .map((url) => absoluteUrl(url, observations.home?.url || origin))
-      .find(Boolean);
+    const [advertisedUrl] = homepageLinks("ai-catalog");
     if (advertisedUrl && advertisedUrl !== observations.aiCatalog?.url)
       await get("advertisedCatalog", advertisedUrl, AI_CATALOG_ACCEPT);
     const linked = (catalog: Probe | undefined, kind: keyof typeof cardTypes) => {
