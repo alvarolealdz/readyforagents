@@ -4,6 +4,7 @@ import {
   analyze,
   json,
   type Observations,
+  validLlms,
   validMarkdown,
   validOAuthMetadata,
   validSitemap,
@@ -16,7 +17,7 @@ import {
   validServerCard,
 } from "./declarations";
 import { safeGet, validateTarget } from "./network";
-import { attr, elements } from "./parse";
+import { attr, elements, linkTargets } from "./parse";
 
 export const MAX_REQUESTS = 24;
 export const SCAN_TIMEOUT_MS = 8_000;
@@ -106,6 +107,26 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
         return null;
       }
     };
+    const homepageLinks = (relation: string) =>
+      [
+        ...linkTargets(observations.home?.headers.link ?? "", relation),
+        ...homeNodes
+          .filter(
+            (n) =>
+              n.tagName === "link" && attr(n, "rel").toLowerCase().split(/\s+/).includes(relation),
+          )
+          .map((n) => attr(n, "href")),
+      ].filter(Boolean);
+    if (!validLlms(observations.llms)) {
+      const scoped = [...homepageLinks("describedby"), ...homepageLinks("llms-txt")]
+        .map(sameSite)
+        .find((url) => {
+          if (!url) return false;
+          const { pathname } = new URL(url);
+          return pathname.endsWith("/llms.txt") && pathname !== "/llms.txt";
+        });
+      if (scoped) fallback.unshift(["declaredLlms", scoped]);
+    }
     if (!validMarkdown(observations.markdown))
       fallback.push(["indexMarkdown", "/index.md"], ["fullMarkdown", "/llms-full.txt"]);
     const pricingLink = homeNodes
@@ -131,23 +152,20 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
     const openapiUrl = sameSite(apiHeader || (apiLink ? attr(apiLink, "href") : ""));
     if ((apiHeader || apiLink) && openapiUrl)
       fallback.push(["openapi", openapiUrl, "application/json"]);
-    const catalogHeader = observations.home?.headers.link?.match(
-      /<([^>]+)>\s*;[^,]*?\brel\s*=\s*(?:"(?:[^"]*\s)?ai-catalog(?:\s[^"]*)?"|ai-catalog(?=\s*(?:[;,]|$)))/i,
-    )?.[1];
-    const catalogLink = homeNodes.find(
-      (n) =>
-        n.tagName === "link" && attr(n, "rel").toLowerCase().split(/\s+/).includes("ai-catalog"),
-    );
-    const advertised = catalogHeader || (catalogLink && attr(catalogLink, "href"));
-    const advertisedUrl = advertised && absoluteUrl(advertised, observations.home?.url || origin);
+    const advertisedUrl = homepageLinks("ai-catalog")
+      .map((url) => absoluteUrl(url, observations.home?.url || origin))
+      .find(Boolean);
     if (advertisedUrl && advertisedUrl !== observations.aiCatalog?.url)
       await get("advertisedCatalog", advertisedUrl, AI_CATALOG_ACCEPT);
     const linked = (catalog: Probe | undefined, kind: keyof typeof cardTypes) => {
+      const urls = new Set<string>();
       for (const entry of catalogCardEntries(json(catalog), kind)) {
         if (typeof entry.url !== "string") continue;
         const url = absoluteUrl(entry.url, catalog?.url || origin);
-        if (url) return url;
+        if (url) urls.add(url);
+        if (urls.size === 2) break;
       }
+      return [...urls];
     };
     const mcpFallback: [string, string, string?][] = [
       ["mcpCatalog", "/.well-known/mcp/catalog.json"],
@@ -161,24 +179,24 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
       );
     const inlineMcp = inCatalog("mcp");
     const inlineA2a = inCatalog("a2a");
-    const mcpUrls = inlineMcp
-      ? []
-      : catalogs.map((catalog) => linked(catalog, "mcp")).filter(Boolean);
-    const a2aUrls = inlineA2a
-      ? []
-      : catalogs.map((catalog) => linked(catalog, "a2a")).filter(Boolean);
-    const [mcpUrl] = mcpUrls;
-    const [a2aUrl] = a2aUrls;
+    const candidateUrls = (kind: keyof typeof cardTypes) => {
+      const [advertised, wellKnown] = catalogs.map((catalog) => linked(catalog, kind));
+      return [
+        ...new Set([advertised[0], wellKnown[0], advertised[1], wellKnown[1]].filter(Boolean)),
+      ];
+    };
+    const [mcpUrl, mcpAlternate] = inlineMcp ? [] : candidateUrls("mcp");
+    const [a2aUrl, a2aAlternate] = inlineA2a ? [] : candidateUrls("a2a");
     if (a2aUrl) fallback.unshift(["linkedA2aCard", a2aUrl, cardTypes.a2a]);
     if (mcpUrl) fallback.unshift(["linkedMcpCard", mcpUrl, cardTypes.mcp]);
     else if (!inlineMcp) fallback.push(...mcpFallback);
     await batch(fallback);
     const protocolFallback: typeof fallback = [];
-    if (a2aUrls[1] && a2aUrls[1] !== a2aUrl && !validAgentCard(json(observations.linkedA2aCard)))
-      protocolFallback.push(["alternateLinkedA2aCard", a2aUrls[1], cardTypes.a2a]);
+    if (a2aAlternate && !validAgentCard(json(observations.linkedA2aCard)))
+      protocolFallback.push(["alternateLinkedA2aCard", a2aAlternate, cardTypes.a2a]);
     if (mcpUrl && !validServerCard(json(observations.linkedMcpCard))) {
-      if (mcpUrls[1] && mcpUrls[1] !== mcpUrl)
-        protocolFallback.push(["alternateLinkedMcpCard", mcpUrls[1], cardTypes.mcp]);
+      if (mcpAlternate)
+        protocolFallback.push(["alternateLinkedMcpCard", mcpAlternate, cardTypes.mcp]);
       protocolFallback.push(...mcpFallback);
     }
     await batch(protocolFallback);
@@ -195,7 +213,7 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
         validServerCard(entry.data),
       )
         ? undefined
-        : linked(observations.mcpCatalog, "mcp");
+        : linked(observations.mcpCatalog, "mcp")[0];
       if (secondary) await get("secondaryLinkedMcpCard", secondary, cardTypes.mcp);
     }
     return analyze(domain, observations, count, Date.now() - started);

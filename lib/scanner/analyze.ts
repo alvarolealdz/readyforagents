@@ -2,6 +2,7 @@ import type { Block, Check, Probe, Report, SiteMetadata } from "../types";
 import { COOLDOWN_MS, scoreBand } from "../types";
 import {
   catalogCardEntries,
+  legacyServerCard,
   validAgentCard,
   validPaymentRequired,
   validServerCard,
@@ -10,6 +11,7 @@ import {
   attr,
   cleanMarkdown,
   elements,
+  hasModelContextReference,
   jsonObject,
   llmsListLink,
   retrievalAllowed,
@@ -192,6 +194,13 @@ const isText = (p?: Probe) =>
   ok(p) &&
   /text\/(plain|markdown)/i.test(p?.headers["content-type"] ?? "") &&
   !/<(?:!doctype|html)\b/i.test(p?.body ?? "");
+const hasLlmsText = (p?: Probe): p is Probe => !!p && isText(p) && !!p.body.trim();
+export const validLlms = (p?: Probe): p is Probe =>
+  hasLlmsText(p) &&
+  /^#\s+\S/m.test(p.body) &&
+  /^>\s+\S/m.test(p.body) &&
+  /^##\s+\S/m.test(p.body) &&
+  llmsListLink(p.body, p.url);
 export const json = (p?: Probe) => (ok(p) ? jsonObject(p?.body ?? "") : null);
 export const validMarkdown = (p?: Probe) => !!p && isText(p) && cleanMarkdown(p.body);
 export const validSitemap = (p?: Probe) => !!p && ok(p) && !!sitemapLocations(p.body);
@@ -342,14 +351,9 @@ export function analyze(
       robots.body,
     );
   const sitemap = [p.sitemap, p.declaredSitemap].find(validSitemap);
-  const llms = p.llms;
-  const llmsExists = isText(llms);
-  const llmsFull =
-    llmsExists &&
-    /^#\s+\S/m.test(llms.body) &&
-    /^>\s+\S/m.test(llms.body) &&
-    /^##\s+\S/m.test(llms.body) &&
-    llmsListLink(llms.body, llms.url);
+  const llmsProbes = [p.llms, p.declaredLlms];
+  const llmsFull = llmsProbes.find(validLlms);
+  const llms = llmsFull || llmsProbes.find(hasLlmsText);
   const discovered =
     /rel\s*=\s*["']?(?:describedby|api-catalog)\b/i.test(root?.headers.link ?? "") ||
     /rel\s*=\s*["']?alternate\b[^,]*type\s*=\s*["']?text\/markdown/i.test(
@@ -405,6 +409,9 @@ export function analyze(
     catalogCardEntries(json(probe), "mcp").some((entry) => validServerCard(entry.data)),
   );
   const mcp = inlineMcp || mcpProbes.find((probe) => validServerCard(json(probe)));
+  const legacyMcp = [p.linkedMcpCard, p.alternateLinkedMcpCard, p.secondaryLinkedMcpCard].find(
+    (probe) => legacyServerCard(json(probe)),
+  );
   const a2aProbes = [p.linkedA2aCard, p.alternateLinkedA2aCard, p.a2a];
   const inlineA2a = catalogs.find((probe) =>
     catalogCardEntries(json(probe), "a2a").some((entry) => validAgentCard(entry.data)),
@@ -441,7 +448,7 @@ export function analyze(
       ["", "module", "text/javascript", "application/javascript"].includes(
         attr(e, "type").trim().toLowerCase(),
       ) &&
-      /\b(?:document|navigator)\s*(?:\?\.|\.)\s*modelContext\b/.test(scriptText(e)),
+      hasModelContextReference(scriptText(e)),
   );
   const tls = root && root.status > 0;
   const hsts =
@@ -508,11 +515,11 @@ export function analyze(
           "llms",
           "llms.txt",
           8,
-          llmsFull ? 8 : llmsExists ? 4 : 0,
-          `${evidence(llms)}. ${llmsFull ? "Title, summary, sections and links found." : "Recommended title, summary, sections and links not all found."}`,
-          "Add /llms.txt with a title, summary and curated links. Links may be absolute or relative, with an optional Base URL. Only the H1 is required by the proposal; this rubric awards full points for recommended structure.",
+          llmsFull ? 8 : llms ? 4 : 0,
+          `${evidence(llms || p.llms)}. ${llmsFull ? "Title, summary, sections and links found." : "Recommended title, summary, sections and links not all found."}`,
+          "Publish an llms.txt index at the root or link a scoped one from the homepage using rel=describedby. Links may be absolute or relative, with an optional Base URL. Only the H1 is required by the proposal; the rubric rewards recommended structure.",
           SOURCES.llms,
-          [llms],
+          [llms, ...llmsProbes],
         ),
         check(
           "links",
@@ -599,10 +606,12 @@ export function analyze(
           mcp ? 10 : 0,
           mcp
             ? "Remote MCP Server Card metadata detected. Connection not tested."
-            : "No remote MCP Server Card detected at the locations checked.",
+            : legacyMcp
+              ? "A legacy MCP card was found through a catalog. It does not match the current remote Server Card shape used for scoring."
+              : "No remote MCP Server Card detected at the locations checked.",
           "If you operate a remote MCP server, link its card from /.well-known/ai-catalog.json using the draft AI Catalog format.",
           SOURCES.mcp,
-          [mcp, ...mcpCatalogs, ...mcpProbes],
+          [mcp || legacyMcp, ...mcpCatalogs, ...mcpProbes],
         ),
         check(
           "a2a",

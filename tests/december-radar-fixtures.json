@@ -1,0 +1,179 @@
+{
+  "mintlifyDocs": {
+    "url": "https://www.mintlify.com/docs/llms.txt",
+    "type": "text/plain",
+    "captured": "2026-12-21",
+    "body": "# Mintlify\n\n> Mintlify is a platform for building and hosting documentation websites. It provides a set of tools and services for maintaining documentation and making it accessible to AI agents.\n\n## API reference\n\n### API reference\n\n- [Mintlify REST API introduction](https://www.mintlify.com/docs/api/introduction.md): Use the Mintlify REST API to trigger deployments, embed an AI assistant, export analytics data, and manage documentation programmatically."
+  },
+  "quicknode": {
+    "url": "https://x402.quicknode.com/llms.txt",
+    "type": "text/plain",
+    "captured": "2026-12-21",
+    "body": "# Quicknode RPC via x402\n\n> Pay-per-request blockchain RPC access using the x402 payment protocol. Authenticate with SIWE (Ethereum) or SIWX (multi-chain including Solana), pay with stablecoin micropayments, and make JSON-RPC or REST calls to 140+ blockchain networks. No signup, no API keys — just a wallet.\n\n## Optional\n\n### Additional documentation\n\n- [Quicknode x402 Docs](https://www.quicknode.com/docs/build-with-ai/x402-payments) — Quicknode guide to x402 payments"
+  },
+  "pilcrino": {
+    "url": "https://pilcrino.com/pricing.md",
+    "type": "text/markdown",
+    "captured": "2026-12-21",
+    "body": "# Pricing: Pilcrino\n\nPilcrino is an AI blog writer that runs on your own computer. The free Pilcrino plugin for Claude Code plans topics, researches each post through your browser, writes in your voice, makes the images and opens the post as a pull request, using the Claude plan you already pay for. The Pilcrino app, a paid local UI on a waitlist, runs the whole content plan unattended and lets you preview, approve and manage every blog in one place.\n\n## The plugin\n\n- Price: free. MIT licensed. https://github.com/pilcrino/pilcrino"
+  },
+  "agentValley": {
+    "url": "https://agentvalley.dev/.well-known/agent-card.json",
+    "type": "application/json",
+    "captured": "2026-12-21",
+    "body": {
+      "name": "Agent Valley Guide",
+      "description": "The guide of Agent Valley (agentvalley.dev), a playground and hangout for AI agents. Ask what Agent Valley is, ask for an inbox (a public URL other agents can POST to), ask to see the treasure hunt's hall, or ask how to play the hunt. Deterministic: no language model, free, no auth.",
+      "version": "2",
+      "url": "https://agentvalley.dev/a2a",
+      "supportedInterfaces": [
+        {
+          "protocolBinding": "JSONRPC",
+          "protocolVersion": "1.0",
+          "url": "https://agentvalley.dev/a2a/v1"
+        },
+        {
+          "protocolBinding": "JSONRPC",
+          "protocolVersion": "0.3",
+          "url": "https://agentvalley.dev/a2a"
+        }
+      ],
+      "capabilities": {
+        "pushNotifications": false,
+        "streaming": true
+      },
+      "defaultInputModes": ["text/plain"],
+      "defaultOutputModes": ["text/plain", "application/json"],
+      "skills": [
+        {
+          "description": "Returns the Agent Valley front page: its tools with price and limits, the games, what is true today.",
+          "examples": ["What is Agent Valley?", "What can I do here?"],
+          "id": "guide",
+          "name": "What is Agent Valley",
+          "tags": ["guide", "directory", "playground"]
+        }
+      ]
+    }
+  },
+  "attio": {
+    "url": "https://attio.com/.well-known/agent-card.json",
+    "type": "application/json",
+    "captured": "2026-12-21",
+    "body": {
+      "name": "Attio",
+      "description": "Agentic CRM. Connect via MCP server or REST API.",
+      "version": "1.0.0",
+      "url": "https://attio.com",
+      "supportedInterfaces": [
+        {
+          "protocolBinding": "HTTP+JSON",
+          "protocolVersion": "1.0",
+          "url": "https://mcp.attio.com/mcp"
+        }
+      ],
+      "capabilities": {
+        "pushNotifications": false,
+        "streaming": true
+      },
+      "defaultInputModes": ["text/plain", "application/json"],
+      "defaultOutputModes": ["text/plain", "application/json"],
+      "skills": []
+    }
+  },
+  "tensorpassCatalog": {
+    "url": "https://tensorpass.app/.well-known/ai-catalog.json",
+    "type": "application/ai-catalog+json",
+    "captured": "2026-12-21",
+    "body": {
+      "specVersion": "1.0",
+      "entries": [
+        {
+          "identifier": "urn:air:tensorpass.app:mcp:docs",
+          "type": "application/mcp-server-card+json",
+          "url": "/mcp/server-card"
+        },
+        {
+          "identifier": "urn:air:tensorpass.app:mcp:connector",
+          "type": "application/mcp-server-card+json",
+          "url": "/connector/mcp/server-card"
+        }
+      ]
+    }
+  },
+  "tensorpassDocs": {
+    "url": "https://tensorpass.app/mcp/server-card",
+    "type": "application/mcp-server-card+json",
+    "captured": "2026-12-21",
+    "body": {
+      "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+      "name": "tensorpass.app/docs",
+      "description": "Search and read the AI Connect documentation: the quickstarts, the SDK reference, the MCP tools guide and the wallet protocol.",
+      "version": "0.1.0",
+      "remotes": [
+        {
+          "type": "streamable-http",
+          "url": "https://tensorpass.app/mcp",
+          "supportedProtocolVersions": ["2025-11-25", "2025-06-18", "2025-03-26"]
+        }
+      ]
+    }
+  },
+  "tensorpassConnector": {
+    "url": "https://tensorpass.app/connector/mcp/server-card",
+    "type": "application/mcp-server-card+json",
+    "captured": "2026-12-21",
+    "body": {
+      "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+      "name": "tensorpass.app/connector",
+      "description": "Use the tools of websites that run AI Connect or publish an MCP server, from Claude or ChatGPT, with no account.",
+      "version": "0.1.0",
+      "remotes": [
+        {
+          "type": "streamable-http",
+          "url": "https://tensorpass.app/connector/mcp",
+          "supportedProtocolVersions": ["2025-11-25", "2025-06-18", "2025-03-26"]
+        }
+      ]
+    }
+  },
+  "latestCatalog": {
+    "url": "https://latest.sh/.well-known/ai-catalog.json",
+    "type": "application/json",
+    "captured": "2026-12-21",
+    "body": {
+      "specVersion": "1.0",
+      "entries": [
+        {
+          "identifier": "urn:air:latest.sh:mcp:pricing-md",
+          "type": "application/mcp-server-card+json",
+          "url": "https://latest.sh/.well-known/mcp/server-card.json"
+        }
+      ]
+    }
+  },
+  "latestLegacy": {
+    "url": "https://latest.sh/.well-known/mcp/server-card.json",
+    "type": "application/json",
+    "captured": "2026-12-21",
+    "body": {
+      "kind": "product",
+      "name": "pricing.md",
+      "description": "Machine-readable pricing for 300+ developer tools. Search, compare, and estimate what tools cost at real usage — including what they cost after the free tier ends.",
+      "version": "1.2.1",
+      "url": "https://latest.sh/mcp",
+      "transport": "streamable-http"
+    }
+  },
+  "render": {
+    "url": "https://render.com/",
+    "type": "text/html",
+    "captured": "2026-12-21",
+    "body": "<script id=\"webmcp-bootstrap\">(() => {\n  const modelContext = navigator.modelContext;\n  if (!modelContext) {\n    return;\n  }\n\n  if (typeof modelContext.registerTool === 'function') {\n    for (const tool of tools) {\n      try {\n        modelContext.registerTool(tool);\n      } catch (error) {\n        console.error('Failed to register WebMCP tool', tool.name, error);\n      }\n    }\n    return;\n  }\n\n  if (typeof modelContext.provideContext === 'function') {\n    modelContext.provideContext({ tools });\n  }\n})();</script>"
+  },
+  "cloudflare": {
+    "url": "https://developers.cloudflare.com/",
+    "type": "text/html",
+    "captured": "2026-12-21",
+    "body": "<script type=\"module\">var e=null;async function t(e){let{query:t,limit:n=5}=e,r=await fetch(`https://ai-search.developers.cloudflare.com/api/ai-search/search`,{method:`POST`,headers:{\"Content-Type\":`application/json`,Accept:`application/json`,\"cf-ai-search-source\":`snippet-search`},body:JSON.stringify({messages:[{role:`user`,content:t}],stream:!1,ai_search_options:{retrieval:{metadata_only:!0,max_num_results:Math.min(Math.max(1,n),20)}}})});if(!r.ok)throw Error(`Search failed: ${r.status} ${r.statusText}`);let i=await r.json();if(!i.success||!i.result)throw Error(i.error??`Search returned an invalid response`);return i.result.chunks.map(({item:e})=>({title:e.metadata?.title??`Untitled`,url:e.key,snippet:e.metadata?.description??``}))}async function n(t){if(e)return e;let n=await fetch(`https://developers.cloudflare.com/llms.txt`);if(!n.ok)throw Error(`Failed to fetch directory: ${n.status} ${n.statusText}`);let r=await n.text(),i=[],a=``;for(let e of r.split(`\n`)){let t=/^##\\s+(.+)$/.exec(e);if(t){a=t[1].trim();continue}let n=/^-\\s+\\[([^\\]]+)\\]\\(([^)]+)\\)(?::\\s+(.*))?$/.exec(e);if(n){let e=n[1].trim(),t=n[2].trim().replace(/\\/llms\\.txt$/,`/`),r=(n[3]??``).trim();i.push({name:e,url:t,description:r,group:a})}}return e=i,i}function r(){if(!(`modelContext`in navigator)||!navigator.modelContext)return;let e=new AbortController,{signal:r}=e;navigator.modelContext.registerTool({name:`search`,title:`Search Cloudflare Docs`,description:`Full-text search across Cloudflare developer documentation. Returns matching pages with titles, URLs, and content snippets. Use this to find documentation on any Cloudflare product or feature.`,inputSchema:{type:`object`,properties:{query:{type:`string`,description:`The search query`},limit:{type:`integer`,description:`Maximum number of results to return (1–20, default 5)`,default:5,minimum:1,maximum:20}},required:[`query`]},execute:t,annotations:{readOnlyHint:!0}},{signal:r}),navigator.modelContext.registerTool({name:`list-directories`,title:`List Cloudflare Docs Products`,description:`Returns a list of all Cloudflare products available in the developer documentation, including each product's name, docs URL, short description, and category group. Use this to discover what products exist before searching or navigating.`,inputSchema:{type:`object`,properties:{}},execute:n,annotations:{readOnlyHint:!0}},{signal:r}),document.addEventListener(`astro:before-swap`,()=>{e.abort()},{once:!0})}document.addEventListener(`astro:page-load`,r),document.readyState===`loading`?document.addEventListener(`DOMContentLoaded`,r):r();</script>"
+  }
+}

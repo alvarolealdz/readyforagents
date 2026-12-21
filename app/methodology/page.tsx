@@ -16,7 +16,7 @@ const criteria: Record<string, string> = {
     "4 points if the sampled robots.txt has a User-agent line and our rules check finds no blanket restriction for OAI-SearchBot, Claude-SearchBot or PerplexityBot. Another 4 for a detected Content-Signal preference. This does not establish whether a crawler can fetch a particular URL.",
   sitemap:
     "5 points for sitemap-shaped XML with a urlset or sitemapindex root and a loc element. If /sitemap.xml does not qualify, we try the first Sitemap entry found in robots.txt when it resolves to an HTTPS URL on the homepage’s final host. The request can follow revalidated public HTTPS redirects. We do not validate entries or require a nonempty loc.",
-  llms: "8 for a text response with H1, blockquote summary, H2 section and Markdown list link; 4 for an existing text file lacking that recommended structure. Links can be absolute or relative to the optional Base URL or the fetched file URL. We do not follow these links. The v2.1 proposal requires only H1; the rubric rewards recommended structure.",
+  llms: "8 for a text response with H1, blockquote summary, H2 section and Markdown list link; 4 for a nonempty text file lacking that recommended structure. If /llms.txt does not earn full points, we try one same-host scoped llms.txt advertised by a describedby link or the llms-txt compatibility relation on the homepage. Links within the index can be absolute or relative to the optional Base URL or the fetched file URL. We do not follow them. The v2.1 proposal requires only H1; the rubric rewards recommended structure.",
   links:
     "4 for a describedby or api-catalog relation, or a text/markdown alternate, in the homepage Link header or HTML link element. This check detects the declaration, not every linked target’s availability.",
   markdown:
@@ -188,19 +188,21 @@ export default function Methodology() {
         /.well-known/security.txt. Depending on the results, we may also check
         /.well-known/oauth-authorization-server, /.well-known/mcp/catalog.json,
         /.well-known/mcp/server-card.json and /.well-known/mcp-server-card. For MCP and A2A
-        discovery, we check eligible inline cards and sample at most one linked card per type per
-        catalog within the scan budget. We look for an additional catalog in the homepage’s
-        ai-catalog Link header or HTML link. We do not traverse nested catalogs. We may sample a
-        same-host homepage link with a path ending in /pricing or /pricing/, and selected discovery
-        files identified by the rubric. We do not crawl links recursively, execute JavaScript,
-        bypass challenges, send credentials, initialize MCP, call tools or attempt payments. A WAF
-        may treat ReadyForAgentsBot differently from another agent. Not detected means the scan did
-        not find the signal, not that the signal does not exist.
+        discovery, we check eligible inline cards and sample up to two linked cards per type across
+        the well-known and homepage-advertised AI Catalogs, within the scan budget. The legacy MCP
+        catalog is a separate compatibility probe. The A2A 1.1 development docs prefer catalogs;
+        released A2A 1.0 still documents the direct card. We do not traverse nested catalogs. We may
+        sample a same-host homepage link with a path ending in /pricing or /pricing/, and selected
+        discovery files identified by the rubric. We do not crawl links recursively, execute
+        JavaScript, bypass challenges, send credentials, initialize MCP, call tools or attempt
+        payments. A WAF may treat ReadyForAgentsBot differently from another agent. Not detected
+        means the scan did not find the signal, not that the signal does not exist.
       </p>
       <p>
-        Emerging conventions such as pricing.md, MCP server cards, WebMCP and x402 discovery can
-        change. Sources are linked beside each check. This is structural detection, not an
-        exhaustive standards validator. Content-Signal preferences do not confer or verify a
+        pricing.md is a publishing convention. MCP Server Cards are described in Final SEP-2127, but
+        the extension implementation is still experimental. WebMCP is a Community Group report, not
+        a W3C Recommendation. Sources are linked beside each check. This is structural detection,
+        not an exhaustive standards validator. Content-Signal preferences do not confer or verify a
         license. Content Signals is separate from RFC 9309; the WebMCP declarative explainer is
         separate from the Community Group draft.
       </p>

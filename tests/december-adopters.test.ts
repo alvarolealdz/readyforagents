@@ -3,6 +3,7 @@ import { exampleReport } from "../lib/example";
 import { generateFiles } from "../lib/generators";
 import { MAX_REQUESTS, scanDomain } from "../lib/scanner";
 import type { Probe } from "../lib/types";
+import radar from "./december-radar-fixtures.json";
 
 // Excerpts captured from the source URLs below on 2026-12-21.
 const mintlifyUrl = "https://www.mintlify.com/llms.txt";
@@ -102,6 +103,15 @@ function requester(probes: Record<string, Omit<Probe, "url">>) {
   });
 }
 
+function captured(...samples: { url: string; type: string; body: string | object }[]) {
+  return Object.fromEntries(
+    samples.map(({ url, type, body }) => [
+      url,
+      fixture(typeof body === "string" ? body : JSON.stringify(body), type),
+    ]),
+  );
+}
+
 describe("December standards radar adopters", () => {
   it.each([
     [mintlifyUrl, mintlify],
@@ -119,7 +129,7 @@ describe("December standards radar adopters", () => {
     ["Base URL: https://www.mintlify.com/docs\n\n", "setup.md"],
   ])("accepts relative links with Base URL %j", async (base, target) => {
     const body = mintlify
-      .replace("## Docs", `${base}## Docs`)
+      .replace("## Docs", `${base}### Preamble heading\n\n## Docs\n\nA section summary.`)
       .replace("https://www.mintlify.com/docs/setup.md", target)
       .replace("- [Set up", "* [Set up");
     const request = requester({ [mintlifyUrl]: fixture(body, "text/plain") });
@@ -159,6 +169,73 @@ describe("December standards radar adopters", () => {
       requester({ [url]: fixture(body, "text/markdown") }),
     );
     expect(check(report, "pricing")).toMatchObject({ points: 8, url });
+  });
+
+  it.each([
+    "describedby",
+    "llms-txt",
+  ])("follows one advertised scoped Mintlify index via %s", async (rel) => {
+    const request = requester({
+      "https://www.mintlify.com/": fixture("", "text/html", {
+        link: `<https://example.net/llms.txt>; rel="describedby", </docs/llms.txt>; title="Docs, index"; rel="${rel}"`,
+      }),
+      ...captured(radar.mintlifyDocs),
+    });
+    const report = await scanDomain("www.mintlify.com", request);
+    expect(check(report, "llms")).toMatchObject({ points: 8, url: radar.mintlifyDocs.url });
+    expect(request).not.toHaveBeenCalledWith("https://example.net/llms.txt", expect.anything());
+  });
+
+  it("recognizes Quicknode's index with links under Optional", async () => {
+    const report = await scanDomain("x402.quicknode.com", requester(captured(radar.quicknode)));
+    expect(check(report, "llms")).toMatchObject({ points: 8, url: radar.quicknode.url });
+  });
+
+  it("accepts Pilcrino's list-based pricing", async () => {
+    const report = await scanDomain("pilcrino.com", requester(captured(radar.pilcrino)));
+    expect(check(report, "pricing")).toMatchObject({ points: 8, url: radar.pilcrino.url });
+  });
+
+  it.each([
+    [radar.agentValley, 8],
+    [radar.attio, 4],
+  ] as const)("scores the direct A2A card at $0.url", async (sample, points) => {
+    const request = requester(captured(sample));
+    const report = await scanDomain(new URL(sample.url).hostname, request);
+    expect(check(report, "a2a")).toMatchObject({ points, url: sample.url });
+    expect(request).not.toHaveBeenCalledWith(
+      sample.body.supportedInterfaces[0].url,
+      expect.anything(),
+    );
+  });
+
+  it.each([
+    [radar.tensorpassDocs, radar.tensorpassDocs.url],
+    [radar.tensorpassConnector, radar.tensorpassConnector.url],
+  ] as const)("finds a qualifying TensorPass card when available at $1", async (sample, url) => {
+    const request = requester(captured(radar.tensorpassCatalog, sample));
+    const report = await scanDomain("tensorpass.app", request);
+    expect(check(report, "mcp")).toMatchObject({ points: 10, url });
+    expect(report.requests).toBeLessThanOrEqual(MAX_REQUESTS);
+  });
+
+  it("shows that latest.sh's catalog found a legacy card, not a current Server Card", async () => {
+    const report = await scanDomain(
+      "latest.sh",
+      requester(captured(radar.latestCatalog, radar.latestLegacy)),
+    );
+    expect(check(report, "mcp")).toMatchObject({ points: 0, url: radar.latestLegacy.url });
+    expect(check(report, "mcp")?.evidence).toContain(
+      "A legacy MCP card was found through a catalog",
+    );
+  });
+
+  it.each([
+    radar.render,
+    radar.cloudflare,
+  ])("detects WebMCP in the live script at $url", async (sample) => {
+    const report = await scanDomain(new URL(sample.url).hostname, requester(captured(sample)));
+    expect(check(report, "webmcp")).toMatchObject({ points: 3, url: sample.url });
   });
 });
 
@@ -223,6 +300,10 @@ describe("December discovery and presence rules", () => {
     ["<script>const context = navigator.modelContext;</script>", 3],
     [
       '<code>navigator.modelContext</code><script type="application/json">"document.modelContext"</script>',
+      0,
+    ],
+    [
+      '<script>self.__next_f.push([1,"const modelContext = navigator.modelContext;"]); /* document.modelContext */</script>',
       0,
     ],
   ])("recognizes static WebMCP evidence: %s", async (html, points) => {

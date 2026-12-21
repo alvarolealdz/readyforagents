@@ -15,11 +15,12 @@ export default function LlmsTxtPage() {
       <h2>What the checker looks for</h2>
       <p>
         The <a href="https://llmstxt.org/">llms.txt proposal</a> describes a Markdown index of a
-        site’s useful resources. The scanner requests <code>/llms.txt</code> and looks for a text
-        response. It gives full credit for a title, a blockquote summary, a section heading and a
-        linked list item. Links can be absolute or relative, with an optional <code>Base URL</code>.
-        Only the title is required by the proposal. The scanner does not follow the links or tell
-        you whether any AI service reads the file.
+        site’s useful resources. The scanner tries <code>/llms.txt</code> and can also follow a
+        homepage link to a scoped index, such as <code>/docs/llms.txt</code>. It gives full credit
+        for a text response with a title, a blockquote summary, a section heading and a linked list
+        item. Links can be absolute or relative, with an optional <code>Base URL</code>. Only the
+        title is required by the proposal. The scanner does not follow the links or tell you whether
+        any AI service reads the file.
       </p>
       <h2>See a published file</h2>
       <p>

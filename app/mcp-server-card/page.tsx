@@ -26,10 +26,11 @@ export default function McpServerCardPage() {
           MCP Server Card discovery draft
         </a>
         . It also looks for a catalog advertised by an <code>ai-catalog</code> link on the homepage.
-        It checks eligible inline cards and samples at most one linked MCP card per catalog. When no
-        card qualifies, the scanner may also probe <code>/.well-known/mcp/catalog.json</code>,{" "}
-        <code>/.well-known/mcp/server-card.json</code> and <code>/.well-known/mcp-server-card</code>
-        . These fallback URLs are compatibility checks, not standard discovery locations.
+        It checks eligible inline cards and samples up to two linked MCP cards across those
+        catalogs. When no card qualifies, the scanner may also probe{" "}
+        <code>/.well-known/mcp/catalog.json</code>, <code>/.well-known/mcp/server-card.json</code>{" "}
+        and <code>/.well-known/mcp-server-card</code>. These fallback URLs are compatibility checks,
+        not standard discovery locations.
       </p>
       <h2>See a published card</h2>
       <p>

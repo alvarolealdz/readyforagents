@@ -39,6 +39,30 @@ export function textOfExcluding(node: Node, ignoredTags: readonly string[]): str
 export function scriptText(element: Element): string {
   return element.childNodes.map((node) => ("value" in node ? node.value : "")).join("");
 }
+
+export function hasModelContextReference(script: string): boolean {
+  const tokens =
+    /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\x60(?:\\[\s\S]|[^\x60\\])*\x60|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|(\b(?:document|navigator)\s*(?:\?\.|\.)\s*modelContext\b)/g;
+  for (const [, reference] of script.matchAll(tokens)) {
+    if (reference) return true;
+  }
+  return false;
+}
+
+export function linkTargets(header: string, relation: string): string[] {
+  const links = /<([^>]+)>((?:\s*;\s*[\w.-]+(?:\s*=\s*(?:"(?:\\.|[^"\\])*"|[^;\s,]+))?)*)/g;
+  const params = /;\s*([\w.-]+)\s*=\s*(?:"((?:\\.|[^"\\])*)"|([^;\s,]+))/g;
+  return [...header.matchAll(links)].flatMap(([, url, attributes]) =>
+    [...attributes.matchAll(params)].some(
+      ([, key, quoted, token]) =>
+        key.toLowerCase() === "rel" &&
+        (quoted ?? token).toLowerCase().split(/\s+/).includes(relation),
+    )
+      ? [url]
+      : [],
+  );
+}
+
 export function jsonObject(body: string): Record<string, unknown> | null {
   try {
     const value: unknown = JSON.parse(body);

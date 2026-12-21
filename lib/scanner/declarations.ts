@@ -87,6 +87,18 @@ export const cardTypes = {
 } as const;
 export const validCard = { mcp: validServerCard, a2a: validAgentCard };
 
+export function legacyServerCard(value: unknown): boolean {
+  return (
+    object(value) &&
+    value.kind === "product" &&
+    text(value.name) &&
+    text(value.description) &&
+    text(value.version) &&
+    value.transport === "streamable-http" &&
+    httpUrl(value.url)
+  );
+}
+
 export function catalogCardEntries(
   value: Record<string, unknown> | null,
   kind: keyof typeof cardTypes,
