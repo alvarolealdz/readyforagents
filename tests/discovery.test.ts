@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { exampleReport } from "../lib/example";
 import { generateFiles } from "../lib/generators";
-import { scanDomain } from "../lib/scanner";
+import { MAX_REQUESTS, scanDomain } from "../lib/scanner";
 import type { Probe } from "../lib/types";
 import { paymentRequired, remoteCard } from "./fixtures";
 
@@ -157,6 +157,41 @@ describe("bounded alternate discovery", () => {
       "https://example.com/.well-known/mcp/server-card.json",
     );
     expect(report.requests).toBeLessThanOrEqual(24);
+  });
+  it("keeps the fixed MCP card probes ahead of added discovery at the request cap", async () => {
+    const catalogWithA2a = (name: string): Fixture => {
+      const mcp = catalog(`/${name}-mcp.json`);
+      const value = JSON.parse(mcp.body);
+      value.entries.push({
+        identifier: "urn:air:example.com:a2a:fixture",
+        type: "application/a2a-agent-card+json",
+        url: `/${name}-a2a.json`,
+      });
+      return { body: JSON.stringify(value) };
+    };
+    const path = "/.well-known/mcp-server-card";
+    const report = await scanDomain(
+      "example.com",
+      requester({
+        "/": {
+          body: '<link rel="ai-catalog" href="/advertised.json"><link rel="describedby" href="/docs/llms.txt"><link rel="service-desc" href="/openapi.json"><a href="/pricing">Pricing</a>',
+          type: "text/html",
+        },
+        "/robots.txt": {
+          body: "User-agent: *\nSitemap: https://example.com/fallback.xml",
+          type: "text/plain",
+        },
+        "/.well-known/ai-catalog.json": catalogWithA2a("default"),
+        "/advertised.json": catalogWithA2a("advertised"),
+        [path]: { body: JSON.stringify(remoteCard) },
+      }),
+    );
+    expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "mcp")).toMatchObject({
+      points: 10,
+      status: "pass",
+      url: `https://example.com${path}`,
+    });
+    expect(report.requests).toBe(MAX_REQUESTS);
   });
   it("keeps the report when a secondary MCP catalog has a malformed URL", async () => {
     const request = requester({ "/.well-known/mcp/catalog.json": catalog("https://[") });

@@ -14,13 +14,14 @@ export default function WebMcpX402Page() {
     <StandardLanding standard={standard} showReportExample>
       <h2>What the WebMCP check looks for</h2>
       <p>
-        An initial home-page HTML form with non-empty <code>toolname</code> and{" "}
-        <code>tooldescription</code> attributes earns 3 points. The{" "}
+        An initial homepage HTML form with non-empty <code>toolname</code> and{" "}
+        <code>tooldescription</code> attributes earns 3 points. So does an inline script referencing{" "}
+        <code>document.modelContext</code> or <code>navigator.modelContext</code>. The{" "}
         <a href="https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md">
           WebMCP declarative explainer
         </a>{" "}
-        shows those attributes on a flight search form. The scanner does not run JavaScript, inspect
-        tools registered through <code>document.modelContext</code> or submit forms.
+        shows those attributes on a flight search form. The scanner does not run JavaScript, load
+        external scripts, verify tool registration or submit forms.
       </p>
       <h2>What the x402 check looks for</h2>
       <p>

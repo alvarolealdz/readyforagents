@@ -1941,12 +1941,12 @@ code {
     flex: 1;
   }
   .status-text {
-    font-size: 8px;
+    font-size: 10px;
     margin-left: 0;
-    max-width: 62px;
+    max-width: 84px;
     white-space: normal;
     text-align: right;
-    line-height: 1.5;
+    line-height: 1.4;
   }
   .status-icon {
     width: 16px;

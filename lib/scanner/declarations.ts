@@ -39,9 +39,9 @@ function agentInterface(value: unknown): boolean {
   }
 }
 
-export function validAgentCard(value: Record<string, unknown> | null): boolean {
+export function validAgentCard(value: unknown): boolean {
   return (
-    !!value &&
+    object(value) &&
     text(value.name) &&
     text(value.description) &&
     text(value.version) &&
@@ -81,15 +81,34 @@ export function validServerCard(value: unknown): boolean {
   );
 }
 
+export const cardTypes = {
+  mcp: "application/mcp-server-card+json",
+  a2a: "application/a2a-agent-card+json",
+} as const;
+export const validCard = { mcp: validServerCard, a2a: validAgentCard };
+
+export function legacyServerCard(value: unknown): boolean {
+  return (
+    object(value) &&
+    value.kind === "product" &&
+    text(value.name) &&
+    text(value.description) &&
+    text(value.version) &&
+    value.transport === "streamable-http" &&
+    httpUrl(value.url)
+  );
+}
+
 export function catalogCardEntries(
   value: Record<string, unknown> | null,
+  kind: keyof typeof cardTypes,
 ): Record<string, unknown>[] {
   if (!Array.isArray(value?.entries)) return [];
   return value.entries.filter(
     (entry: unknown): entry is Record<string, unknown> =>
       object(entry) &&
       text(entry.identifier) &&
-      entry.type === "application/mcp-server-card+json" &&
+      entry.type === cardTypes[kind] &&
       Object.hasOwn(entry, "url") !== Object.hasOwn(entry, "data") &&
       (text(entry.url) || object(entry.data)),
   );

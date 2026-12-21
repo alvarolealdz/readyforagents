@@ -14,8 +14,9 @@ export default function AgentCardPage() {
     <StandardLanding standard={standard}>
       <h2>What the validator checks</h2>
       <p>
-        An agent card tells A2A clients what an agent does and how to reach it. The scanner requests{" "}
-        <code>/.well-known/agent-card.json</code> and checks for an A2A 1.0 card shape: identity,
+        An agent card tells A2A clients what an agent does and how to reach it. The scanner looks
+        for inline or linked cards in an AI Catalog and also tries{" "}
+        <code>/.well-known/agent-card.json</code>. It checks for an A2A 1.0 card shape: identity,
         capabilities, input and output modes, skills and a recognized interface (JSONRPC, HTTP+JSON
         or GRPC). This is a structural check, not full conformance testing. It does not connect to
         declared endpoints or test that skills work.

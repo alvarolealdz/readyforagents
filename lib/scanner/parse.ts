@@ -1,3 +1,4 @@
+import { type AnyNode, parse as parseScript } from "acorn";
 import { type DefaultTreeAdapterMap, parse } from "parse5";
 import { SaxesParser } from "saxes";
 
@@ -39,6 +40,57 @@ export function textOfExcluding(node: Node, ignoredTags: readonly string[]): str
 export function scriptText(element: Element): string {
   return element.childNodes.map((node) => ("value" in node ? node.value : "")).join("");
 }
+
+export function hasModelContextReference(script: string, sourceType: "module" | "script"): boolean {
+  if (!script.includes("modelContext")) return false;
+  let ast: AnyNode;
+  try {
+    ast = parseScript(script, { ecmaVersion: "latest", sourceType });
+  } catch {
+    return false;
+  }
+  const nodes: unknown[] = [ast];
+  while (nodes.length) {
+    const node = nodes.pop();
+    if (!node || typeof node !== "object") continue;
+    if (Array.isArray(node)) {
+      for (const child of node) nodes.push(child);
+    } else if ("type" in node) {
+      const syntax = node as AnyNode;
+      if (
+        syntax.type === "MemberExpression" &&
+        !syntax.computed &&
+        ((syntax.object.type === "Identifier" &&
+          (syntax.object.name === "document" || syntax.object.name === "navigator")) ||
+          (syntax.object.type === "MemberExpression" &&
+            !syntax.object.computed &&
+            syntax.object.property.type === "Identifier" &&
+            (syntax.object.property.name === "document" ||
+              syntax.object.property.name === "navigator"))) &&
+        syntax.property.type === "Identifier" &&
+        syntax.property.name === "modelContext"
+      )
+        return true;
+      for (const child of Object.values(syntax)) nodes.push(child);
+    }
+  }
+  return false;
+}
+
+export function linkTargets(header: string, relation: string): string[] {
+  const links = /<([^>]+)>((?:\s*;\s*[\w.-]+(?:\s*=\s*(?:"(?:\\.|[^"\\])*"|[^;\s,]+))?)*)/g;
+  const params = /;\s*([\w.-]+)\s*=\s*(?:"((?:\\.|[^"\\])*)"|([^;\s,]+))/g;
+  return [...header.matchAll(links)].flatMap(([, url, attributes]) =>
+    [...attributes.matchAll(params)].some(
+      ([, key, quoted, token]) =>
+        key.toLowerCase() === "rel" &&
+        (quoted ?? token).toLowerCase().split(/\s+/).includes(relation),
+    )
+      ? [url]
+      : [],
+  );
+}
+
 export function jsonObject(body: string): Record<string, unknown> | null {
   try {
     const value: unknown = JSON.parse(body);
@@ -90,6 +142,32 @@ export function cleanMarkdown(body: string): boolean {
     /^#\s+\S/m.test(body) &&
     body.trim().length >= 30
   );
+}
+
+export function llmsListLink(body: string, fileUrl: string): boolean {
+  const intro = body.split(/^ {0,3}##\s/m, 1)[0];
+  const declared = intro.match(/^Base URL:[ \t]*(https?:\/\/\S+)[ \t]*$/im)?.[1];
+  let base = fileUrl;
+  if (declared) {
+    try {
+      const url = new URL(declared);
+      if (!url.pathname.endsWith("/")) url.pathname += "/";
+      base = url.href;
+    } catch {
+      /* Ignore a malformed optional Base URL. */
+    }
+  }
+  for (const match of body.matchAll(
+    /^ {0,3}[-*+]\s+\[[^\]\n]+\]\((?:<([^>\n]+)>|([^\s)]+))(?:[ \t]+[^\n)]*)?\)/gm,
+  )) {
+    try {
+      const url = new URL(match[1] ?? match[2], base);
+      if (["https:", "http:"].includes(url.protocol)) return true;
+    } catch {
+      /* A malformed link is not evidence. */
+    }
+  }
+  return false;
 }
 
 export function retrievalAllowed(body: string): boolean {

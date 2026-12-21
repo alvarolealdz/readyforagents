@@ -9,7 +9,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 const blocks = [
   ["Discovery files and links", "robots.txt, sitemaps, llms.txt and discovery links."],
   ["Public content", "Clean Markdown, readable pricing, server HTML and JSON-LD."],
-  ["Protocol declarations", "MCP, A2A, API catalogs and declarative WebMCP."],
+  ["Protocol declarations", "MCP, A2A, API catalogs and WebMCP."],
   ["Trust and payment signals", "HTTPS, OAuth metadata, security contacts and optional x402."],
 ];
 

@@ -4,16 +4,24 @@ import {
   analyze,
   json,
   type Observations,
+  validLlms,
   validMarkdown,
   validOAuthMetadata,
   validSitemap,
 } from "./analyze";
-import { catalogCardEntries, validAgentCard, validServerCard } from "./declarations";
+import {
+  cardTypes,
+  catalogCardEntries,
+  validAgentCard,
+  validCard,
+  validServerCard,
+} from "./declarations";
 import { safeGet, validateTarget } from "./network";
-import { attr, elements } from "./parse";
+import { attr, elements, linkTargets } from "./parse";
 
 export const MAX_REQUESTS = 24;
 export const SCAN_TIMEOUT_MS = 8_000;
+const AI_CATALOG_ACCEPT = "application/ai-catalog+json, application/json;q=0.9";
 
 // No deep crawl, no MCP tool calls, and no JavaScript execution.
 export async function scanDomain(input: string, request?: Requester): Promise<Report> {
@@ -66,7 +74,7 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
       ["llms", "/llms.txt"],
       ["markdown", "/", "text/markdown"],
       ["pricing", "/pricing.md"],
-      ["aiCatalog", "/.well-known/ai-catalog.json"],
+      ["aiCatalog", "/.well-known/ai-catalog.json", AI_CATALOG_ACCEPT],
       ["a2a", "/.well-known/agent-card.json"],
       [
         "apiCatalog",
@@ -84,10 +92,17 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
     }
     const homeNodes = elements(observations.home?.status === 200 ? observations.home.body : "");
     const fallback: [string, string, string?][] = [];
+    const additionalDiscovery: typeof fallback = [];
+    const homeUrl = observations.home?.url || origin;
+    const base = homeNodes.find(
+      (node) =>
+        node.tagName === "base" && node.attrs.some((attribute) => attribute.name === "href"),
+    );
+    const htmlBase = (base && absoluteUrl(attr(base, "href"), homeUrl)) || homeUrl;
     const sameSite = (raw: string) => {
       try {
-        const url = new URL(raw, observations.home?.url || origin);
-        const rootHost = new URL(observations.home?.url || origin).host;
+        const url = new URL(raw, homeUrl);
+        const rootHost = new URL(homeUrl).host;
         return url.protocol === "https:" &&
           url.host === rootHost &&
           !url.username &&
@@ -99,6 +114,31 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
         return null;
       }
     };
+    const homepageLinks = (relation: string) =>
+      [
+        ...linkTargets(observations.home?.headers.link ?? "", relation).map((href) =>
+          absoluteUrl(href, homeUrl),
+        ),
+        ...homeNodes
+          .filter(
+            (n) =>
+              n.tagName === "link" && attr(n, "rel").toLowerCase().split(/\s+/).includes(relation),
+          )
+          .map((n) => {
+            const href = attr(n, "href");
+            return href ? absoluteUrl(href, htmlBase) : undefined;
+          }),
+      ].filter((url): url is string => !!url);
+    if (!validLlms(observations.llms)) {
+      const scoped = [...homepageLinks("describedby"), ...homepageLinks("llms-txt")]
+        .map(sameSite)
+        .find((url) => {
+          if (!url) return false;
+          const { pathname } = new URL(url);
+          return pathname.endsWith("/llms.txt") && pathname !== "/llms.txt";
+        });
+      if (scoped) additionalDiscovery.push(["declaredLlms", scoped]);
+    }
     if (!validMarkdown(observations.markdown))
       fallback.push(["indexMarkdown", "/index.md"], ["fullMarkdown", "/llms-full.txt"]);
     const pricingLink = homeNodes
@@ -124,38 +164,72 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
     const openapiUrl = sameSite(apiHeader || (apiLink ? attr(apiLink, "href") : ""));
     if ((apiHeader || apiLink) && openapiUrl)
       fallback.push(["openapi", openapiUrl, "application/json"]);
-    const cardEntry = catalogCardEntries(json(observations.aiCatalog)).find(
-      (e) => typeof e.url === "string",
-    );
-    if (cardEntry && typeof cardEntry.url === "string")
-      fallback.push(["linkedMcpCard", cardEntry.url, "application/mcp-server-card+json"]);
-    else
-      fallback.push(
-        ["mcpCatalog", "/.well-known/mcp/catalog.json"],
-        ["mcpCard", "/.well-known/mcp/server-card.json", "application/mcp-server-card+json"],
-        ["legacyMcpCard", "/.well-known/mcp-server-card", "application/mcp-server-card+json"],
+    const [advertisedUrl] = homepageLinks("ai-catalog");
+    if (advertisedUrl && advertisedUrl !== observations.aiCatalog?.url)
+      await get("advertisedCatalog", advertisedUrl, AI_CATALOG_ACCEPT);
+    const linked = (catalog: Probe | undefined, kind: keyof typeof cardTypes) => {
+      const urls = new Set<string>();
+      for (const entry of catalogCardEntries(json(catalog), kind)) {
+        if (typeof entry.url !== "string") continue;
+        const url = absoluteUrl(entry.url, catalog?.url || origin);
+        if (url) urls.add(url);
+        if (urls.size === 2) break;
+      }
+      return [...urls];
+    };
+    const mcpFallback: [string, string, string?][] = [
+      ["mcpCatalog", "/.well-known/mcp/catalog.json"],
+      ["mcpCard", "/.well-known/mcp/server-card.json", cardTypes.mcp],
+      ["legacyMcpCard", "/.well-known/mcp-server-card", cardTypes.mcp],
+    ];
+    const catalogs = [observations.advertisedCatalog, observations.aiCatalog];
+    const inCatalog = (kind: keyof typeof cardTypes) =>
+      catalogs.some((catalog) =>
+        catalogCardEntries(json(catalog), kind).some((entry) => validCard[kind](entry.data)),
       );
+    const inlineMcp = inCatalog("mcp");
+    const inlineA2a = inCatalog("a2a");
+    const candidateUrls = (kind: keyof typeof cardTypes) => {
+      const [advertised, wellKnown] = catalogs.map((catalog) => linked(catalog, kind));
+      return [
+        ...new Set([advertised[0], wellKnown[0], advertised[1], wellKnown[1]].filter(Boolean)),
+      ];
+    };
+    const [mcpUrl, mcpAlternate] = inlineMcp ? [] : candidateUrls("mcp");
+    const [a2aUrl, a2aAlternate] = inlineA2a ? [] : candidateUrls("a2a");
+    if (mcpUrl) fallback.unshift(["linkedMcpCard", mcpUrl, cardTypes.mcp]);
+    else if (!inlineMcp) fallback.push(...mcpFallback);
     await batch(fallback);
-    if (cardEntry && !validServerCard(json(observations.linkedMcpCard))) {
-      await batch([
-        ["mcpCatalog", "/.well-known/mcp/catalog.json"],
-        ["mcpCard", "/.well-known/mcp/server-card.json", "application/mcp-server-card+json"],
-        ["legacyMcpCard", "/.well-known/mcp-server-card", "application/mcp-server-card+json"],
-      ]);
-    }
+    if (mcpUrl && !validServerCard(json(observations.linkedMcpCard))) await batch(mcpFallback);
     if (
+      !inlineMcp &&
       ![observations.linkedMcpCard, observations.mcpCard, observations.legacyMcpCard].some(
         (probe) => validServerCard(json(probe)),
       )
     ) {
-      const secondary = catalogCardEntries(json(observations.mcpCatalog)).find(
-        (e) => typeof e.url === "string",
-      );
-      if (secondary && typeof secondary.url === "string")
-        await get("secondaryLinkedMcpCard", secondary.url, "application/mcp-server-card+json");
+      const secondary = catalogCardEntries(json(observations.mcpCatalog), "mcp").some((entry) =>
+        validServerCard(entry.data),
+      )
+        ? undefined
+        : linked(observations.mcpCatalog, "mcp")[0];
+      if (secondary) await get("secondaryLinkedMcpCard", secondary, cardTypes.mcp);
+      if (mcpAlternate && !validServerCard(json(observations.secondaryLinkedMcpCard)))
+        additionalDiscovery.unshift(["alternateLinkedMcpCard", mcpAlternate, cardTypes.mcp]);
     }
+    if (a2aUrl) additionalDiscovery.unshift(["linkedA2aCard", a2aUrl, cardTypes.a2a]);
+    await batch(additionalDiscovery);
+    if (a2aAlternate && !validAgentCard(json(observations.linkedA2aCard)))
+      await get("alternateLinkedA2aCard", a2aAlternate, cardTypes.a2a);
     return analyze(domain, observations, count, Date.now() - started);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+function absoluteUrl(path: string, base: string): string | undefined {
+  try {
+    return new URL(path, base).href;
+  } catch {
+    return undefined;
   }
 }

@@ -16,21 +16,21 @@ const criteria: Record<string, string> = {
     "4 points if the sampled robots.txt has a User-agent line and our rules check finds no blanket restriction for OAI-SearchBot, Claude-SearchBot or PerplexityBot. Another 4 for a detected Content-Signal preference. This does not establish whether a crawler can fetch a particular URL.",
   sitemap:
     "5 points for sitemap-shaped XML with a urlset or sitemapindex root and a loc element. If /sitemap.xml does not qualify, we try the first Sitemap entry found in robots.txt when it resolves to an HTTPS URL on the homepage’s final host. The request can follow revalidated public HTTPS redirects. We do not validate entries or require a nonempty loc.",
-  llms: "8 for a text response with H1, blockquote summary, H2 section and Markdown list link; 4 for an existing text file lacking that recommended structure. The llms.txt v2.1 proposal requires only H1; this scoring preference is stricter, not a claim of invalidity.",
+  llms: "8 for a text response with H1, blockquote summary, H2 section and Markdown list link; 4 for a nonempty text file lacking that recommended structure. If /llms.txt does not earn full points, we try one same-host scoped llms.txt advertised by a describedby link or the llms-txt compatibility relation on the homepage. Links within the index can be absolute or relative to the optional Base URL or the fetched file URL. We do not follow them. The v2.1 proposal requires only H1; the rubric rewards recommended structure.",
   links:
     "4 for a describedby or api-catalog relation, or a text/markdown alternate, in the homepage Link header or HTML link element. This check detects the declaration, not every linked target’s availability.",
   markdown:
     "9 points for a clean Markdown response from GET / with Accept: text/markdown, /index.md or /llms-full.txt. It must have an H1, at least 30 trimmed characters and no HTML document wrapper. HTML soft-404 pages do not pass.",
   pricing:
-    "8 points for /pricing.md that meets the Clean Markdown criteria above and includes a table-like row, a detected currency amount or the word ‘free’. 4 for price-like text on a linked pricing page. This is a convention, not verification of commercial terms.",
+    "8 points for nonempty plain text or Markdown at /pricing.md, excluding obvious HTML and bare not-found responses. No headings, tables, front matter or price syntax are required. A linked pricing page with price-like text earns 4 points when no readable file is detected. This is a publishing convention, not a schema or verification of commercial terms.",
   html: "5 points when the homepage returns HTTP 200 and the initial HTML body yields at least 120 characters of text after whitespace normalization. We skip script, style, noscript, template and SVG content, but do not calculate what is visually rendered. A detected bot challenge makes the check not evaluable. A heading or title alone does not establish a challenge.",
   schema:
     "3 for parseable application/ld+json with a typed object (including arrays and @graph). We do not validate the full schema or the truth of its claims.",
-  mcp: "10 points for a remote MCP Server Card with an identifier, version and a declared transport and endpoint, found through the draft AI Catalog or a compatibility probe. Compatibility URLs are scanner heuristics, not standard Server Card locations. We do not connect to servers, start packages or call tools. The recognizer requires the v1 schema URI and a description; it covers SSE/streamable-http with concrete HTTP(S) URLs, not templated endpoints. We check eligible inline cards and sample at most the first linked card in each catalog we check.",
-  a2a: "8 points for a card at /.well-known/agent-card.json with a name, description, agent version, capabilities object, nonempty default input and output modes, and at least one skill. Each skill needs an ID, name, description and tags array. At least one interface must declare protocol version 1.0 and use JSONRPC or HTTP+JSON with an HTTPS URL, or GRPC with a host:port address. 4 points for a card with a name, description, skills array and either a nonempty URL or a nonempty supportedInterfaces array. If the primary card does not earn full points, we also check /.well-known/agent.json for partial credit. We do not connect to the agent or rule on unsupported bindings.",
+  mcp: "10 points for a remote MCP Server Card found through the draft AI Catalog or a compatibility probe. The recognizer looks for the v1 schema URI, a namespaced name, description, version and an SSE or Streamable HTTP remote with a concrete HTTP(S) URL. Legacy MCP cards found through a catalog are identified as found but earn zero points. Compatibility URLs are scanner heuristics, not required Server Card locations. We do not connect to servers, start packages or call tools.",
+  a2a: "8 points for an A2A 1.0 card found through the draft AI Catalog or /.well-known/agent-card.json, with a name, description, agent version, capabilities object, nonempty default input and output modes, and at least one skill. Each skill needs an ID, name, description and tags array. At least one interface must declare protocol version 1.0 and use JSONRPC or HTTP+JSON with an HTTPS URL, or GRPC with a host:port address. 4 points for fetched metadata with a name, description, skills array and either a nonempty URL or a nonempty supportedInterfaces array, including from the legacy /.well-known/agent.json compatibility probe. We do not connect to the agent or rule on unsupported bindings.",
   api: "4 points for a JSON object with a nonempty linkset at /.well-known/api-catalog, or for JSON reached through a homepage service-desc link with an openapi string or the swagger string “2.0”, and a truthy paths value. We select the first matching HTTP Link header declaration, or the first matching HTML link when there is no header match, and only fetch an initial target on the homepage’s HTTPS host. We do not validate the full linkset or schema, and we do not parse YAML-only descriptions.",
   webmcp:
-    "3 points for an initial-HTML form with toolname and tooldescription, from the separate WebMCP declarative explainer. We cannot evaluate document.modelContext or tool behavior without running JavaScript.",
+    "3 points for an initial-HTML form with toolname and tooldescription or an inline homepage script referencing document.modelContext or navigator.modelContext. These are static signals: we do not run JavaScript, load external scripts or confirm tool registration or behavior.",
   https:
     "3 for an HTTPS response with TLS validation, plus 4 for a Strict-Transport-Security max-age greater than zero. HTTP→HTTPS redirect testing is deliberately omitted because the scanner only connects over HTTPS.",
   oauth:
@@ -187,17 +187,22 @@ export default function Methodology() {
         /.well-known/ai-catalog.json, /.well-known/oauth-protected-resource and
         /.well-known/security.txt. Depending on the results, we may also check
         /.well-known/oauth-authorization-server, /.well-known/mcp/catalog.json,
-        /.well-known/mcp/server-card.json and /.well-known/mcp-server-card. We may sample a
-        same-host homepage link with a path ending in /pricing or /pricing/, and selected discovery
-        files identified by the rubric. We do not crawl links recursively, execute JavaScript,
-        bypass challenges, send credentials, initialize MCP, call tools or attempt payments. A WAF
-        may treat ReadyForAgentsBot differently from another agent. Not detected means the scan did
-        not find the signal, not that the signal does not exist.
+        /.well-known/mcp/server-card.json and /.well-known/mcp-server-card. For MCP and A2A
+        discovery, we check eligible inline cards and sample up to two linked cards per type across
+        the well-known and homepage-advertised AI Catalogs, within the scan budget. The legacy MCP
+        catalog is a separate compatibility probe. The A2A 1.1 development docs prefer catalogs;
+        released A2A 1.0 still documents the direct card. We do not traverse nested catalogs. We may
+        sample a same-host homepage link with a path ending in /pricing or /pricing/, and selected
+        discovery files identified by the rubric. We do not crawl links recursively, execute
+        JavaScript, bypass challenges, send credentials, initialize MCP, call tools or attempt
+        payments. A WAF may treat ReadyForAgentsBot differently from another agent. Not detected
+        means the scan did not find the signal, not that the signal does not exist.
       </p>
       <p>
-        Emerging conventions such as pricing.md, MCP server cards, WebMCP and x402 discovery can
-        change. Sources are linked beside each check. This is structural detection, not an
-        exhaustive standards validator. Content-Signal preferences do not confer or verify a
+        pricing.md is a publishing convention. MCP Server Cards are described in Final SEP-2127, but
+        the extension implementation is still experimental. WebMCP is a Community Group report, not
+        a W3C Recommendation. Sources are linked beside each check. This is structural detection,
+        not an exhaustive standards validator. Content-Signal preferences do not confer or verify a
         license. Content Signals is separate from RFC 9309; the WebMCP declarative explainer is
         separate from the Community Group draft.
       </p>
