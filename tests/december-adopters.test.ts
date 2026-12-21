@@ -233,9 +233,12 @@ describe("December standards radar adopters", () => {
     );
     const markup = renderToStaticMarkup(createElement(ReportView, { report, demo: true }));
     expect(markup.match(/id="check-mcp"[^>]*><summary>.*?<\/summary>/)?.[0]).toContain(
-      'Legacy card found, not scored</span><span class="check-points">0/10',
+      'Legacy card</span><span class="check-points">0/10',
     );
     expect(markup).toContain("<strong>Legacy MCP card found, not scored.</strong>");
+    expect(check(report, "mcp")?.fix).toBe(
+      "Update the linked MCP card to the v1 remote Server Card schema ($schema, namespaced name, description, version and remotes) so it can be scored.",
+    );
     expect(markup).not.toContain("No MCP discovery signal detected in this scan.");
   });
 

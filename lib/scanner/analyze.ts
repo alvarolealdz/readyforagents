@@ -620,7 +620,9 @@ export function analyze(
               : legacyMcp
                 ? "A legacy MCP card was found through a catalog. It does not match the current remote Server Card shape used for scoring."
                 : "No remote MCP Server Card detected at the locations checked.",
-            "If you operate a remote MCP server, link its card from /.well-known/ai-catalog.json using the draft AI Catalog format.",
+            !mcp && legacyMcp
+              ? "Update the linked MCP card to the v1 remote Server Card schema ($schema, namespaced name, description, version and remotes) so it can be scored."
+              : "If you operate a remote MCP server, link its card from /.well-known/ai-catalog.json using the draft AI Catalog format.",
             SOURCES.mcp,
             [mcp || legacyMcp, ...mcpCatalogs, ...mcpProbes],
           ),

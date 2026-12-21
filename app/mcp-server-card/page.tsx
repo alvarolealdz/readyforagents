@@ -16,7 +16,8 @@ export default function McpServerCardPage() {
       <p>
         An MCP server card describes a server and how clients can reach it. A card earns 10 points
         if it declares the v1 schema URI, a namespaced name, a description, a version and at least
-        one SSE or Streamable HTTP remote with a concrete HTTP(S) URL. This is a structural check:
+        one SSE or Streamable HTTP remote with a concrete HTTP(S) URL. Legacy MCP cards found
+        through a catalog are reported as found but earn zero points. This is a structural check:
         the scanner does not connect to the server, call tools or validate the full schema.
       </p>
       <h2>Where the scanner looks</h2>

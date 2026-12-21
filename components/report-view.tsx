@@ -268,7 +268,7 @@ export function ReportView({
                     <span className="check-label">{check.label}</span>
                     <span className={`status-text status-${check.status}`}>
                       {check.unscoredReason === "legacy-mcp-card"
-                        ? "Legacy card found, not scored"
+                        ? "Legacy card"
                         : statuses[check.status]}
                     </span>
                     <span className="check-points">
