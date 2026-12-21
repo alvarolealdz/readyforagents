@@ -441,15 +441,15 @@ export function analyze(
     (e) =>
       e.tagName === "form" && !!attr(e, "toolname").trim() && !!attr(e, "tooldescription").trim(),
   );
-  const webmcpScript = nodes.some(
-    (e) =>
+  const webmcpScript = nodes.some((e) => {
+    const type = attr(e, "type").trim().toLowerCase();
+    return (
       e.tagName === "script" &&
       !attr(e, "src") &&
-      ["", "module", "text/javascript", "application/javascript"].includes(
-        attr(e, "type").trim().toLowerCase(),
-      ) &&
-      hasModelContextReference(scriptText(e)),
-  );
+      ["", "module", "text/javascript", "application/javascript"].includes(type) &&
+      hasModelContextReference(scriptText(e), type === "module" ? "module" : "script")
+    );
+  });
   const tls = root && root.status > 0;
   const hsts =
     tls && /max-age\s*=\s*[1-9]\d*/i.test(root.headers["strict-transport-security"] ?? "");

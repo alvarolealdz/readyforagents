@@ -306,6 +306,9 @@ describe("December discovery and presence rules", () => {
       '<script>self.__next_f.push([1,"const modelContext = navigator.modelContext;"]); /* document.modelContext */</script>',
       0,
     ],
+    ["<script>const pattern = /document.modelContext/;</script>", 0],
+    [`<script>const value = \`\${document.modelContext}\`;</script>`, 3],
+    ["<script>const pattern = /[//]/; navigator.modelContext;</script>", 3],
   ])("recognizes static WebMCP evidence: %s", async (html, points) => {
     const report = await scanDomain(
       "example.com",

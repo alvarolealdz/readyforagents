@@ -1,3 +1,4 @@
+import { type AnyNode, parse as parseScript } from "acorn";
 import { type DefaultTreeAdapterMap, parse } from "parse5";
 import { SaxesParser } from "saxes";
 
@@ -40,11 +41,38 @@ export function scriptText(element: Element): string {
   return element.childNodes.map((node) => ("value" in node ? node.value : "")).join("");
 }
 
-export function hasModelContextReference(script: string): boolean {
-  const tokens =
-    /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\x60(?:\\[\s\S]|[^\x60\\])*\x60|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|(\b(?:document|navigator)\s*(?:\?\.|\.)\s*modelContext\b)/g;
-  for (const [, reference] of script.matchAll(tokens)) {
-    if (reference) return true;
+export function hasModelContextReference(script: string, sourceType: "module" | "script"): boolean {
+  if (!script.includes("modelContext")) return false;
+  let ast: AnyNode;
+  try {
+    ast = parseScript(script, { ecmaVersion: "latest", sourceType });
+  } catch {
+    return false;
+  }
+  const nodes: unknown[] = [ast];
+  while (nodes.length) {
+    const node = nodes.pop();
+    if (!node || typeof node !== "object") continue;
+    if (Array.isArray(node)) {
+      for (const child of node) nodes.push(child);
+    } else if ("type" in node) {
+      const syntax = node as AnyNode;
+      if (
+        syntax.type === "MemberExpression" &&
+        !syntax.computed &&
+        ((syntax.object.type === "Identifier" &&
+          (syntax.object.name === "document" || syntax.object.name === "navigator")) ||
+          (syntax.object.type === "MemberExpression" &&
+            !syntax.object.computed &&
+            syntax.object.property.type === "Identifier" &&
+            (syntax.object.property.name === "document" ||
+              syntax.object.property.name === "navigator"))) &&
+        syntax.property.type === "Identifier" &&
+        syntax.property.name === "modelContext"
+      )
+        return true;
+      for (const child of Object.values(syntax)) nodes.push(child);
+    }
   }
   return false;
 }
