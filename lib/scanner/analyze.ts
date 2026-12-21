@@ -74,7 +74,7 @@ const additionalSources: Record<string, { label: string; url: string }[]> = {
 };
 const challengeEvidence =
   "A bot challenge prevented us from evaluating the response. This does not show that the signal is absent.";
-function botChallenge(p?: Probe): boolean {
+export function botChallenge(p?: Probe): boolean {
   if (!p) return false;
   if (p.headers["cf-mitigated"]?.trim().toLowerCase() === "challenge") return true;
   // Words are only candidates. Require active provider markup or a separate

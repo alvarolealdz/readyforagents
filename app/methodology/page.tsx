@@ -137,6 +137,11 @@ export default function Methodology() {
         scan can award 8 instead of 4 points to an otherwise qualifying llms.txt file with a single
         leading UTF-8 byte-order mark (BOM), even if the file has not changed.
       </p>
+      <p>
+        The <Link href="/benchmarks">monthly signal benchmark</Link> uses a separate fixed panel
+        from the global Chrome UX Report (CrUX). Its two strata use origin rank buckets, not exact
+        domain ranks, and are not part of this reference set.
+      </p>
       <p className="benchmark-table-scroll-note">
         Scroll the table horizontally to see bands, block scores and not-evaluable checks.
       </p>

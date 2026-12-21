@@ -6,6 +6,7 @@ import type { Probe } from "../types";
 
 export const MAX_BYTES = 1_000_000;
 export const REQUEST_TIMEOUT_MS = 4_000;
+export const SCANNER_USER_AGENT = "ReadyForAgentsBot/1.0 (+https://readyforagents.dev/methodology)";
 
 // Public IPv4 only. IPv6-only sites are reported as not evaluable, not silently retried.
 // The validated address is pinned in https.request: there is no second DNS resolution.
@@ -36,7 +37,12 @@ export function validateTarget(raw: string): URL {
   return url;
 }
 
-async function pinnedRequest(url: URL, accept: string, signal: AbortSignal): Promise<Probe> {
+async function pinnedRequest(
+  url: URL,
+  accept: string,
+  signal: AbortSignal,
+  onRequest?: () => void,
+): Promise<Probe> {
   const addresses = await lookup(url.hostname, { all: true, family: 4 });
   if (signal.aborted) throw new Error("Request timed out.");
   if (
@@ -48,6 +54,7 @@ async function pinnedRequest(url: URL, accept: string, signal: AbortSignal): Pro
   }
   const address = addresses[0];
   return new Promise((resolve, reject) => {
+    onRequest?.();
     const req = https.request(
       url,
       {
@@ -60,7 +67,7 @@ async function pinnedRequest(url: URL, accept: string, signal: AbortSignal): Pro
         headers: {
           Accept: accept,
           "Accept-Encoding": "identity",
-          "User-Agent": "ReadyForAgentsBot/1.0 (+https://readyforagents.dev/methodology)",
+          "User-Agent": SCANNER_USER_AGENT,
         },
       },
       (res) => {
@@ -100,6 +107,10 @@ export async function safeGet(
   accept = "*/*",
   overallSignal?: AbortSignal,
   consume?: () => void,
+  options?: {
+    allow?: (url: URL) => Promise<boolean>;
+    onRequest?: () => void;
+  },
 ): Promise<Probe> {
   const controller = new AbortController();
   const signal = overallSignal
@@ -110,10 +121,12 @@ export async function safeGet(
   try {
     let url = validateTarget(raw);
     for (let hop = 0; hop <= 2; hop++) {
+      if (options?.allow && !(await options.allow(url)))
+        throw new Error("Benchmark robots policy withheld this request.");
       consume?.();
       // Race DNS as well: OS resolution cannot be cancelled reliably on every Node version.
       const result = await Promise.race([
-        pinnedRequest(url, accept, signal),
+        pinnedRequest(url, accept, signal, options?.onRequest),
         new Promise<never>((_resolve, reject) => {
           signal.addEventListener("abort", () => reject(new Error("Request timed out.")), {
             once: true,

@@ -21,10 +21,21 @@ import { attr, elements, linkTargets } from "./parse";
 
 export const MAX_REQUESTS = 24;
 export const SCAN_TIMEOUT_MS = 8_000;
+export const MAX_CONCURRENT_REQUESTS = 6;
 const AI_CATALOG_ACCEPT = "application/ai-catalog+json, application/json;q=0.9";
+type ScanOptions = {
+  wrapNetwork?: (request: Requester, fetchRobots: Requester) => Requester;
+  onRequest?: () => void;
+  onObservations?: (observations: Observations) => void;
+  allow?: (url: URL, fetchRobots: Requester) => Promise<boolean>;
+};
 
 // No deep crawl, no MCP tool calls, and no JavaScript execution.
-export async function scanDomain(input: string, request?: Requester): Promise<Report> {
+export async function scanDomain(
+  input: string,
+  request?: Requester,
+  options?: ScanOptions,
+): Promise<Report> {
   const domain = normalizeDomain(input);
   const origin = `https://${domain}`;
   const started = Date.now();
@@ -38,6 +49,15 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
       throw new Error("Scan request/time budget reached.");
     count++;
   };
+  const fetchRobots: Requester = (url, accept) =>
+    safeGet(url, accept, controller.signal, consume, { onRequest: options?.onRequest });
+  const allow = options?.allow;
+  const fetchPublic: Requester = (url, accept) =>
+    safeGet(url, accept, controller.signal, consume, {
+      onRequest: options?.onRequest,
+      allow: allow && ((target) => allow(target, fetchRobots)),
+    });
+  const liveRequest = options?.wrapNetwork?.(fetchPublic, fetchRobots) ?? fetchPublic;
   const get = async (key: string, path: string, accept = "*/*") => {
     let url = "";
     try {
@@ -46,7 +66,7 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
       if (request) {
         consume();
         probe = await request(url, accept);
-      } else probe = await safeGet(url, accept, controller.signal, consume);
+      } else probe = await liveRequest(url, accept);
       observations[key] = probe;
     } catch (error) {
       observations[key] = {
@@ -60,9 +80,11 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
   };
   const batch = async (items: [string, string, string?][]) => {
     // Six concurrent requests per wave, with a shared eight-second hard deadline.
-    for (let i = 0; i < items.length; i += 6) {
+    for (let i = 0; i < items.length; i += MAX_CONCURRENT_REQUESTS) {
       await Promise.allSettled(
-        items.slice(i, i + 6).map(([key, path, accept]) => get(key, path, accept)),
+        items
+          .slice(i, i + MAX_CONCURRENT_REQUESTS)
+          .map(([key, path, accept]) => get(key, path, accept)),
       );
     }
   };
@@ -223,6 +245,7 @@ export async function scanDomain(input: string, request?: Requester): Promise<Re
     return analyze(domain, observations, count, Date.now() - started);
   } finally {
     clearTimeout(timer);
+    options?.onObservations?.(observations);
   }
 }
 

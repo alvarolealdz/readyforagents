@@ -1518,6 +1518,64 @@ code {
 .methodology-page > .notice {
   font-size: 14px;
 }
+.benchmark-edition {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.benchmark-edition h2,
+.benchmarks-page > section h2 {
+  margin: 0 0 12px;
+  font-size: 21px;
+}
+.benchmark-edition h3 {
+  margin: 28px 0 8px;
+  font-size: 16px;
+}
+.benchmark-edition p,
+.benchmarks-page > section > p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.benchmark-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 16px 0 20px;
+  padding: 0;
+  font-size: 14px;
+  list-style: none;
+}
+.benchmark-edition .benchmark-table th,
+.benchmark-edition .benchmark-table td {
+  white-space: normal;
+}
+.benchmark-edition .benchmark-table td:not(:first-child) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.benchmark-unmeasured {
+  margin: 24px 0;
+  padding: 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 14px;
+}
+.benchmark-unmeasured summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.benchmark-unmeasured ul {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.benchmark-unmeasured li + li {
+  margin-top: 8px;
+}
 .blog-date {
   display: block;
   margin-bottom: 10px;

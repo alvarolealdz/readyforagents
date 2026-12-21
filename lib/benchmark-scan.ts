@@ -1,0 +1,119 @@
+import robotsParser from "robots-parser";
+import { type DomainResult, type Reason, type SignalRow, signalIds } from "./benchmark-edition";
+import type { PanelRow } from "./benchmark-panel";
+import { scanDomain } from "./scanner";
+import { botChallenge, type Observations } from "./scanner/analyze";
+import { SCANNER_USER_AGENT } from "./scanner/network";
+import type { Probe, Report, Requester } from "./types";
+
+const botName = SCANNER_USER_AGENT.split("/")[0];
+
+function failure(detail: string): Reason {
+  if (/benchmark robots policy/i.test(detail)) return "robots-policy";
+  if (/bot challenge/i.test(detail)) return "bot-challenge";
+  if (/timed out|timeout/i.test(detail)) return "timeout";
+  if (/HTTP (401|403|429)\b/.test(detail)) return "access-denied";
+  if (/HTTP [45]\d\d\b/.test(detail)) return "http-error";
+  if (/budget|not requested/i.test(detail)) return "scan-budget";
+  if (/ENOTFOUND|EAI_AGAIN|ECONN|TLS|certificate|network destination|redirect limit/i.test(detail))
+    return "network-error";
+  return "unreadable-response";
+}
+
+function homepageFailure(home?: Probe, robots?: Probe): Reason | null {
+  if (botChallenge(home) || (home?.error?.includes("robots policy") && botChallenge(robots)))
+    return "bot-challenge";
+  if (home?.error?.includes("robots policy") && robots?.error) return failure(robots.error);
+  if (home?.error?.includes("robots policy") && robots && robots.status >= 400)
+    return failure(`HTTP ${robots.status}`);
+  if (!home || home.status === 0) return failure(home?.error ?? "Network destination not reached");
+  if (home.status === 200) return null;
+  return failure(`HTTP ${home.status}`);
+}
+
+export function toDomainResult(
+  entry: PanelRow,
+  report: Report | undefined,
+  observations: Observations,
+  wireRequests: number,
+  robots?: Probe,
+): DomainResult {
+  const home = observations.home;
+  const origin = home && home.status > 0 ? new URL(home.url).origin : null;
+  const unavailable = homepageFailure(home, robots);
+  const checks = new Map(report?.blocks.flatMap((block) => block.checks).map((c) => [c.id, c]));
+  const rows: SignalRow[] = signalIds.map((signal) => {
+    const check = checks.get(signal);
+    if (!check && !unavailable) throw new Error(`Rubric check missing: ${signal}`);
+    const status = unavailable || !check ? "not-evaluable" : check.status;
+    const reason =
+      unavailable ??
+      (status === "pass"
+        ? "criteria-met"
+        : status === "partial"
+          ? "partial-match"
+          : check?.unscoredReason
+            ? "legacy-card"
+            : status === "fail"
+              ? "not-detected"
+              : failure(check?.evidence ?? ""));
+    return {
+      ...entry,
+      effectiveOrigin: origin,
+      signal,
+      status,
+      reason,
+      presence: status === "not-evaluable" ? null : status !== "fail" || reason === "legacy-card",
+      structuralValidity: status === "not-evaluable" ? null : status === "pass",
+    };
+  });
+  return { rows, wireRequests, reason: unavailable };
+}
+
+export function robotsPolicy() {
+  const robots = new Map<string, Promise<Probe>>();
+  function read(origin: string, fetchRobots: Requester) {
+    const pending =
+      robots.get(origin) ?? fetchRobots(new URL("/robots.txt", origin).href, "text/plain");
+    robots.set(origin, pending);
+    return pending;
+  }
+  return {
+    read,
+    observed: (origin: string) => robots.get(origin),
+    async allow(url: URL, fetchRobots: Requester) {
+      const address = new URL("/robots.txt", url.origin).href;
+      const probe = await read(url.origin, fetchRobots);
+      if (probe.status === 404 || probe.status === 410) return true;
+      if (probe.status !== 200 || probe.error || botChallenge(probe)) return false;
+      const rules = robotsParser(address, probe.body);
+      return (
+        !(Number(rules.getCrawlDelay(botName)) > 0) && rules.isAllowed(url.href, botName) === true
+      );
+    },
+  };
+}
+
+export async function measureDomain(entry: PanelRow): Promise<DomainResult> {
+  let observations: Observations = {};
+  let wireRequests = 0;
+  let report: Report | undefined;
+  const policy = robotsPolicy();
+  const origin = `https://${entry.domain}`;
+  try {
+    report = await scanDomain(entry.domain, undefined, {
+      allow: policy.allow,
+      wrapNetwork: (request, fetchRobots) => async (url, accept) => {
+        if (url !== `${origin}/robots.txt`) return request(url, accept);
+        return policy.read(origin, fetchRobots);
+      },
+      onRequest: () => wireRequests++,
+      onObservations: (probes) => {
+        observations = probes;
+      },
+    });
+  } catch (error) {
+    if (!observations.home || observations.home.status !== 0) throw error;
+  }
+  return toDomainResult(entry, report, observations, wireRequests, await policy.observed(origin));
+}
