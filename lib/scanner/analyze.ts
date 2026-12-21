@@ -190,7 +190,7 @@ export function botChallenge(p?: Probe): boolean {
   return content.replace(/\s+/g, " ").trim().length < 120;
 }
 const ok = (p?: Probe) => p?.status === 200 && !p.error && !botChallenge(p);
-const isText = (p?: Probe) =>
+export const isText = (p?: Probe) =>
   ok(p) &&
   /text\/(plain|markdown)/i.test(p?.headers["content-type"] ?? "") &&
   !/<(?:!doctype|html)\b/i.test(p?.body ?? "");

@@ -2,7 +2,7 @@ import robotsParser from "robots-parser";
 import { type DomainResult, type Reason, type SignalRow, signalIds } from "./benchmark-edition";
 import type { PanelRow } from "./benchmark-panel";
 import { scanDomain } from "./scanner";
-import { botChallenge, type Observations } from "./scanner/analyze";
+import { botChallenge, isText, type Observations } from "./scanner/analyze";
 import { SCANNER_USER_AGENT } from "./scanner/network";
 import type { Probe, Report, Requester } from "./types";
 
@@ -85,7 +85,7 @@ export function robotsPolicy() {
       const address = new URL("/robots.txt", url.origin).href;
       const probe = await read(url.origin, fetchRobots);
       if (probe.status === 404 || probe.status === 410) return true;
-      if (probe.status !== 200 || probe.error || botChallenge(probe)) return false;
+      if (!isText(probe)) return false;
       const rules = robotsParser(address, probe.body);
       return (
         !(Number(rules.getCrawlDelay(botName)) > 0) && rules.isAllowed(url.href, botName) === true

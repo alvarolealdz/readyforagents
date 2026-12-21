@@ -143,7 +143,7 @@ describe("offline robots policy", () => {
       async (url: string): Promise<Probe> => ({
         url,
         status: 200,
-        headers: {},
+        headers: { "content-type": "text/plain" },
         body: url.includes("beta.org")
           ? "User-agent: *\nCrawl-delay: 3"
           : "User-agent: ReadyForAgentsBot\nDisallow: /private\nAllow: /private/public",
@@ -161,5 +161,21 @@ describe("offline robots policy", () => {
       ["https://alpha.org/robots.txt", "text/plain"],
       ["https://beta.org/robots.txt", "text/plain"],
     ]);
+  });
+
+  it.each([
+    "text/html",
+    "text/plain",
+  ])("withholds access for a 200 HTML soft 404 served as %s", async (mime) => {
+    const url = new URL("https://alpha.org/");
+    const policy = robotsPolicy();
+    await expect(
+      policy.allow(url, async (address) => ({
+        url: address,
+        status: 200,
+        headers: { "content-type": mime },
+        body: "<!doctype html><html><title>Page not found</title></html>",
+      })),
+    ).resolves.toBe(false);
   });
 });
