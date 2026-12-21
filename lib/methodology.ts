@@ -2,6 +2,11 @@ export const methodologyChangelog = [
   {
     date: "2026-12-21",
     summary:
+      "Reviewed the methodology against the scanner, report and badge behavior, reference benchmark data and the Dec 21 standards radar; no additional drift found.",
+  },
+  {
+    date: "2026-12-21",
+    summary:
       "Updated scoped llms.txt discovery and v2.1 link handling, WebMCP static signals, bounded AI Catalog discovery for MCP and A2A, and pricing.md presence scoring.",
   },
   {

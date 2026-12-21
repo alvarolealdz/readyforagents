@@ -241,7 +241,7 @@ export default function Methodology() {
       <h2>Changelog</h2>
       <ul>
         {methodologyChangelog.map(({ date, summary }) => (
-          <li key={date}>
+          <li key={summary}>
             <time dateTime={date}>{formatBenchmarkDate(date)}</time> — {summary}
           </li>
         ))}
