@@ -6,6 +6,8 @@ Qualified user = someone who completes a domain scan and then sees its report. A
 
 ## Monday read
 
+Before internal production checks (including QA and automation), open a fresh tab with `?internal=1` in every browser profile and confirm `internal-traffic=1` in this site's localStorage. If only sessionStorage holds the marker, use that same tab. If neither store holds it, use local or CI instead: the exclusion survives in-app navigation in the marked document but not a fresh unmarked load. To restore measurement, close existing site tabs and clear the site's stored data before opening an unmarked URL; `?internal=0` does nothing. Browsers that report WebDriver are also excluded, but not all automation reports it. Visits recorded before a verified exclusion cannot be reliably separated; report affected weeks as unavailable.
+
 1. Open [Vercel Web Analytics](https://vercel.com/alvarolealdz-1944s-projects/readyforagents/analytics), production.
 2. Select the previous complete UTC Monday–Sunday week. Record all-path **Visitors** and **Page Views**.
 3. Filter **Page = `/completed-scan`**. Its **Visitors** is qualified users (approximate); its **Page Views** is completed report views, not users.
