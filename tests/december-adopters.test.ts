@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { ReportView } from "../components/report-view";
 import { exampleReport } from "../lib/example";
 import { generateFiles } from "../lib/generators";
 import { MAX_REQUESTS, scanDomain } from "../lib/scanner";
@@ -228,6 +231,12 @@ describe("December standards radar adopters", () => {
     expect(check(report, "mcp")?.evidence).toContain(
       "A legacy MCP card was found through a catalog",
     );
+    const markup = renderToStaticMarkup(createElement(ReportView, { report, demo: true }));
+    expect(markup.match(/id="check-mcp"[^>]*><summary>.*?<\/summary>/)?.[0]).toContain(
+      'Legacy card found, not scored</span><span class="check-points">0/10',
+    );
+    expect(markup).toContain("<strong>Legacy MCP card found, not scored.</strong>");
+    expect(markup).not.toContain("No MCP discovery signal detected in this scan.");
   });
 
   it.each([

@@ -31,7 +31,8 @@ export function ReportView({
   headingRef?: Ref<HTMLHeadingElement>;
 }) {
   const checks = report.blocks.flatMap((b) => b.checks);
-  const noMcp = checks.find((c) => c.id === "mcp")?.status === "fail";
+  const mcp = checks.find((c) => c.id === "mcp");
+  const legacyMcp = mcp?.unscoredReason === "legacy-mcp-card";
   const reportUrl = `${SITE_URL}${links?.reportPath ?? `/report/${report.domain}`}`;
   const badgeUrl = `${SITE_URL}${links?.badgePath ?? `/api/badge/${report.domain}.svg`}`;
   const missing = checks.filter((c) => c.points < c.max);
@@ -266,7 +267,9 @@ export function ReportView({
                     </span>
                     <span className="check-label">{check.label}</span>
                     <span className={`status-text status-${check.status}`}>
-                      {statuses[check.status]}
+                      {check.unscoredReason === "legacy-mcp-card"
+                        ? "Legacy card found, not scored"
+                        : statuses[check.status]}
                     </span>
                     <span className="check-points">
                       {check.points}/{check.max}
@@ -318,10 +321,14 @@ export function ReportView({
                 </details>
               ))}
             </div>
-            {block.id === "protocols" && noMcp && (
+            {block.id === "protocols" && (legacyMcp || mcp?.status === "fail") && (
               <aside className="mcp-note">
                 <div>
-                  <strong>No MCP discovery signal detected in this scan.</strong>
+                  <strong>
+                    {legacyMcp
+                      ? "Legacy MCP card found, not scored."
+                      : "No MCP discovery signal detected in this scan."}
+                  </strong>
                   <p>Browse public MCP servers on MCP District.</p>
                 </div>
                 <a href="https://mcpdistrict.com" target="_blank" rel="noreferrer">

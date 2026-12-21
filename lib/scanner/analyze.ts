@@ -609,20 +609,23 @@ export function analyze(
       label: "Protocols / Tools",
       description: "Protocol declarations",
       checks: [
-        check(
-          "mcp",
-          "MCP discovery",
-          10,
-          mcp ? 10 : 0,
-          mcp
-            ? "Remote MCP Server Card metadata detected. Connection not tested."
-            : legacyMcp
-              ? "A legacy MCP card was found through a catalog. It does not match the current remote Server Card shape used for scoring."
-              : "No remote MCP Server Card detected at the locations checked.",
-          "If you operate a remote MCP server, link its card from /.well-known/ai-catalog.json using the draft AI Catalog format.",
-          SOURCES.mcp,
-          [mcp || legacyMcp, ...mcpCatalogs, ...mcpProbes],
-        ),
+        {
+          ...check(
+            "mcp",
+            "MCP discovery",
+            10,
+            mcp ? 10 : 0,
+            mcp
+              ? "Remote MCP Server Card metadata detected. Connection not tested."
+              : legacyMcp
+                ? "A legacy MCP card was found through a catalog. It does not match the current remote Server Card shape used for scoring."
+                : "No remote MCP Server Card detected at the locations checked.",
+            "If you operate a remote MCP server, link its card from /.well-known/ai-catalog.json using the draft AI Catalog format.",
+            SOURCES.mcp,
+            [mcp || legacyMcp, ...mcpCatalogs, ...mcpProbes],
+          ),
+          ...(!mcp && legacyMcp ? { unscoredReason: "legacy-mcp-card" as const } : {}),
+        },
         check(
           "a2a",
           "A2A agent card",

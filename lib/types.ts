@@ -5,6 +5,7 @@ export type Check = {
   points: number;
   max: number;
   status: CheckStatus;
+  unscoredReason?: "legacy-mcp-card";
   evidence: string;
   fix: string;
   source: string;
