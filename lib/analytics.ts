@@ -1,15 +1,36 @@
 import type { BeforeSend } from "@vercel/analytics";
 
+const storageKey = "internal-traffic";
+const storageNames = ["localStorage", "sessionStorage"] as const;
+const optedOutWindows = new WeakSet<Window>();
+
 export function isInternalTraffic() {
-  const internal = new URLSearchParams(window.location.search).get("internal");
-  try {
-    if (internal === "1") window.localStorage.setItem("internal-traffic", "1");
-    if (internal === "0") window.localStorage.removeItem("internal-traffic");
-    if (window.localStorage.getItem("internal-traffic") === "1") return true;
-  } catch {
-    // The URL still works for the current page if storage is blocked.
+  if (new URLSearchParams(window.location.search).get("internal") === "1") {
+    if (!optedOutWindows.has(window)) {
+      optedOutWindows.add(window);
+      for (const name of storageNames) {
+        try {
+          window[name].setItem(storageKey, "1");
+        } catch {
+          // Another store may still be available.
+        }
+      }
+    }
+    return true;
   }
-  return internal === "1" || window.navigator.webdriver === true;
+
+  if (optedOutWindows.has(window)) return true;
+  for (const name of storageNames) {
+    try {
+      if (window[name].getItem(storageKey) === "1") {
+        optedOutWindows.add(window);
+        return true;
+      }
+    } catch {
+      // Another store may still hold the opt-out.
+    }
+  }
+  return window.navigator.webdriver === true;
 }
 
 export const excludeInternalTraffic: BeforeSend = (event) => (isInternalTraffic() ? null : event);

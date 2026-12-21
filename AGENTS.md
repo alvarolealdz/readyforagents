@@ -18,7 +18,7 @@ Each week, verify `app/methodology/page.tsx` against `lib/scanner/`, `lib/types.
 
 ## Weekly numbers
 
-Before any internal production browsing, open `?internal=1` in each browser profile; `?internal=0` clears the opt-out. Report weeks when internal visits cannot be separated as unavailable.
+Before any internal production browsing, set and verify the opt-out in each browser profile as described in [the analytics guide](docs/analytics.md#monday-read). If it cannot be verified, use local or CI. Report weeks when internal visits cannot be separated as unavailable.
 
 Qualified user = someone who completes a domain scan **and sees the report**. The report’s actual visible page view is normalized to `/completed-scan` in free Vercel Web Analytics; failed/unfinished scans, examples and badge loads do not qualify. A shared-link visitor qualifies only after its scan succeeds. No extra custom event or invented view is sent. At [Web Analytics](https://vercel.com/alvarolealdz-1944s-projects/readyforagents/analytics), select the previous full UTC Monday–Sunday week: read all-path **Visitors** and **Page Views**, then filter **Page = `/completed-scan`** and read **Visitors** as qualified users. Repeat for the preceding full week. These are approximate anonymous visitors, not verified or perfectly cross-day-deduplicated people. Never sum daily uniques; say unavailable if collection/range is unavailable. No prelaunch baseline exists. Export each Monday (free reporting window: one month). Details: [docs/analytics.md](docs/analytics.md).
 

@@ -6,7 +6,7 @@ Qualified user = someone who completes a domain scan and then sees its report. A
 
 ## Monday read
 
-Before checking production, open a URL with `?internal=1` in every internal browser profile (including QA and automated checks). This browser-specific opt-out persists until site data is cleared or a URL with `?internal=0` is opened. Analytics also drops events from browsers that report WebDriver automation, but not all automated browsers do. Earlier visits and visits from browsers that weren't opted out cannot be separated reliably; report affected weeks as unavailable rather than including internal visits.
+Before internal production checks (including QA and automation), open a fresh tab with `?internal=1` in every browser profile and confirm `internal-traffic=1` in this site's localStorage. If only sessionStorage holds the marker, use that same tab. If neither store holds it, use local or CI instead: the exclusion survives in-app navigation in the marked document but not a fresh unmarked load. To restore measurement, close existing site tabs and clear the site's stored data before opening an unmarked URL; `?internal=0` does nothing. Browsers that report WebDriver are also excluded, but not all automation reports it. Visits recorded before a verified exclusion cannot be reliably separated; report affected weeks as unavailable.
 
 1. Open [Vercel Web Analytics](https://vercel.com/alvarolealdz-1944s-projects/readyforagents/analytics), production.
 2. Select the previous complete UTC Monday–Sunday week. Record all-path **Visitors** and **Page Views**.
