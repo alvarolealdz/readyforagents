@@ -8,7 +8,8 @@ import {
 } from "../lib/benchmark-edition";
 import { type PanelSource, selectPanel } from "../lib/benchmark-panel";
 import { robotsPolicy, toDomainResult } from "../lib/benchmark-scan";
-import { exampleObservations, exampleReport } from "../lib/example";
+import { exampleObservations, exampleProbe, exampleReport } from "../lib/example";
+import { analyze } from "../lib/scanner/analyze";
 import { REQUEST_TIMEOUT_MS, safeGet } from "../lib/scanner/network";
 import type { Probe } from "../lib/types";
 
@@ -69,6 +70,31 @@ describe("benchmark panel", () => {
 });
 
 describe("edition artifacts", () => {
+  it("records a detected legacy MCP card even when a current source cannot be evaluated", () => {
+    const probes = exampleObservations();
+    probes.linkedMcpCard = exampleProbe(
+      "/legacy.json",
+      JSON.stringify({
+        kind: "product",
+        name: "Example",
+        description: "Legacy card",
+        version: "1.0",
+        transport: "streamable-http",
+        url: "https://example.com/mcp",
+      }),
+      "application/json",
+    );
+    probes.mcpCard = { ...exampleProbe("/.well-known/mcp/server-card.json", ""), status: 403 };
+    const entry = { domain: "example.com", rank: 1000, stratum: "top-10k" } as const;
+    const { rows } = toDomainResult(entry, analyze(entry.domain, probes), probes, 2);
+    expect(rows.find(({ signal }) => signal === "mcp")).toMatchObject({
+      status: "not-evaluable",
+      presence: true,
+      structuralValidity: null,
+      reason: "legacy-card",
+    });
+  });
+
   it("records redirects as origins only and preserves non-measurement without emitting evidence bodies", () => {
     const panel = selectPanel(csv(origins), source, seed, 1);
     const probes = exampleObservations();

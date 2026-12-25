@@ -63,7 +63,8 @@ export function toDomainResult(
       signal,
       status,
       reason,
-      presence: status === "not-evaluable" ? null : status !== "fail" || reason === "legacy-card",
+      presence:
+        reason === "legacy-card" ? true : status === "not-evaluable" ? null : status !== "fail",
       structuralValidity: status === "not-evaluable" ? null : status === "pass",
     };
   });
