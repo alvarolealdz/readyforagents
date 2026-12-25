@@ -132,12 +132,15 @@ export async function safeGet(
     : controller.signal;
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   timer.unref();
+  let policyDeniedAt: string | undefined;
   try {
     let url = validateTarget(raw);
     for (let hop = 0; hop <= 2; hop++) {
       const allow = options?.allow;
-      if (allow && !(await beforeAbort(() => allow(url), signal)))
+      if (allow && !(await beforeAbort(() => allow(url), signal))) {
+        policyDeniedAt = url.origin;
         throw new Error("Benchmark robots policy withheld this request.");
+      }
       signal.throwIfAborted();
       consume?.();
       // Race DNS as well: OS resolution cannot be cancelled reliably on every Node version.
@@ -157,6 +160,7 @@ export async function safeGet(
       status: 0,
       headers: {},
       body: "",
+      ...(policyDeniedAt ? { policyDeniedAt } : {}),
       error: signal.aborted
         ? "Request timed out (4 s limit)."
         : error instanceof Error

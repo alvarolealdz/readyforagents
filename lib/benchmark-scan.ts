@@ -20,12 +20,19 @@ function failure(detail: string): Reason {
   return "unreadable-response";
 }
 
-function homepageFailure(home?: Probe, robots?: Probe): Reason | null {
-  if (botChallenge(home) || (home?.error?.includes("robots policy") && botChallenge(robots)))
-    return "bot-challenge";
-  if (home?.error?.includes("robots policy") && robots?.error) return failure(robots.error);
-  if (home?.error?.includes("robots policy") && robots && robots.status >= 400)
-    return failure(`HTTP ${robots.status}`);
+function homepageFailure(
+  home?: Probe,
+  robots?: (origin: string) => Probe | undefined,
+): Reason | null {
+  if (botChallenge(home)) return "bot-challenge";
+  if (home?.policyDeniedAt) {
+    const policy = robots?.(home.policyDeniedAt);
+    if (botChallenge(policy)) return "bot-challenge";
+    if (policy?.error) return failure(policy.error);
+    if (policy && policy.status >= 400 && ![404, 410].includes(policy.status))
+      return failure(`HTTP ${policy.status}`);
+    return "robots-policy";
+  }
   if (!home || home.status === 0) return failure(home?.error ?? "Network destination not reached");
   if (home.status === 200) return null;
   return failure(`HTTP ${home.status}`);
@@ -36,7 +43,7 @@ export function toDomainResult(
   report: Report | undefined,
   observations: Observations,
   wireRequests: number,
-  robots?: Probe,
+  robots?: (origin: string) => Probe | undefined,
 ): DomainResult {
   const home = observations.home;
   const origin = home && home.status > 0 ? new URL(home.url).origin : null;
@@ -73,15 +80,20 @@ export function toDomainResult(
 
 export function robotsPolicy() {
   const robots = new Map<string, Promise<Probe>>();
+  const observations = new Map<string, Probe>();
   function read(origin: string, fetchRobots: Requester) {
     const pending =
-      robots.get(origin) ?? fetchRobots(new URL("/robots.txt", origin).href, "text/plain");
+      robots.get(origin) ??
+      fetchRobots(new URL("/robots.txt", origin).href, "text/plain").then((probe) => {
+        observations.set(origin, probe);
+        return probe;
+      });
     robots.set(origin, pending);
     return pending;
   }
   return {
     read,
-    observed: (origin: string) => robots.get(origin),
+    observed: (origin: string) => observations.get(origin),
     async allow(url: URL, fetchRobots: Requester) {
       const address = new URL("/robots.txt", url.origin).href;
       const probe = await read(url.origin, fetchRobots);
@@ -116,5 +128,5 @@ export async function measureDomain(entry: PanelRow): Promise<DomainResult> {
   } catch (error) {
     if (!observations.home || observations.home.status !== 0) throw error;
   }
-  return toDomainResult(entry, report, observations, wireRequests, await policy.observed(origin));
+  return toDomainResult(entry, report, observations, wireRequests, policy.observed);
 }

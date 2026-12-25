@@ -41,6 +41,7 @@ export type Probe = {
   headers: Record<string, string>;
   body: string;
   error?: string;
+  policyDeniedAt?: string;
 };
 export type Requester = (url: string, accept?: string) => Promise<Probe>;
 

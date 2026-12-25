@@ -165,6 +165,32 @@ describe("edition artifacts", () => {
 });
 
 describe("offline robots policy", () => {
+  it("uses the denied redirect origin's policy instead of a referring origin's 404", async () => {
+    const referring = "https://alpha.org";
+    const target = "https://beta.org";
+    const policy = robotsPolicy();
+    const fetchRobots = async (url: string) => ({
+      url,
+      status: url.startsWith(referring) ? 404 : 200,
+      headers: { "content-type": "text/plain" },
+      body: "User-agent: *\nDisallow: /",
+    });
+    await expect(policy.allow(new URL(referring), fetchRobots)).resolves.toBe(true);
+    const blocked = await safeGet(target, "*/*", undefined, undefined, {
+      allow: (url) => policy.allow(url, fetchRobots),
+    });
+    expect(blocked).toMatchObject({ status: 0, policyDeniedAt: target });
+    const result = toDomainResult(
+      { domain: "alpha.org", rank: 1000, stratum: "top-10k" },
+      undefined,
+      { home: { ...blocked, url: referring } },
+      3,
+      policy.observed,
+    );
+    expect(result.reason).toBe("robots-policy");
+    expect(result.rows[0]).toMatchObject({ effectiveOrigin: null, reason: "robots-policy" });
+  });
+
   it("bounds a pending policy lookup by the request timeout and never opens the timed-out request", async () => {
     vi.useFakeTimers();
     try {
