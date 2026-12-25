@@ -179,7 +179,7 @@ describe("public search metadata", () => {
       "https://huggingface.co/datasets/AgenticResourceDiscovery/agent-web-census",
       "https://developers.googleblog.com/en/connecting-the-agentic-web-with-ard-and-ai-catalog/",
       "https://ai-catalog.io/",
-      "https://desvela.ai/census/",
+      "https://desvela.ai/census/2026-12/",
       "/#scan",
       "/mcp-server-card",
       "/agent-card",
