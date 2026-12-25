@@ -190,10 +190,10 @@ export function botChallenge(p?: Probe): boolean {
   return content.replace(/\s+/g, " ").trim().length < 120;
 }
 const ok = (p?: Probe) => p?.status === 200 && !p.error && !botChallenge(p);
-export const isText = (p?: Probe) =>
-  ok(p) &&
-  /text\/(plain|markdown)/i.test(p?.headers["content-type"] ?? "") &&
-  !/<(?:!doctype|html)\b/i.test(p?.body ?? "");
+const hasTextMime = (p?: Probe) =>
+  ok(p) && /text\/(plain|markdown)/i.test(p?.headers["content-type"] ?? "");
+const isText = (p?: Probe) => hasTextMime(p) && !/<(?:!doctype|html)\b/i.test(p?.body ?? "");
+export const isRobotsText = (p?: Probe) => hasTextMime(p) && !/^\s*</.test(p?.body ?? "");
 const hasLlmsText = (p?: Probe): p is Probe => !!p && isText(p) && !!p.body.trim();
 export const validLlms = (p?: Probe): p is Probe => {
   if (!hasLlmsText(p)) return false;
@@ -347,7 +347,7 @@ export function analyze(
   const blocked = botChallenge(root);
   const metadata = metadataFrom(p, domain);
   const robots = p.robots;
-  const robotsValid = isText(robots) && /^\s*user-agent\s*:\s*\S/im.test(robots.body);
+  const robotsValid = isRobotsText(robots) && /^\s*user-agent\s*:\s*\S/im.test(robots.body);
   const retrieval = robotsValid && retrievalAllowed(robots.body);
   const signals =
     robotsValid &&

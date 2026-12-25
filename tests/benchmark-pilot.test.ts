@@ -253,4 +253,26 @@ describe("offline robots policy", () => {
       })),
     ).resolves.toBe(false);
   });
+
+  it("honors robots rules when a comment contains an HTML tag", async () => {
+    const policy = robotsPolicy();
+    const fetchRobots = async (url: string): Promise<Probe> => ({
+      url,
+      status: 200,
+      headers: { "content-type": "text/plain" },
+      body: "# Not an <html> document\nUser-agent: *\nDisallow: /private",
+    });
+    await expect(policy.allow(new URL("https://alpha.org/"), fetchRobots)).resolves.toBe(true);
+    await expect(policy.allow(new URL("https://alpha.org/private"), fetchRobots)).resolves.toBe(
+      false,
+    );
+    const observations = {
+      ...exampleObservations(),
+      robots: await fetchRobots("https://alpha.org/robots.txt"),
+    };
+    const report = analyze("alpha.org", observations);
+    expect(
+      report.blocks.flatMap((block) => block.checks).find(({ id }) => id === "robots"),
+    ).toMatchObject({ status: "partial" });
+  });
 });
