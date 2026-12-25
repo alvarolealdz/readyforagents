@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "edition": "2026-12",
-  "startedAt": "2026-12-25T22:27:11.388Z",
-  "finishedAt": "2026-12-25T22:37:14.618Z",
-  "durationMs": 603230,
-  "scannerVersion": "sha256:39fd94906481f02e9e63a895377e5bf5df5eaaaa53aa2e0e3d07199632331caa",
+  "startedAt": "2026-12-25T22:40:36.783Z",
+  "finishedAt": "2026-12-25T22:50:35.891Z",
+  "durationMs": 599108,
+  "scannerVersion": "sha256:263126b9c54c0fbfbd245a4ce7d43d32427d01be53328130af6041cfa6d8bdc6",
   "rubricVersion": 1,
   "config": {
     "mode": "edition",
-    "repoBaseRevision": "6e298511bb55fdb57a5b69ca7ea8eeab6a1e163d",
+    "repoBaseRevision": "e597ff3cd792bbaa70c6e39ae7dd1d77e3c5bc6e",
     "runtime": "v22.24.0",
     "maxRequestsPerDomain": 24,
     "maxConcurrentRequests": 6,
@@ -60,44 +60,44 @@
       }
     ]
   },
-  "wireRequests": 2715,
+  "wireRequests": 2696,
   "domainResults": {
     "top-10k": {
       "measured": 55,
       "notMeasured": 45
     },
     "10k-100k": {
-      "measured": 51,
-      "notMeasured": 49
+      "measured": 49,
+      "notMeasured": 51
     }
   },
   "errors": {
-    "network-error": 9,
-    "bot-challenge": 13,
-    "robots-policy": 25,
+    "network-error": 10,
+    "bot-challenge": 12,
+    "robots-policy": 27,
+    "timeout": 7,
     "access-denied": 25,
     "unreadable-response": 11,
-    "timeout": 7,
     "http-error": 4
   },
   "notEvaluableSignals": {
-    "network-error": 144,
+    "network-error": 160,
     "unreadable-response": 187,
-    "bot-challenge": 208,
-    "robots-policy": 404,
-    "scan-budget": 64,
+    "bot-challenge": 192,
+    "robots-policy": 436,
+    "timeout": 122,
+    "scan-budget": 60,
     "access-denied": 435,
-    "timeout": 114,
-    "http-error": 84
+    "http-error": 83
   },
   "files": [
     {
       "name": "signals.json",
-      "bytes": 847523
+      "bytes": 847286
     },
     {
       "name": "signals.csv",
-      "bytes": 265493
+      "bytes": 264944
     },
     {
       "name": "panel.json",
@@ -105,7 +105,7 @@
     },
     {
       "name": "manifest.json",
-      "bytes": 4131
+      "bytes": 4132
     }
   ]
 }
