@@ -9,6 +9,7 @@ import {
 import { type PanelSource, selectPanel } from "../lib/benchmark-panel";
 import { robotsPolicy, toDomainResult } from "../lib/benchmark-scan";
 import { exampleObservations, exampleReport } from "../lib/example";
+import { REQUEST_TIMEOUT_MS, safeGet } from "../lib/scanner/network";
 import type { Probe } from "../lib/types";
 
 const source: PanelSource = {
@@ -138,6 +139,28 @@ describe("edition artifacts", () => {
 });
 
 describe("offline robots policy", () => {
+  it("bounds a pending policy lookup by the request timeout and never opens the timed-out request", async () => {
+    vi.useFakeTimers();
+    try {
+      const consume = vi.fn();
+      const pending = safeGet("https://alpha.org/", "*/*", undefined, consume, {
+        allow: async () => {
+          await new Promise((resolve) => setTimeout(resolve, REQUEST_TIMEOUT_MS + 1000));
+          return true;
+        },
+      });
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+      await expect(pending).resolves.toMatchObject({
+        status: 0,
+        error: "Request timed out (4 s limit).",
+      });
+      await vi.runAllTimersAsync();
+      expect(consume).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("shares one fetch per origin and honors applicable path restrictions and crawl delays", async () => {
     const fetchRobots = vi.fn(
       async (url: string): Promise<Probe> => ({

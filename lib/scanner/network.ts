@@ -102,6 +102,20 @@ async function pinnedRequest(
   });
 }
 
+async function beforeAbort<T>(operation: () => Promise<T>, signal: AbortSignal): Promise<T> {
+  signal.throwIfAborted();
+  let onAbort: () => void = () => {};
+  const aborted = new Promise<never>((_resolve, reject) => {
+    onAbort = () => reject(new Error("Request timed out."));
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  try {
+    return await Promise.race([aborted, operation()]);
+  } finally {
+    signal.removeEventListener("abort", onAbort);
+  }
+}
+
 export async function safeGet(
   raw: string,
   accept = "*/*",
@@ -121,19 +135,16 @@ export async function safeGet(
   try {
     let url = validateTarget(raw);
     for (let hop = 0; hop <= 2; hop++) {
-      if (options?.allow && !(await options.allow(url)))
+      const allow = options?.allow;
+      if (allow && !(await beforeAbort(() => allow(url), signal)))
         throw new Error("Benchmark robots policy withheld this request.");
+      signal.throwIfAborted();
       consume?.();
       // Race DNS as well: OS resolution cannot be cancelled reliably on every Node version.
-      const result = await Promise.race([
-        pinnedRequest(url, accept, signal, options?.onRequest),
-        new Promise<never>((_resolve, reject) => {
-          signal.addEventListener("abort", () => reject(new Error("Request timed out.")), {
-            once: true,
-          });
-          if (signal.aborted) reject(new Error("Request timed out."));
-        }),
-      ]);
+      const result = await beforeAbort(
+        () => pinnedRequest(url, accept, signal, options?.onRequest),
+        signal,
+      );
       if (![301, 302, 303, 307, 308].includes(result.status)) return result;
       if (!result.headers.location || hop === 2)
         throw new Error("Redirect limit reached (2 hops).");
