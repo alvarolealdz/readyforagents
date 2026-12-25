@@ -4,6 +4,9 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import AgentCardPage, { metadata as agentCard } from "../app/agent-card/page";
+import AiCatalogSoft404Post, {
+  metadata as aiCatalogPost,
+} from "../app/blog/ai-catalog-ard-soft-404s/page";
 import BlogPage, { metadata as blog } from "../app/blog/page";
 import McpServerCardPost, { metadata as mcpPost } from "../app/blog/publish-mcp-server-card/page";
 import ExamplePage, { metadata as example } from "../app/example/page";
@@ -91,8 +94,11 @@ describe("public search metadata", () => {
     const index = elements(renderToStaticMarkup(<BlogPage />));
     const entry = index.find((node) => node.tagName === "a" && attr(node, "href") === postPath);
     expect(entry && textOf(entry)).toBe(mcpPost.title);
-    const entryDate = index.findIndex((node) => node.tagName === "time");
-    expect(entryDate).toBeGreaterThan(index.findIndex((node) => node.tagName === "h2"));
+    const entryHeading = index.findIndex(
+      (node) => node.tagName === "h2" && textOf(node) === mcpPost.title,
+    );
+    const entryDate = index.findIndex((node, i) => i > entryHeading && node.tagName === "time");
+    expect(entryDate).toBeGreaterThan(entryHeading);
 
     const article = elements(renderToStaticMarkup(<McpServerCardPost />));
     const heading = article.find((node) => node.tagName === "h1");
@@ -128,6 +134,61 @@ describe("public search metadata", () => {
         "/mcp-server-card",
       ]),
     );
+  });
+
+  it("lists the new post first and publishes matching article metadata and dated sources", () => {
+    const path = "/blog/ai-catalog-ard-soft-404s";
+    const published = "2026-12-25";
+    const sitemap = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+    expect(sitemapLocations(sitemap)).toContain(origin + path);
+    expect(aiCatalogPost.alternates?.canonical).toBe(path);
+    expect(aiCatalogPost.openGraph).toMatchObject({
+      type: "article",
+      title: aiCatalogPost.title,
+      description: aiCatalogPost.description,
+      url: path,
+      publishedTime: published,
+    });
+    const index = elements(renderToStaticMarkup(<BlogPage />));
+    const headingsAndDates = index
+      .filter((node) => node.tagName === "h2" || node.tagName === "time")
+      .map((node) => (node.tagName === "time" ? attr(node, "datetime") : textOf(node)));
+    expect(headingsAndDates).toEqual([aiCatalogPost.title, published, mcpPost.title, "2026-12-20"]);
+    expect(index.some((node) => node.tagName === "a" && attr(node, "href") === path)).toBe(true);
+
+    const article = elements(renderToStaticMarkup(<AiCatalogSoft404Post />));
+    const headingIndex = article.findIndex((node) => node.tagName === "h1");
+    expect(textOf(article[headingIndex])).toBe(aiCatalogPost.title);
+    const date = article[headingIndex + 1];
+    expect(date.tagName).toBe("time");
+    expect(attr(date, "datetime")).toBe(published);
+    expect(textOf(date)).toBe("December 25, 2026");
+    expect(jsonLd(article)).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: aiCatalogPost.title,
+      description: aiCatalogPost.description,
+      datePublished: published,
+      url: origin + path,
+      mainEntityOfPage: origin + path,
+    });
+    expect(
+      article.filter((node) => node.tagName === "a").map((node) => attr(node, "href")),
+    ).toEqual([
+      "/blog",
+      "https://huggingface.co/datasets/AgenticResourceDiscovery/agent-web-census",
+      "https://developers.googleblog.com/en/connecting-the-agentic-web-with-ard-and-ai-catalog/",
+      "https://ai-catalog.io/",
+      "https://desvela.ai/census/2026-12/",
+      "/#scan",
+      "/mcp-server-card",
+      "/agent-card",
+      "/methodology",
+    ]);
+    const example = article.find((node) => node.tagName === "pre");
+    expect(example && attr(example, "tabindex")).toBe("0");
+    expect(example && attr(example, "role")).toBe("region");
+    expect(example && attr(example, "aria-label")).toBe("Compare a catalog with a missing file");
   });
 
   it("publishes a linked-only catalog example and the scanner's literal schema URI", () => {

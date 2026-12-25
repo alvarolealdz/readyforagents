@@ -15,6 +15,17 @@ export const mcpPost = {
   dateLabel: "December 20, 2026",
 };
 
+export const aiCatalogSoft404Post = {
+  path: "/blog/ai-catalog-ard-soft-404s",
+  title: "Publish real /.well-known agent files, not soft 404s",
+  description:
+    "Check whether your AI Catalog or A2A agent card serves JSON instead of a fallback page, and return HTTP 404 for missing files.",
+  date: "2026-12-25",
+  dateLabel: "December 25, 2026",
+};
+
+export const blogPosts = [aiCatalogSoft404Post, mcpPost];
+
 export const blogOrigin = "https://readyforagents.dev";
 
 export function blogMetadata(

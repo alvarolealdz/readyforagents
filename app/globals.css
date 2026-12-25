@@ -1532,6 +1532,9 @@ code {
   border-bottom: 1px solid var(--line);
   padding: 20px 0;
 }
+.blog-entry + .blog-entry {
+  border-top: 0;
+}
 .blog-entry h2 {
   font-size: 21px;
   margin-bottom: 8px;
