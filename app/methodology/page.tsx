@@ -132,7 +132,10 @@ export default function Methodology() {
         {benchmarkDate} (median {stats.median}, range {stats.min}–{stats.max}). The list spans
         several categories, including developer tools, AI, commerce and media. It is not a random
         sample and is not representative of the web or of any industry. Bot challenges and other
-        access limits can leave checks not evaluable; those checks earn zero points.
+        access limits can leave checks not evaluable; those checks earn zero points. These scores
+        were recorded before the Dec 21 llms.txt scoring fix and have not been recalculated. A new
+        scan can award 8 instead of 4 points to an otherwise qualifying llms.txt file with a single
+        leading UTF-8 byte-order mark (BOM), even if the file has not changed.
       </p>
       <p className="benchmark-table-scroll-note">
         Scroll the table horizontally to see bands, block scores and not-evaluable checks.

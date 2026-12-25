@@ -3,7 +3,7 @@ export const methodologyChangelog = [
     id: "2026-12-21-weekly-review",
     date: "2026-12-21",
     summary:
-      "Reviewed the methodology against the scanner, report and badge behavior, reference benchmark data and the Dec 21 standards radar; fixed llms.txt scoring so a single leading UTF-8 BOM is accepted.",
+      "Reviewed the scanner, reports, badges, reference benchmarks and Dec 21 standards. Fixed llms.txt scoring so an otherwise qualifying file with one leading UTF-8 BOM can earn 8 instead of 4 points. The Dec 20 reference scores were not recalculated.",
   },
   {
     id: "2026-12-21-standards-update",
