@@ -6,6 +6,7 @@ import type { Probe } from "../types";
 
 export const MAX_BYTES = 1_000_000;
 export const REQUEST_TIMEOUT_MS = 4_000;
+export const SCANNER_USER_AGENT = "ReadyForAgentsBot/1.0 (+https://readyforagents.dev/methodology)";
 
 // Public IPv4 only. IPv6-only sites are reported as not evaluable, not silently retried.
 // The validated address is pinned in https.request: there is no second DNS resolution.
@@ -36,7 +37,12 @@ export function validateTarget(raw: string): URL {
   return url;
 }
 
-async function pinnedRequest(url: URL, accept: string, signal: AbortSignal): Promise<Probe> {
+async function pinnedRequest(
+  url: URL,
+  accept: string,
+  signal: AbortSignal,
+  onRequest?: () => void,
+): Promise<Probe> {
   const addresses = await lookup(url.hostname, { all: true, family: 4 });
   if (signal.aborted) throw new Error("Request timed out.");
   if (
@@ -48,6 +54,7 @@ async function pinnedRequest(url: URL, accept: string, signal: AbortSignal): Pro
   }
   const address = addresses[0];
   return new Promise((resolve, reject) => {
+    onRequest?.();
     const req = https.request(
       url,
       {
@@ -60,7 +67,7 @@ async function pinnedRequest(url: URL, accept: string, signal: AbortSignal): Pro
         headers: {
           Accept: accept,
           "Accept-Encoding": "identity",
-          "User-Agent": "ReadyForAgentsBot/1.0 (+https://readyforagents.dev/methodology)",
+          "User-Agent": SCANNER_USER_AGENT,
         },
       },
       (res) => {
@@ -95,11 +102,29 @@ async function pinnedRequest(url: URL, accept: string, signal: AbortSignal): Pro
   });
 }
 
+async function beforeAbort<T>(operation: () => Promise<T>, signal: AbortSignal): Promise<T> {
+  signal.throwIfAborted();
+  let onAbort: () => void = () => {};
+  const aborted = new Promise<never>((_resolve, reject) => {
+    onAbort = () => reject(new Error("Request timed out."));
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  try {
+    return await Promise.race([aborted, operation()]);
+  } finally {
+    signal.removeEventListener("abort", onAbort);
+  }
+}
+
 export async function safeGet(
   raw: string,
   accept = "*/*",
   overallSignal?: AbortSignal,
   consume?: () => void,
+  options?: {
+    allow?: (url: URL) => Promise<boolean>;
+    onRequest?: () => void;
+  },
 ): Promise<Probe> {
   const controller = new AbortController();
   const signal = overallSignal
@@ -107,20 +132,22 @@ export async function safeGet(
     : controller.signal;
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   timer.unref();
+  let policyDeniedAt: string | undefined;
   try {
     let url = validateTarget(raw);
     for (let hop = 0; hop <= 2; hop++) {
+      const allow = options?.allow;
+      if (allow && !(await beforeAbort(() => allow(url), signal))) {
+        policyDeniedAt = url.origin;
+        throw new Error("Benchmark robots policy withheld this request.");
+      }
+      signal.throwIfAborted();
       consume?.();
       // Race DNS as well: OS resolution cannot be cancelled reliably on every Node version.
-      const result = await Promise.race([
-        pinnedRequest(url, accept, signal),
-        new Promise<never>((_resolve, reject) => {
-          signal.addEventListener("abort", () => reject(new Error("Request timed out.")), {
-            once: true,
-          });
-          if (signal.aborted) reject(new Error("Request timed out."));
-        }),
-      ]);
+      const result = await beforeAbort(
+        () => pinnedRequest(url, accept, signal, options?.onRequest),
+        signal,
+      );
       if (![301, 302, 303, 307, 308].includes(result.status)) return result;
       if (!result.headers.location || hop === 2)
         throw new Error("Redirect limit reached (2 hops).");
@@ -133,6 +160,7 @@ export async function safeGet(
       status: 0,
       headers: {},
       body: "",
+      ...(policyDeniedAt ? { policyDeniedAt } : {}),
       error: signal.aborted
         ? "Request timed out (4 s limit)."
         : error instanceof Error

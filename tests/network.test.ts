@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({ lookup: vi.fn(), request: vi.fn() }));
 vi.mock("node:dns/promises", () => ({ lookup: mocks.lookup }));
 vi.mock("node:https", () => ({ default: { request: mocks.request } }));
 
-import { MAX_BYTES, safeGet } from "../lib/scanner/network";
+import { MAX_BYTES, REQUEST_TIMEOUT_MS, safeGet } from "../lib/scanner/network";
 
 beforeEach(() => {
   mocks.lookup.mockResolvedValue([{ address: "1.1.1.1", family: 4 }]);
@@ -86,6 +86,28 @@ describe("bounded DNS-pinned HTTP transport (no real network)", () => {
     });
     expect(limited.error).toContain("request budget");
     expect(mocks.request).toHaveBeenCalledTimes(2);
+  });
+  it("includes a fresh redirect target policy lookup in the original request timeout", async () => {
+    vi.useFakeTimers();
+    const origin = "https://public-site.com";
+    const target = "https://other-site.com";
+    serve(() => ({ status: 302, headers: { location: target } }));
+    const allow = vi.fn(async (url: URL) => {
+      await new Promise((resolve) =>
+        setTimeout(resolve, url.origin === origin ? 1_000 : REQUEST_TIMEOUT_MS),
+      );
+      return true;
+    });
+    const result = vi.fn();
+    const pending = safeGet(origin, "*/*", undefined, undefined, { allow }).then(result);
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+    expect(allow.mock.calls.map(([url]) => url.origin)).toEqual([origin, target]);
+    expect(result).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 0, error: "Request timed out (4 s limit)." }),
+    );
+    await vi.runAllTimersAsync();
+    await pending;
+    expect(mocks.request).toHaveBeenCalledTimes(1);
   });
   it("terminates an oversized response instead of parsing unbounded content", async () => {
     serve(() => ({ status: 200, body: "x".repeat(MAX_BYTES + 1) }));

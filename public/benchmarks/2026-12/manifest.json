@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "edition": "2026-12",
+  "startedAt": "2026-12-25T22:40:36.783Z",
+  "finishedAt": "2026-12-25T22:50:35.891Z",
+  "durationMs": 599108,
+  "scannerVersion": "sha256:263126b9c54c0fbfbd245a4ce7d43d32427d01be53328130af6041cfa6d8bdc6",
+  "rubricVersion": 1,
+  "config": {
+    "mode": "edition",
+    "repoBaseRevision": "e597ff3cd792bbaa70c6e39ae7dd1d77e3c5bc6e",
+    "runtime": "v22.24.0",
+    "maxRequestsPerDomain": 24,
+    "maxConcurrentRequests": 6,
+    "maxConcurrentDomains": 1,
+    "maxResponseBytes": 1000000,
+    "requestTimeoutMs": 4000,
+    "networkBudgetMs": 8000,
+    "redirectLimit": 2,
+    "betweenDomainDelayMs": 1000,
+    "userAgent": "ReadyForAgentsBot/1.0 (+https://readyforagents.dev/methodology)",
+    "robots": "Before content, check robots.txt per HTTPS origin, including redirect targets; reuse the response for the robots signal. Treat 404/410 as no policy. Withhold on robots denial, positive crawl delay, challenge or unavailable policy. All requests share the scanner's existing limits.",
+    "network": "Direct public DNS-pinned IPv4, HTTPS port 443, no proxy fallback, no retry"
+  },
+  "panel": {
+    "schemaVersion": 1,
+    "source": {
+      "name": "CrUX",
+      "id": "202611",
+      "releaseDate": "2026-12-08",
+      "url": "https://developer.chrome.com/docs/crux/release-notes#202611",
+      "inputUrl": "https://raw.githubusercontent.com/zakird/crux-top-lists/a0a59c5ec8d35e19975f04c456719b14769698d7/data/global/202611.csv.gz",
+      "rankKind": "bucket upper bound",
+      "attribution": "Google Chrome User Experience Report (CrUX), global November 2026 data, obtained from the Chrome (CrUX) Top Million Websites CSV cache maintained by Zakir Durumeric and David Adrian. Ready for Agents filtered to public HTTPS hostnames, deduplicated hosts and selected a seeded subset; it measured the signals independently. CrUX is used instead of Tranco because we found no clear permission to republish the Tranco list, which draws in part on Cloudflare Radar data (CC BY-NC 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseEvidence": "https://github.com/GoogleChrome/developer.chrome.com/blob/main/site/en/docs/crux/methodology/index.md#license",
+      "inputSha256": "68ea8076febd92a87c13e7d9f66c00d66e35c8c8359b5ab7dfe3d56cd5f82d66"
+    },
+    "seed": "readyforagents-benchmark-pilot-v1",
+    "samplingMethod": "Ascending SHA-256 hex of UTF-8 seed + newline + hostname within each stratum; hostname breaks ties.",
+    "frame": "Global Chrome UX Report origin buckets 1,000, 5,000 and 10,000 versus 50,000 and 100,000, before HTTPS hostname filtering. The rank is the original origin bucket ceiling, not an exact rank or recalculated hostname rank.",
+    "exclusions": "Only public-looking HTTPS hostnames on port 443, no user submissions. CrUX origins are normalized to hostnames with subdomains (including www) retained; duplicate hostnames keep the lowest eligible rank bucket. No substitutions after selection.",
+    "strata": [
+      {
+        "id": "top-10k",
+        "label": "Top 10,000",
+        "min": 1,
+        "max": 10000,
+        "eligible": 9978,
+        "planned": 100
+      },
+      {
+        "id": "10k-100k",
+        "label": "10,001–100,000",
+        "min": 10001,
+        "max": 100000,
+        "eligible": 89573,
+        "planned": 100
+      }
+    ]
+  },
+  "wireRequests": 2696,
+  "domainResults": {
+    "top-10k": {
+      "measured": 55,
+      "notMeasured": 45
+    },
+    "10k-100k": {
+      "measured": 49,
+      "notMeasured": 51
+    }
+  },
+  "errors": {
+    "network-error": 10,
+    "bot-challenge": 12,
+    "robots-policy": 27,
+    "timeout": 7,
+    "access-denied": 25,
+    "unreadable-response": 11,
+    "http-error": 4
+  },
+  "notEvaluableSignals": {
+    "network-error": 160,
+    "unreadable-response": 187,
+    "bot-challenge": 192,
+    "robots-policy": 436,
+    "timeout": 122,
+    "scan-budget": 60,
+    "access-denied": 435,
+    "http-error": 83
+  },
+  "files": [
+    {
+      "name": "signals.json",
+      "bytes": 847286
+    },
+    {
+      "name": "signals.csv",
+      "bytes": 264944
+    },
+    {
+      "name": "panel.json",
+      "bytes": 21695
+    },
+    {
+      "name": "manifest.json",
+      "bytes": 4284
+    }
+  ]
+}

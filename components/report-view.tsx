@@ -220,7 +220,8 @@ export function ReportView({
           zero points.{" "}
           <Link href="/methodology#benchmarks">
             See all {benchmark.stats.sampleSize} reference sites and limitations →
-          </Link>
+          </Link>{" "}
+          · <Link href="/benchmarks">Monthly signal benchmark →</Link>
         </p>
       </section>
       <div className="checks-heading">

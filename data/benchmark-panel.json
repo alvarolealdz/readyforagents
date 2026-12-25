@@ -1,0 +1,1040 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "name": "CrUX",
+    "id": "202611",
+    "releaseDate": "2026-12-08",
+    "url": "https://developer.chrome.com/docs/crux/release-notes#202611",
+    "inputUrl": "https://raw.githubusercontent.com/zakird/crux-top-lists/a0a59c5ec8d35e19975f04c456719b14769698d7/data/global/202611.csv.gz",
+    "rankKind": "bucket upper bound",
+    "attribution": "Google Chrome User Experience Report (CrUX), global November 2026 data, obtained from the Chrome (CrUX) Top Million Websites CSV cache maintained by Zakir Durumeric and David Adrian. Ready for Agents filtered to public HTTPS hostnames, deduplicated hosts and selected a seeded subset; it measured the signals independently. CrUX is used instead of Tranco because we found no clear permission to republish the Tranco list, which draws in part on Cloudflare Radar data (CC BY-NC 4.0).",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "licenseEvidence": "https://github.com/GoogleChrome/developer.chrome.com/blob/main/site/en/docs/crux/methodology/index.md#license",
+    "inputSha256": "68ea8076febd92a87c13e7d9f66c00d66e35c8c8359b5ab7dfe3d56cd5f82d66"
+  },
+  "seed": "readyforagents-benchmark-pilot-v1",
+  "samplingMethod": "Ascending SHA-256 hex of UTF-8 seed + newline + hostname within each stratum; hostname breaks ties.",
+  "frame": "Global Chrome UX Report origin buckets 1,000, 5,000 and 10,000 versus 50,000 and 100,000, before HTTPS hostname filtering. The rank is the original origin bucket ceiling, not an exact rank or recalculated hostname rank.",
+  "exclusions": "Only public-looking HTTPS hostnames on port 443, no user submissions. CrUX origins are normalized to hostnames with subdomains (including www) retained; duplicate hostnames keep the lowest eligible rank bucket. No substitutions after selection.",
+  "strata": [
+    {
+      "id": "top-10k",
+      "label": "Top 10,000",
+      "min": 1,
+      "max": 10000,
+      "eligible": 9978,
+      "planned": 100
+    },
+    {
+      "id": "10k-100k",
+      "label": "10,001–100,000",
+      "min": 10001,
+      "max": 100000,
+      "eligible": 89573,
+      "planned": 100
+    }
+  ],
+  "domains": [
+    {
+      "domain": "nfsp.ng",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.gegen-hartz.de",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "p-bandai.jp",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.unotv.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.tanishq.co.in",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "old.reddit.com",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.spicymms.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.hmetro.com.my",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.erofus.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.totalcasino.pl",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "dienynas.tamo.lt",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "1337x.la",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.videosdemadurasx.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.radios.com.br",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.gov.uk",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "signin.att.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "knackvideos.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "fr.cam4.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "telugu.news18.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "sports.betway.co.za",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "wurmz.net",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.academy.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.planetwin365.it",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.despegar.com.ar",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.eudora.com.br",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "auone-farm.ib-game.jp",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.sxyprn.com",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "in.indeed.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.royalmail.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.britannica.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.doclasse.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.klook.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.prabhatkhabar.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "ko-fi.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "olm.vn",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.drawnames.com.br",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "kakuyomu.jp",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "konjo.bet",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "monespaceprive.msa.fr",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "javday.app",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.faz.net",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.drmax.ro",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.hdblog.it",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.adac.de",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.win2day.at",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.apuestatotal.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "secure.bankofamerica.com",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "zpravy.aktualne.cz",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "mir-chitki.ru",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "web.clius.jp",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "smt.docomo.ne.jp",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.paypal.com",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "indianlovexxx.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.justwatch.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.pornhub.com",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.daiwa.co.jp",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "cz.erome.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "visualikigai.cmpunjabrashancard.pk",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "3dporndude.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "dpbossx.bet",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "lagoslife.app",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.almashhad.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.ap7am.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.jiomart.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.drudgereport.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "sexiha.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.ambitionbox.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "my.sanjesh.org",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "myspringfield.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "xhamsterlive.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "vocajnetoh.kjdqpemngx.net",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "xn--12c1ezaww.com",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.bpexch.io",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "accounts.lidl.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "myut.ut.ac.id",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "mks98.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www3.gobiernodecanarias.org",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.hornybank.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "es.scribd.com",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "merchant.pathao.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "chouseisan.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.practo.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "booksusi.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "cracku.in",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.ratemyprofessors.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "pandalog666.xyz",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.polygon.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.redfin.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "statshub.sportradar.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.gharsoaps.shop",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "colab.research.google.com",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.ardentnews.co.kr",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "adssettings.google.com",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "penidabetdua.com",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "yesplay.bet",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "videoxxx.sex",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "bpexch.live",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.chileautos.cl",
+      "rank": 10000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "es.stripchat.com",
+      "rank": 1000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "lk.gosuslugi.ru",
+      "rank": 5000,
+      "stratum": "top-10k"
+    },
+    {
+      "domain": "www.tourprom.ru",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "code.byted.org",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.manzoku.or.jp",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "store.finalfantasyxiv.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "consumertechchoice.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "splash247.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.sih.gov.in",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "meudanfe.com.br",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "uzporno.asia",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.wam.go.jp",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "pro.fiverr.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "sp.atrc.jp",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "portal.enbridgegas.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "9anime.es",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.lancashiretelegraph.co.uk",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "cdn.yxrcr.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "kompanionki.bg",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "paziresh.azmoon.iau.ir",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "jobs.3playmedia.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.zulily.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.thesun.ie",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "new.smartplace.naver.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "app.basecamp.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "parkland.schoology.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "truewaykids.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "supektibol.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "m.2fv88.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "gelatopique.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "epapir.gov.hu",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.specsavers.co.za",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.complex.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.toyota.fr",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.superkicks.in",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "loveplanet.ru",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "5184.fflivegame.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "hentai.adkami.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.flickreels.net",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "sensasi777-alter.site",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "hentaicop.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "vocabloco.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "awta.navotirax.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "identity.att.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "ahmed-elgohary.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.lastikcim.com.tr",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.paper-republic.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "s7agit4t.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "ehm-angka-togel-koitoto.pages.dev",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.proxyrarbg.to",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.duluthtrading.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.comperve.ufrn.br",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "app.browntape.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "uzo3g9.evooli.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.mondialrelay.be",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "clovertotomacau.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "addwats.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.nudeweb.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "cici.xworldxpp.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.lowi.es",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "difmark.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.misschina.info",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "es.pornhubpremium.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.crsnofake.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "frvr.myfunmax.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "yyc1eyq9.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "hijri-calendar.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "web.xarvis.kr",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "damataro.ru",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "doctor-yab.ir",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.multitran.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "game.sahabatindobet.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "fcs.up.gov.in",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "premium.chat",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "login.ricardo.ch",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "xnxxarabxxx.cam",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "sso.uni-muenster.de",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "biathlonlive.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "oprivado.ao",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.linguee.es",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "bp2hut.movielinkbd.at",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.thezeusnetwork.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "faast.amazon.co.uk",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "nepaliporn.video",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "test.mapnwea.org",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "hitvweb.org",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.minhavida.com.br",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "elverinosa.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.abs-cbn.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.lfmall.co.kr",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "herna.gapagroup.cz",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "mivideo.lat",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.hm.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "comparateur-offres.energie-info.fr",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "expo.dev",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.weightwatchers.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "2dgg.com",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "fr.dreametech.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "1xbet.co.ke",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "collect.creditmate.in",
+      "rank": 50000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "www.rinascente.it",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    },
+    {
+      "domain": "joeeitel.com",
+      "rank": 100000,
+      "stratum": "10k-100k"
+    }
+  ]
+}
