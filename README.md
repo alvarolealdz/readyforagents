@@ -15,6 +15,7 @@ No database or paid service is required. In production (Vercel or self-hosted, i
 - `/api/badge/<domain>.svg?s=<signed-score>`: cached, dated score badge. It survives memory-cache loss, never starts a scan, and expires after 30 days. It is not an auto-updating latest score.
 - `/example`: clearly labeled offline fixture, not a live domain result.
 - `/methodology`: complete rubric, sources and limitations.
+- `/webmcp-route-tests`: setup for the [local/CI Playwright reporter](packages/webmcp-route-tests/README.md), separate from the public scanner.
 - `/privacy`: temporary data and free usage measurement.
 
 Public files: `/llms.txt`, `/index.md`, `/pricing.md`, `/robots.txt`, `/sitemap.xml`, `/.well-known/security.txt`.

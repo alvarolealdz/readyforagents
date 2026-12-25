@@ -12,6 +12,7 @@ import McpServerCardPage, { metadata as mcpServerCard } from "../app/mcp-server-
 import MethodologyPage from "../app/methodology/page";
 import Home from "../app/page";
 import PricingMdPage, { metadata as pricingMd } from "../app/pricing-md/page";
+import WebMcpRouteTestsPage, { metadata as webMcpRouteTests } from "../app/webmcp-route-tests/page";
 import WebMcpX402Page, { metadata as webMcpX402 } from "../app/webmcp-x402/page";
 import { exampleReport } from "../lib/example";
 import { lastReviewed, methodologyChangelog } from "../lib/methodology";
@@ -54,6 +55,21 @@ function jsonLd(nodes: ReturnType<typeof elements>) {
 }
 
 describe("public search metadata", () => {
+  it("indexes the WebMCP route tests guide and links it from the structural check", () => {
+    const path = "/webmcp-route-tests";
+    const sitemap = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+    expect(sitemapLocations(sitemap)).toContain(origin + path);
+    expect(webMcpRouteTests.alternates?.canonical).toBe(path);
+    const guide = elements(renderToStaticMarkup(<WebMcpRouteTestsPage />));
+    const heading = guide.find((node) => node.tagName === "h1");
+    expect(heading && textOf(heading)).toBe(webMcpRouteTests.title);
+    expect(
+      elements(renderToStaticMarkup(<WebMcpX402Page />)).some(
+        (node) => node.tagName === "a" && attr(node, "href") === path,
+      ),
+    ).toBe(true);
+  });
+
   it("lists the example and landing pages without marking the example noindex", () => {
     const sitemap = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
     expect(sitemapLocations(sitemap)).toEqual(
