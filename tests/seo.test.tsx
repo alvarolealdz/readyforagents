@@ -241,6 +241,16 @@ describe("public search metadata", () => {
     expect(attr(dates[1], "datetime")).toBe(lastReviewed);
   });
 
+  it("uses unique stable ids for methodology changelog entries", () => {
+    const ids = methodologyChangelog.map((entry) => entry.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual([
+      "2026-12-21-weekly-review",
+      "2026-12-21-standards-update",
+      "2026-12-20-rubric-review",
+    ]);
+  });
+
   it("names rubric sources and distinguishes related reading from specifications", () => {
     const nodes = elements(renderToStaticMarkup(<MethodologyPage />));
     const sources = nodes

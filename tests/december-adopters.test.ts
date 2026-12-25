@@ -143,6 +143,20 @@ describe("December standards radar adopters", () => {
     );
   });
 
+  it.each([
+    ["without BOM, LF", "", "\n"],
+    ["with BOM, LF", "\uFEFF", "\n"],
+    ["without BOM, CRLF", "", "\r\n"],
+    ["with BOM, CRLF", "\uFEFF", "\r\n"],
+  ] as const)("scores a leading-BOM llms.txt equivalently: %s", async (_label, bom, newline) => {
+    const body = bom + mintlify.replaceAll("\n", newline);
+    const report = await scanDomain(
+      "www.mintlify.com",
+      requester({ [mintlifyUrl]: fixture(body, "text/plain") }),
+    );
+    expect(check(report, "llms")?.points).toBe(8);
+  });
+
   it("discovers PostHog's cross-host card from its AI Catalog without calling the MCP remote", async () => {
     const request = requester({
       [posthogCatalogUrl]: fixture(JSON.stringify(posthogCatalog), "application/ai-catalog+json"),
