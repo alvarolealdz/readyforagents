@@ -245,6 +245,7 @@ describe("public search metadata", () => {
     const ids = methodologyChangelog.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual([
+      "2026-12-25-robots-html-detection",
       "2026-12-21-weekly-review",
       "2026-12-21-standards-update",
       "2026-12-20-rubric-review",

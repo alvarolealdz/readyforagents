@@ -105,6 +105,10 @@ export default async function BenchmarksPage() {
               </li>
             </ul>
             <p>
+              In the signals CSV and JSON, <code>rank</code> is the CrUX rank bucket ceiling, not an
+              exact rank.
+            </p>
+            <p>
               <strong>Valid / evaluable</strong> counts full rubric matches among checks that could
               be evaluated. <strong>Evaluable / planned</strong> shows coverage. A dash means no
               checks were evaluable. Partial matches count as evaluable but not valid.
@@ -176,9 +180,9 @@ export default async function BenchmarksPage() {
             <p>
               We count a domain as not measured when the homepage cannot be read. We check
               robots.txt before probing and do not retry or replace unavailable domains. For
-              measured domains, individual signals can still be unevaluable. &ldquo;Presence&rdquo;
-              means a full or partial rubric match or a recognized legacy card, not proof that a
-              file exists or that an agent can use it. See the{" "}
+              measured domains, individual signals can still be unevaluable. In the downloads,
+              &ldquo;presence&rdquo; means a full or partial rubric match or a recognized legacy
+              card, not proof that a file exists or that an agent can use it. See the{" "}
               <Link href="/methodology">scanner methodology</Link> for the checks and the separate
               20-site reference set.
             </p>

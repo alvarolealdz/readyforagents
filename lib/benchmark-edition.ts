@@ -28,7 +28,7 @@ export const REASONS = {
   "not-detected": "Rubric did not detect the signal",
   "legacy-card": "Legacy MCP card found, current shape not detected",
   "bot-challenge": "Bot challenge",
-  "robots-policy": "Robots policy disallows access or could not be read",
+  "robots-policy": "Robots policy disallows access, sets a crawl delay or could not be read",
   timeout: "Network timeout",
   "access-denied": "HTTP access denied or rate limited",
   "http-error": "Other HTTP error",

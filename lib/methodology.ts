@@ -1,5 +1,11 @@
 export const methodologyChangelog = [
   {
+    id: "2026-12-25-robots-html-detection",
+    date: "2026-12-25",
+    summary:
+      "Changed how robots.txt is checked for HTML: a plain-text or Markdown response is now rejected if it starts with markup, not because it mentions an HTML tag elsewhere. A qualifying file with such a mention can now earn robots points. The Dec 20 reference scores were not recalculated.",
+  },
+  {
     id: "2026-12-21-weekly-review",
     date: "2026-12-21",
     summary:

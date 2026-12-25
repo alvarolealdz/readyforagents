@@ -28,10 +28,10 @@
       "name": "CrUX",
       "id": "202611",
       "releaseDate": "2026-12-08",
-      "url": "https://developer.chrome.com/docs/crux/release-notes#november-2026",
+      "url": "https://developer.chrome.com/docs/crux/release-notes#202611",
       "inputUrl": "https://raw.githubusercontent.com/zakird/crux-top-lists/a0a59c5ec8d35e19975f04c456719b14769698d7/data/global/202611.csv.gz",
       "rankKind": "bucket upper bound",
-      "attribution": "Google Chrome User Experience Report (CrUX), global November 2026 data, obtained from the Chrome (CrUX) Top Million Websites CSV cache maintained by Zakir Durumeric and David Adrian. Ready for Agents filtered to public HTTPS hostnames, deduplicated hosts and selected a seeded subset; it measured the signals independently.",
+      "attribution": "Google Chrome User Experience Report (CrUX), global November 2026 data, obtained from the Chrome (CrUX) Top Million Websites CSV cache maintained by Zakir Durumeric and David Adrian. Ready for Agents filtered to public HTTPS hostnames, deduplicated hosts and selected a seeded subset; it measured the signals independently. CrUX is used instead of Tranco because we found no clear permission to republish the Tranco list, which draws in part on Cloudflare Radar data (CC BY-NC 4.0).",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "licenseEvidence": "https://github.com/GoogleChrome/developer.chrome.com/blob/main/site/en/docs/crux/methodology/index.md#license",
@@ -101,11 +101,11 @@
     },
     {
       "name": "panel.json",
-      "bytes": 21543
+      "bytes": 21695
     },
     {
       "name": "manifest.json",
-      "bytes": 4132
+      "bytes": 4284
     }
   ]
 }
