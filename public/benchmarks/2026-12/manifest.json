@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "edition": "2026-12",
-  "startedAt": "2026-12-21T14:28:38.813Z",
-  "finishedAt": "2026-12-21T14:39:36.644Z",
-  "durationMs": 657831,
-  "scannerVersion": "sha256:00809c8d2162c88e980afeb2a6504c0d97a3cf85f8d05bff505b85665cf9ba19",
+  "startedAt": "2026-12-25T22:27:11.388Z",
+  "finishedAt": "2026-12-25T22:37:14.618Z",
+  "durationMs": 603230,
+  "scannerVersion": "sha256:39fd94906481f02e9e63a895377e5bf5df5eaaaa53aa2e0e3d07199632331caa",
   "rubricVersion": 1,
   "config": {
     "mode": "edition",
-    "repoBaseRevision": "1d2de496b01e49a2ff0ee9ab0f0f4a766049d34a",
+    "repoBaseRevision": "6e298511bb55fdb57a5b69ca7ea8eeab6a1e163d",
     "runtime": "v22.24.0",
     "maxRequestsPerDomain": 24,
     "maxConcurrentRequests": 6,
@@ -60,44 +60,44 @@
       }
     ]
   },
-  "wireRequests": 2888,
+  "wireRequests": 2715,
   "domainResults": {
     "top-10k": {
-      "measured": 53,
-      "notMeasured": 47
+      "measured": 55,
+      "notMeasured": 45
     },
     "10k-100k": {
-      "measured": 58,
-      "notMeasured": 42
+      "measured": 51,
+      "notMeasured": 49
     }
   },
   "errors": {
-    "network-error": 8,
-    "unreadable-response": 13,
-    "bot-challenge": 12,
-    "robots-policy": 15,
-    "timeout": 10,
-    "access-denied": 28,
-    "http-error": 3
+    "network-error": 9,
+    "bot-challenge": 13,
+    "robots-policy": 25,
+    "access-denied": 25,
+    "unreadable-response": 11,
+    "timeout": 7,
+    "http-error": 4
   },
   "notEvaluableSignals": {
-    "network-error": 128,
-    "unreadable-response": 218,
-    "bot-challenge": 192,
-    "robots-policy": 244,
-    "scan-budget": 88,
-    "timeout": 182,
-    "access-denied": 489,
-    "http-error": 67
+    "network-error": 144,
+    "unreadable-response": 187,
+    "bot-challenge": 208,
+    "robots-policy": 404,
+    "scan-budget": 64,
+    "access-denied": 435,
+    "timeout": 114,
+    "http-error": 84
   },
   "files": [
     {
       "name": "signals.json",
-      "bytes": 848934
+      "bytes": 847523
     },
     {
       "name": "signals.csv",
-      "bytes": 267320
+      "bytes": 265493
     },
     {
       "name": "panel.json",
@@ -105,7 +105,7 @@
     },
     {
       "name": "manifest.json",
-      "bytes": 4132
+      "bytes": 4131
     }
   ]
 }
