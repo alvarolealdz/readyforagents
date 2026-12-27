@@ -6,6 +6,7 @@
   --accent: #1d4ed8;
   --accent-wash: #f1f5ff;
   --accent-line: #d4e0ff;
+  --hologram: linear-gradient(90deg, #e8eaf0, #d7cceb, #d9c1ed, #eaa9de, #c19aef);
   --pass: #236344;
   --warn: #855408;
   --fail: #8c3630;
@@ -130,7 +131,8 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid;
+  border-image: var(--hologram) 1;
   gap: 24px;
 }
 .wordmark {
@@ -302,9 +304,11 @@ code {
 }
 .example-preview {
   align-self: start;
-  background: var(--surface);
+  background:
+    linear-gradient(180deg, #d7cceb, #d9c1ed, #eaa9de, #c19aef) left / 3px 100% no-repeat,
+    linear-gradient(145deg, #e8eaf099, #d9c1ed40 50%, #eaa9de26),
+    #fff;
   border: 1px solid var(--line);
-  border-left: 2px solid var(--accent);
   border-radius: 4px;
   box-shadow: 3px 3px 0 var(--line);
   padding: 22px 24px;
@@ -482,7 +486,7 @@ code {
   align-items: center;
   gap: 10px;
   padding: 12px 18px;
-  background: #eef0f3;
+  background: linear-gradient(90deg, #e8eaf0, #d7cceb80 45%, #d9c1ed80 70%, #eaa9de40);
   border-bottom: 1px solid #d7dbe0;
 }
 .code-preview > div > span:last-child {
@@ -498,7 +502,8 @@ code {
   overflow-x: auto;
 }
 .site-footer {
-  border-top: 1px solid var(--line);
+  border-top: 2px solid;
+  border-image: var(--hologram) 1;
   padding: 27px 0 32px;
   display: flex;
   justify-content: space-between;
