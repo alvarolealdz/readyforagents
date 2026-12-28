@@ -424,6 +424,18 @@ describe("drafts, sharing and no-database lifecycle", () => {
       'follow the homepage rel="service-desc" link',
     );
   });
+  it("names both homepage relations when the scoped llms.txt URL is omitted", () => {
+    const observations = exampleObservations();
+    observations.declaredLlms = {
+      url: "https://example.com/docs/llms.txt?v=2",
+      status: 200,
+      headers: { "content-type": "text/plain" },
+      body: "# Docs",
+    };
+    expect(buildAgentFixPrompt(analyze("example.com", observations))).toContain(
+      'follow the homepage rel="describedby" or rel="llms-txt" link',
+    );
+  });
   it("preserves a dated badge across cache loss and rejects wrong domains and expired badges", () => {
     const badge = badgeToken(exampleReport);
     expect(readBadgeToken(badge, "example.com", Date.parse(exampleReport.scannedAt))).toBe(

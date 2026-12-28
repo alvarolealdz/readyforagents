@@ -339,7 +339,7 @@ function playbookFor(check: Check, origin: string): Playbook | undefined {
   if (target && new URL(target).pathname === "/llms.txt") return playbook;
   const where = target
     ? `at ${target}`
-    : 'that the scan read (follow the homepage rel="describedby" link or the /llms.txt redirect to find it)';
+    : 'that the scan read (follow the homepage rel="describedby" or rel="llms-txt" link, or the /llms.txt redirect to find it)';
   return {
     ...playbook,
     steps: [
