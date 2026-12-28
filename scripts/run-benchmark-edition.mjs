@@ -65,6 +65,7 @@ try {
   const { measureDomain } = await vite.ssrLoadModule("/lib/benchmark-scan.ts");
   const scanner = await vite.ssrLoadModule("/lib/scanner/index.ts");
   const network = await vite.ssrLoadModule("/lib/scanner/network.ts");
+  const { RUBRIC_VERSION } = await vite.ssrLoadModule("/lib/types.ts");
   const selected =
     mode === "--trial"
       ? [...planned.keys()].flatMap((id) =>
@@ -106,7 +107,7 @@ try {
       finishedAt: finished.toISOString(),
       durationMs: +finished - +started,
       scannerVersion,
-      rubricVersion: 1,
+      rubricVersion: RUBRIC_VERSION,
       config: {
         mode: mode === "--trial" ? "trial" : "edition",
         repoBaseRevision: repoRevision,

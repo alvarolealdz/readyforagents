@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SignalReaders } from "@/components/signal-readers";
 import { benchmarkStats, formatBenchmarkDate, REFERENCE_BENCHMARKS } from "@/lib/benchmarks";
 import { lastReviewed, methodologyChangelog } from "@/lib/methodology";
 import { MAX_REQUESTS, SCAN_TIMEOUT_MS } from "@/lib/scanner";
@@ -21,14 +22,16 @@ const criteria: Record<string, string> = {
   links:
     "4 for a describedby or api-catalog relation, or a text/markdown alternate, in the homepage Link header or HTML link element. This check detects the declaration, not every linked target’s availability.",
   markdown:
-    "9 points for a clean Markdown response from GET / with Accept: text/markdown, /index.md or /llms-full.txt. It must have an H1, at least 30 trimmed characters and no HTML document wrapper. HTML soft-404 pages do not pass.",
+    "9 points if GET / with Accept: text/markdown returns HTTP 200, clean Markdown, Content-Type: text/markdown and Accept listed in Vary. A clean text/plain response or clean Markdown without Vary: Accept earns 5, as does a clean fallback at /index.md or /llms-full.txt. Clean Markdown must have an H1, at least 30 trimmed characters and no HTML document wrapper. This samples the Markdown response, not how caches behave. If the homepage and /index.md do not qualify, we try /llms-full.txt only if the request and time budgets allow.",
   pricing:
     "8 points for nonempty plain text or Markdown at /pricing.md, excluding obvious HTML and bare not-found responses. No headings, tables, front matter or price syntax are required. A linked pricing page with price-like text earns 4 points when no readable file is detected. This is a publishing convention, not a schema or verification of commercial terms.",
   html: "5 points when the homepage returns HTTP 200 and the initial HTML body yields at least 120 characters of text after whitespace normalization. We skip script, style, noscript, template and SVG content, but do not calculate what is visually rendered. A detected bot challenge makes the check not evaluable. A heading or title alone does not establish a challenge.",
   schema:
     "3 for parseable application/ld+json with a typed object (including arrays and @graph). We do not validate the full schema or the truth of its claims.",
-  mcp: "10 points for a remote MCP Server Card found through the draft AI Catalog or a compatibility probe. The recognizer looks for the v1 schema URI, a namespaced name, description, version and an SSE or Streamable HTTP remote with a concrete HTTP(S) URL. Legacy MCP cards found through a catalog are identified as found but earn zero points. Compatibility URLs are scanner heuristics, not required Server Card locations. We do not connect to servers, start packages or call tools.",
-  a2a: "8 points for an A2A 1.0 card found through the draft AI Catalog or /.well-known/agent-card.json, with a name, description, agent version, capabilities object, nonempty default input and output modes, and at least one skill. Each skill needs an ID, name, description and tags array. At least one interface must declare protocol version 1.0 and use JSONRPC or HTTP+JSON with an HTTPS URL, or GRPC with a host:port address. 4 points for fetched metadata with a name, description, skills array and either a nonempty URL or a nonempty supportedInterfaces array, including from the legacy /.well-known/agent.json compatibility probe. We do not connect to the agent or rule on unsupported bindings.",
+  mcp: "8 points for a remote MCP Server Card found through the draft AI Catalog or a compatibility probe. The recognizer looks for the v1 schema URI, a namespaced name, description, version and an SSE or Streamable HTTP remote with a concrete HTTP(S) URL. Legacy MCP cards found through a catalog are identified as found but earn zero points. Compatibility URLs are scanner heuristics, not required Server Card locations. We do not connect to servers, start packages or call tools.",
+  a2a: "7 points for an A2A 1.0 card found through the draft AI Catalog or /.well-known/agent-card.json, with a name, description, agent version, capabilities object, nonempty default input and output modes, and at least one skill. Each skill needs an ID, name, description and tags array. At least one interface must declare protocol version 1.0 and use JSONRPC or HTTP+JSON with an HTTPS URL, or GRPC with a host:port address. 4 points for fetched metadata with a name, description, skills array and either a nonempty URL or a nonempty supportedInterfaces array, including from the legacy /.well-known/agent.json compatibility probe. We do not connect to the agent or rule on unsupported bindings.",
+  agentSkills:
+    "3 points for HTTP 200 returning a JSON object at /.well-known/agent-skills/index.json with a nonempty skills array. Each entry needs nonempty name, description and url strings. We do not validate the full draft schema or follow skill URLs, download artifacts or run instructions.",
   api: "4 points for a JSON object with a nonempty linkset at /.well-known/api-catalog, or for JSON reached through a homepage service-desc link with an openapi string or the swagger string “2.0”, and a truthy paths value. We select the first matching HTTP Link header declaration, or the first matching HTML link when there is no header match, and only fetch an initial target on the homepage’s HTTPS host. We do not validate the full linkset or schema, and we do not parse YAML-only descriptions.",
   webmcp:
     "3 points for an initial-HTML form with toolname and tooldescription or an inline homepage script referencing document.modelContext or navigator.modelContext. These are static signals: we do not run JavaScript, load external scripts or confirm tool registration or behavior.",
@@ -44,6 +47,7 @@ const criteria: Record<string, string> = {
 const rubric = analyze("example.com", {});
 const stats = benchmarkStats();
 const benchmarkDate = formatBenchmarkDate(REFERENCE_BENCHMARKS.scannedAt);
+const referenceVersion = REFERENCE_BENCHMARKS.rubricVersion;
 export default function Methodology() {
   return (
     <article className="prose methodology-page">
@@ -95,6 +99,12 @@ export default function Methodology() {
         plain-text or Markdown response. The llms.txt check has its own structure test, separate
         from Clean Markdown.
       </p>
+      <p>
+        Reader labels summarize dated public evidence of adoption, separate from the score. A
+        confirmed reader is a documented example, not a measure of prevalence. Early readers include
+        limited rollouts or checker support; low confirmed reading means evidence of routine reading
+        is limited. These labels do not measure traffic to your site.
+      </p>
       {rubric.blocks.map((block) => (
         <section key={block.id} className="method-block">
           <h3>
@@ -119,6 +129,7 @@ export default function Methodology() {
                     Unscored discovery · individual Internet-Draft ↗
                   </a>
                 )}
+                {check.readers && <SignalReaders readers={check.readers} />}
               </div>
               <span>{check.max}</span>
             </div>
@@ -129,14 +140,14 @@ export default function Methodology() {
         Reference benchmark set
       </h2>
       <p>
-        We scanned a fixed list of {stats.sampleSize} public websites with Rubric v1 on{" "}
-        {benchmarkDate} (median {stats.median}, range {stats.min}–{stats.max}). The list spans
-        several categories, including developer tools, AI, commerce and media. It is not a random
-        sample and is not representative of the web or of any industry. Bot challenges and other
-        access limits can leave checks not evaluable; those checks earn zero points. These scores
-        were recorded before the Dec 21 llms.txt scoring fix and have not been recalculated. A new
-        scan can award 8 instead of 4 points to an otherwise qualifying llms.txt file with a single
-        leading UTF-8 byte-order mark (BOM), even if the file has not changed.
+        We scanned a fixed list of {stats.sampleSize} public websites with Rubric v
+        {referenceVersion} on {benchmarkDate} (median {stats.median}, range {stats.min}–{stats.max}
+        ). The list spans several categories, including developer tools, AI, commerce and media. It
+        is not a random sample and is not representative of the web or of any industry. Bot
+        challenges and other access limits can leave checks not evaluable; those checks earn zero
+        points.{" "}
+        {referenceVersion === 1 &&
+          "These scores were recorded before the Dec 21 llms.txt scoring fix and the Dec 28 rubric changes and have not been recalculated. A new scan can score differently even if the site has not changed, including for an otherwise qualifying llms.txt file with a single leading UTF-8 byte-order mark (BOM)."}
       </p>
       <p>
         The <Link href="/benchmarks">monthly signal benchmark</Link> uses a separate fixed panel
@@ -193,19 +204,20 @@ export default function Methodology() {
       </p>
       <p>
         Alongside the URLs listed in the rubric, we check the homepage, /robots.txt, /llms.txt,
-        /.well-known/ai-catalog.json, /.well-known/oauth-protected-resource and
-        /.well-known/security.txt. Depending on the results, we may also check
-        /.well-known/oauth-authorization-server, /.well-known/mcp/catalog.json,
-        /.well-known/mcp/server-card.json and /.well-known/mcp-server-card. For MCP and A2A
-        discovery, we check eligible inline cards and sample up to two linked cards per type across
-        the well-known and homepage-advertised AI Catalogs, within the scan budget. The legacy MCP
-        catalog is a separate compatibility probe. The A2A 1.1 development docs prefer catalogs;
-        released A2A 1.0 still documents the direct card. We do not traverse nested catalogs. We may
-        sample a same-host homepage link with a path ending in /pricing or /pricing/, and selected
-        discovery files identified by the rubric. We do not crawl links recursively, execute
-        JavaScript, bypass challenges, send credentials, initialize MCP, call tools or attempt
-        payments. A WAF may treat ReadyForAgentsBot differently from another agent. Not detected
-        means the scan did not find the signal, not that the signal does not exist.
+        /.well-known/ai-catalog.json, /.well-known/agent-skills/index.json,
+        /.well-known/oauth-protected-resource and /.well-known/security.txt. Depending on the
+        results, we may also check /.well-known/oauth-authorization-server,
+        /.well-known/mcp/catalog.json, /.well-known/mcp/server-card.json and
+        /.well-known/mcp-server-card. For MCP and A2A discovery, we check eligible inline cards and
+        sample up to two linked cards per type across the well-known and homepage-advertised AI
+        Catalogs, within the scan budget. The legacy MCP catalog is a separate compatibility probe.
+        The A2A 1.1 development docs prefer catalogs; released A2A 1.0 still documents the direct
+        card. We do not traverse nested catalogs. We may sample a same-host homepage link with a
+        path ending in /pricing or /pricing/, and selected discovery files identified by the rubric.
+        We do not crawl links recursively, execute JavaScript, bypass challenges, send credentials,
+        initialize MCP, call tools or attempt payments. A WAF may treat ReadyForAgentsBot
+        differently from another agent. Not detected means the scan did not find the signal, not
+        that the signal does not exist.
       </p>
       <p>
         pricing.md is a publishing convention. MCP Server Cards are described in Final SEP-2127, but

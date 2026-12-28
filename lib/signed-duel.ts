@@ -1,9 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { BAND_COLORS } from "./badge";
 import { compareReports, DUEL_CARD_SIZE, normalizeDuel, pointWinner } from "./duel";
-import { type CheckStatus, getScoreBand, type Report } from "./types";
+import { type CheckStatus, getScoreBand, type Report, RUBRIC_VERSION } from "./types";
 
-const rubric = [
+const legacyRubric = [
   {
     id: "discovery",
     label: "Discovery",
@@ -45,6 +45,22 @@ const rubric = [
     ],
   },
 ] as const;
+const protocols = legacyRubric[2];
+const currentRubric = [
+  legacyRubric[0],
+  legacyRubric[1],
+  {
+    ...protocols,
+    signals: [
+      protocols.signals[0],
+      protocols.signals[1],
+      ["agentSkills", "Agent Skills Discovery"],
+      protocols.signals[2],
+      protocols.signals[3],
+    ],
+  },
+  legacyRubric[3],
+] as const;
 const encodedWinner = { a: "a", b: "b", tie: "t", "not-evaluable": "n" };
 const encodedStatus: Record<CheckStatus, string> = {
   pass: "p",
@@ -60,6 +76,7 @@ const statusLabels: Record<string, string> = {
 };
 
 type DuelCard = {
+  rv?: typeof RUBRIC_VERSION;
   a: string;
   b: string;
   sa: number;
@@ -85,6 +102,10 @@ function signature(value: string) {
 
 export function duelCardToken(a: Report, b: Report) {
   const { blocks } = compareReports(a, b);
+  const version = a.rubricVersion ?? 1;
+  if (version !== (b.rubricVersion ?? 1) || (version !== 1 && version !== RUBRIC_VERSION))
+    throw new Error("Reports use different scoring rubrics.");
+  const rubric = version === RUBRIC_VERSION ? currentRubric : legacyRubric;
   const ba: number[] = [];
   const bb: number[] = [];
   let w = "";
@@ -104,6 +125,7 @@ export function duelCardToken(a: Report, b: Report) {
     }
   }
   const payload: DuelCard = {
+    ...(version === RUBRIC_VERSION ? { rv: version } : {}),
     a: a.domain,
     b: b.domain,
     sa: a.score,
@@ -127,7 +149,7 @@ function validScore(value: unknown, max: number): value is number {
 function validBlockScores(value: unknown): value is number[] {
   return (
     Array.isArray(value) &&
-    value.length === rubric.length &&
+    value.length === legacyRubric.length &&
     value.every((score) => validScore(score, 25))
   );
 }
@@ -139,8 +161,11 @@ export function readDuelCardToken(token: string, now = Date.now()): DuelCard {
   if (!timingSafeEqual(Buffer.from(mac), Buffer.from(signature(value))))
     throw new Error("Invalid duel card.");
   const data = JSON.parse(Buffer.from(value, "base64url").toString());
+  const rubric = data?.rv === RUBRIC_VERSION ? currentRubric : legacyRubric;
+  const signalCount = rubric.reduce((total, block) => total + block.signals.length, 0);
   if (
     !data ||
+    (data.rv !== undefined && data.rv !== RUBRIC_VERSION) ||
     typeof data.a !== "string" ||
     typeof data.b !== "string" ||
     !validScore(data.sa, 100) ||
@@ -148,11 +173,14 @@ export function readDuelCardToken(token: string, now = Date.now()): DuelCard {
     !validBlockScores(data.ba) ||
     !validBlockScores(data.bb) ||
     typeof data.w !== "string" ||
-    !/^[abtn]{16}$/.test(data.w) ||
+    data.w.length !== signalCount ||
+    /[^abtn]/.test(data.w) ||
     typeof data.ca !== "string" ||
-    !/^[prfn]{16}$/.test(data.ca) ||
+    data.ca.length !== signalCount ||
+    /[^prfn]/.test(data.ca) ||
     typeof data.cb !== "string" ||
-    !/^[prfn]{16}$/.test(data.cb) ||
+    data.cb.length !== signalCount ||
+    /[^prfn]/.test(data.cb) ||
     typeof data.ta !== "string" ||
     typeof data.tb !== "string"
   )
@@ -182,6 +210,7 @@ function shortDomain(domain: string) {
 
 export function duelCardSvg(data: DuelCard): string {
   const { a, b, sa, sb, ba, bb, w, ca, cb, ta, tb } = data;
+  const rubric = data.rv === RUBRIC_VERSION ? currentRubric : legacyRubric;
   const { width, height } = DUEL_CARD_SIZE;
   const winner = pointWinner(sa, sb);
   const title = `Domain duel: ${a} ${sa}/100 vs ${b} ${sb}/100`;
@@ -207,7 +236,7 @@ export function duelCardSvg(data: DuelCard): string {
       const y = 230 + Math.floor(index / 2) * 202;
       const rows = signals
         .map(([, signal], row) => {
-          const baseline = y + 54 + row * 35;
+          const baseline = y + 54 + row * (signals.length === 5 ? 28 : 35);
           const i = signalIndex++;
           return `<text x="${x + 16}" y="${baseline}">${xml(signal)}</text>
 <text x="${x + 364}" y="${baseline}" text-anchor="end" fill="#5b6470">${labels[w[i]]}</text>

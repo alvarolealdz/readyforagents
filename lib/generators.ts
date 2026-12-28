@@ -1,4 +1,4 @@
-import { type Report, SITE_URL } from "./types";
+import { type Report, RUBRIC_VERSION, SITE_URL } from "./types";
 
 export type GeneratedFile = {
   name: string;
@@ -110,7 +110,7 @@ export function buildAgentFixPrompt(report: Report): string | null {
         .map((check) => `- ${check.label}`)
         .join("\n")}`
     : "";
-  return `Update ${report.domain} (${report.origin}) to address the failed and partial checks from its Ready for Agents Rubric v1 scan (${report.score}/100 on ${report.scannedAt.slice(0, 10)}).
+  return `Update ${report.domain} (${report.origin}) to address the failed and partial checks from its Ready for Agents Rubric v${report.rubricVersion ?? RUBRIC_VERSION} scan (${report.score}/100 on ${report.scannedAt.slice(0, 10)}).
 
 Rules:
 - Inspect this repository first and follow its existing framework, routing and hosting conventions.

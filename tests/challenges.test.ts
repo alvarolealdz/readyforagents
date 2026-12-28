@@ -164,7 +164,7 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
   }) => {
     const report = await scanDomain("example.com", async (url) => ({ ...response, url }));
     const mcp = check(report, "mcp");
-    expect(mcp).toMatchObject({ status, points: status === "pass" ? 10 : 0 });
+    expect(mcp).toMatchObject({ status, points: status === "pass" ? 8 : 0 });
     const markup = renderToStaticMarkup(createElement(ReportView, { report, demo: true }));
     expect(markup.includes("Explore MCP District")).toBe(status === "fail");
     expect(report.requests).toBeLessThanOrEqual(24);
@@ -200,7 +200,7 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
       linkedMcpCard: challenge,
       secondaryLinkedMcpCard: card,
     });
-    expect(check(report, "mcp")).toMatchObject({ status: "pass", points: 10, url: card.url });
+    expect(check(report, "mcp")).toMatchObject({ status: "pass", points: 8, url: card.url });
     expect(renderToStaticMarkup(createElement(ReportView, { report, demo: true }))).not.toContain(
       "Explore MCP District",
     );
@@ -248,7 +248,7 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
       type,
     );
     expect(validMarkdown(markdown)).toBe(true);
-    expect(check(analyze("example.com", { markdown }), "markdown")?.points).toBe(9);
+    expect(check(analyze("example.com", { markdown }), "markdown")?.points).toBe(5);
   });
 
   it.each([
@@ -300,8 +300,8 @@ describe("challenge responses are unavailable, not evidence of absence", () => {
     };
     const report = analyze("example.com", p);
     expect(check(report, "html")?.points).toBe(5);
-    expect(check(report, "markdown")?.points).toBe(9);
-    expect(check(report, "mcp")?.points).toBe(10);
+    expect(check(report, "markdown")?.points).toBe(5);
+    expect(check(report, "mcp")?.points).toBe(8);
   });
 
   it.each([

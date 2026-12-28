@@ -16,10 +16,11 @@ import {
   validCard,
   validServerCard,
 } from "./declarations";
+import { MAX_REQUESTS, SCAN_BUDGET_ERROR } from "./limits";
 import { safeGet, validateTarget } from "./network";
 import { attr, elements, linkTargets } from "./parse";
 
-export const MAX_REQUESTS = 24;
+export { MAX_REQUESTS } from "./limits";
 export const SCAN_TIMEOUT_MS = 8_000;
 export const MAX_CONCURRENT_REQUESTS = 6;
 const AI_CATALOG_ACCEPT = "application/ai-catalog+json, application/json;q=0.9";
@@ -45,8 +46,7 @@ export async function scanDomain(
   let count = 0;
   const observations: Observations = {};
   const consume = () => {
-    if (count >= MAX_REQUESTS || controller.signal.aborted)
-      throw new Error("Scan request/time budget reached.");
+    if (count >= MAX_REQUESTS || controller.signal.aborted) throw new Error(SCAN_BUDGET_ERROR);
     count++;
   };
   const fetchRobots: Requester = (url, accept) =>
@@ -62,6 +62,7 @@ export async function scanDomain(
     let url = "";
     try {
       url = validateTarget(new URL(path, origin).href).href;
+      if (controller.signal.aborted) throw new Error(SCAN_BUDGET_ERROR);
       let probe: Probe;
       if (request) {
         consume();
@@ -106,6 +107,7 @@ export async function scanDomain(
       ["oauth", "/.well-known/oauth-protected-resource"],
       ["security", "/.well-known/security.txt"],
       ["x402", "/.well-known/x402"],
+      ["agentSkills", "/.well-known/agent-skills/index.json", "application/json"],
     ]);
     if (Object.values(observations).every((p) => p.status === 0)) {
       throw new Error(
@@ -161,8 +163,8 @@ export async function scanDomain(
         });
       if (scoped) additionalDiscovery.push(["declaredLlms", scoped]);
     }
-    if (!validMarkdown(observations.markdown))
-      fallback.push(["indexMarkdown", "/index.md"], ["fullMarkdown", "/llms-full.txt"]);
+    const needsMarkdownFallback = !validMarkdown(observations.markdown);
+    if (needsMarkdownFallback) fallback.push(["indexMarkdown", "/index.md"]);
     const pricingLink = homeNodes
       .filter((n) => n.tagName === "a")
       .map((n) => sameSite(attr(n, "href")))
@@ -223,6 +225,8 @@ export async function scanDomain(
     else if (!inlineMcp) fallback.push(...mcpFallback);
     await batch(fallback);
     if (mcpUrl && !validServerCard(json(observations.linkedMcpCard))) await batch(mcpFallback);
+    if (needsMarkdownFallback && !validMarkdown(observations.indexMarkdown))
+      additionalDiscovery.push(["fullMarkdown", "/llms-full.txt"]);
     if (
       !inlineMcp &&
       ![observations.linkedMcpCard, observations.mcpCard, observations.legacyMcpCard].some(

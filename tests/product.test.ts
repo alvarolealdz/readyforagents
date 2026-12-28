@@ -107,6 +107,20 @@ describe("rubric and structured discovery", () => {
     expect(report.blocks.map(blockScore)).toEqual([17, 21, 0, 12]);
     expect(report.score).toBe(50);
   });
+  it("includes dated reader evidence for every scored signal even without observations", () => {
+    const checks = analyze("example.com", {}).blocks.flatMap((block) => block.checks);
+    expect(checks).toHaveLength(17);
+    for (const check of checks) {
+      expect(check.readers).toMatchObject({
+        tier: expect.stringMatching(/^(confirmed|early|low)$/),
+        label: expect.stringMatching(/\S/),
+        summary: expect.stringMatching(/\S/),
+        sourceLabel: expect.stringMatching(/\S/),
+        sourceUrl: expect.stringMatching(/^https:\/\//),
+        asOf: expect.stringMatching(/^\d{4}-(0[1-9]|1[0-2])$/),
+      });
+    }
+  });
   it("awards 100 only when every supported structural signal is present", () => {
     const p = exampleObservations();
     p.home.body = p.home.body.replace(
@@ -130,6 +144,11 @@ describe("rubric and structured discovery", () => {
     card.version = "1.0.0";
     card.supportedInterfaces[0].url = "https://example.com/a2a";
     p.a2a = exampleProbe("/.well-known/agent-card.json", JSON.stringify(card), "application/json");
+    p.agentSkills = exampleProbe(
+      "/.well-known/agent-skills/index.json",
+      '{"skills":[{"name":"search","description":"Search product docs","url":"./search/SKILL.md"}]}',
+      "application/json",
+    );
     p.apiCatalog = exampleProbe(
       "/.well-known/api-catalog",
       '{"linkset":[{"anchor":"https://example.com","service-desc":[{"href":"https://example.com/openapi.json"}]}]}',
@@ -259,7 +278,8 @@ describe("drafts, sharing and no-database lifecycle", () => {
     expect(prompt).toBe(buildAgentFixPrompt(exampleReport));
     expect(prompt).toContain("example.com (https://example.com)");
     expect(prompt).toContain("50/100");
-    expect(prompt).toContain("1. MCP discovery (Not detected, 0/10, +10 pts)");
+    expect(prompt).toContain("Ready for Agents Rubric v2 scan");
+    expect(prompt).toContain("2. MCP discovery (Not detected, 0/8, +8 pts)");
     expect(prompt).toContain("Pricing in Markdown (Partial, 4/8, +4 pts)");
     expect(prompt).toContain("Skip if this site does not operate a remote MCP server.");
     expect(prompt).not.toContain("XML sitemap");

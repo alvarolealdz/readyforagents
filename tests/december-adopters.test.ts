@@ -163,7 +163,7 @@ describe("December standards radar adopters", () => {
       [posthogCardUrl]: fixture(JSON.stringify(posthogCard), "application/mcp-server-card+json"),
     });
     const report = await scanDomain("posthog.com", request);
-    expect(check(report, "mcp")).toMatchObject({ points: 10, url: posthogCardUrl });
+    expect(check(report, "mcp")).toMatchObject({ points: 8, url: posthogCardUrl });
     expect(request).not.toHaveBeenCalledWith("https://mcp.posthog.com/mcp", expect.anything());
   });
 
@@ -214,7 +214,7 @@ describe("December standards radar adopters", () => {
   });
 
   it.each([
-    [radar.agentValley, 8],
+    [radar.agentValley, 7],
     [radar.attio, 4],
   ] as const)("scores the direct A2A card at $0.url", async (sample, points) => {
     const request = requester(captured(sample));
@@ -232,7 +232,7 @@ describe("December standards radar adopters", () => {
   ] as const)("finds a qualifying TensorPass card when available at $1", async (sample, url) => {
     const request = requester(captured(radar.tensorpassCatalog, sample));
     const report = await scanDomain("tensorpass.app", request);
-    expect(check(report, "mcp")).toMatchObject({ points: 10, url });
+    expect(check(report, "mcp")).toMatchObject({ points: 8, url });
     expect(report.requests).toBeLessThanOrEqual(MAX_REQUESTS);
   });
 
@@ -247,7 +247,7 @@ describe("December standards radar adopters", () => {
     );
     const markup = renderToStaticMarkup(createElement(ReportView, { report, demo: true }));
     expect(markup.match(/id="check-mcp"[^>]*><summary>.*?<\/summary>/)?.[0]).toContain(
-      'Legacy card</span><span class="check-points">0/10',
+      'Legacy card</span><span class="check-points">0/8',
     );
     expect(markup).toContain("<strong>Legacy MCP card found, not scored.</strong>");
     expect(check(report, "mcp")?.fix).toBe(
@@ -298,7 +298,7 @@ describe("December discovery and presence rules", () => {
       [agent]: fixture(card, "application/json"),
     });
     const report = await scanDomain("example.com", request);
-    expect(check(report, "a2a")).toMatchObject({ points: 8, url: agent });
+    expect(check(report, "a2a")).toMatchObject({ points: 7, url: agent });
     expect(report.requests).toBeLessThanOrEqual(MAX_REQUESTS);
   });
 
@@ -326,7 +326,7 @@ describe("December discovery and presence rules", () => {
       ),
     });
     const report = await scanDomain("example.com", request);
-    expect(check(report, "a2a")).toMatchObject({ points: 8, url });
+    expect(check(report, "a2a")).toMatchObject({ points: 7, url });
     expect(request).not.toHaveBeenCalledWith(
       JSON.parse(card).supportedInterfaces[0].url,
       expect.anything(),

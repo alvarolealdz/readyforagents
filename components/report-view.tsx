@@ -3,13 +3,21 @@ import type { Ref } from "react";
 import { badgeSvg } from "@/lib/badge";
 import { compareToBenchmarks, formatBenchmarkDate, REFERENCE_BENCHMARKS } from "@/lib/benchmarks";
 import { buildAgentFixPrompt } from "@/lib/generators";
-import { blockScore, getScoreBand, type Report, SCORE_BANDS, SITE_URL } from "@/lib/types";
+import {
+  blockScore,
+  getScoreBand,
+  type Report,
+  RUBRIC_VERSION,
+  SCORE_BANDS,
+  SITE_URL,
+} from "@/lib/types";
 import { CopyButton } from "./copy-button";
 import { EvidenceLink } from "./evidence-link";
 import { FixPromptCopyButton, FixPromptDisclosure, FixPromptProvider } from "./fix-prompt-control";
 import { Generator } from "./generator";
 import { ReportTracker } from "./report-tracker";
 import { ScanForm } from "./scan-form";
+import { SignalReaders } from "./signal-readers";
 
 const statuses = {
   pass: "Pass",
@@ -46,6 +54,9 @@ export function ReportView({
   const band = getScoreBand(report.score);
   const benchmark = compareToBenchmarks(report.score, report.domain);
   const benchmarkDate = formatBenchmarkDate(REFERENCE_BENCHMARKS.scannedAt);
+  const referenceVersion = REFERENCE_BENCHMARKS.rubricVersion;
+  const rubricVersion = report.rubricVersion ?? RUBRIC_VERSION;
+  const rubricsDiffer = referenceVersion !== rubricVersion;
   const clampedScore = Math.max(0, Math.min(100, Math.round(report.score)));
   const fixPrompt = buildAgentFixPrompt(report);
   return (
@@ -71,7 +82,8 @@ export function ReportView({
               {report.domain}
             </h1>
             <p className="report-date">
-              {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Rubric v1
+              {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Rubric v
+              {rubricVersion}
             </p>
           </div>
           <div className="button-row">
@@ -185,7 +197,11 @@ export function ReportView({
         <div className="benchmark-header">
           <div>
             <h2 id="benchmark-title">Comparison with the reference set</h2>
-            <p className="benchmark-summary">{benchmark.summary}</p>
+            <p className="benchmark-summary">
+              {rubricsDiffer
+                ? "The reference set uses a different rubric, so these scores aren’t directly comparable."
+                : benchmark.summary}
+            </p>
           </div>
           <span className="benchmark-meta">
             Median {benchmark.stats.median}/100 · {benchmark.stats.sampleSize} sites
@@ -222,9 +238,11 @@ export function ReportView({
         </div>
         <p className="benchmark-footnote">
           The reference bars show selected examples from a fixed list of{" "}
-          {benchmark.stats.sampleSize} sites scanned on {benchmarkDate} (Rubric v1). This is not a
-          representative sample or a site-quality ranking. Checks that could not be evaluated earned
-          zero points.{" "}
+          {benchmark.stats.sampleSize} sites scanned on {benchmarkDate} (Rubric v{referenceVersion}
+          ). This is not a representative sample or a site-quality ranking. Checks that could not be
+          evaluated earned zero points.{" "}
+          {rubricsDiffer &&
+            "The reference scores use a different rubric and were not recalculated. "}
           <Link href="/methodology#benchmarks">
             See all {benchmark.stats.sampleSize} reference sites and limitations →
           </Link>{" "}
@@ -308,6 +326,7 @@ export function ReportView({
                         </a>
                       ))}
                     </div>
+                    {check.readers && <SignalReaders readers={check.readers} />}
                     {check.id === "payments" &&
                       report.unscoredSignals.map((signal) => (
                         <div className="unscored-note" key={signal.source}>
