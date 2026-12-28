@@ -260,10 +260,58 @@ export function summarizeFixes(report: Report) {
   };
 }
 
+const SCANNED_PATHS = new Set([
+  "/",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/llms.txt",
+  "/llms-full.txt",
+  "/index.md",
+  "/pricing.md",
+  "/pricing",
+  "/pricing/",
+  ...[
+    "ai-catalog.json",
+    "agent-card.json",
+    "agent.json",
+    "api-catalog",
+    "oauth-protected-resource",
+    "oauth-authorization-server",
+    "security.txt",
+    "x402",
+    "agent-skills/index.json",
+    "mcp/catalog.json",
+    "mcp/server-card.json",
+    "mcp-server-card",
+  ].map((name) => `/.well-known/${name}`),
+]);
+const SCOPED_LLMS = /^(\/[\w-]{1,30}){1,3}\/llms\.txt$/;
+
+// Redirects and declarations let the scanned server choose URL text, so only known shapes pass.
+function safeUrl(raw: string, origin: string): string | undefined {
+  try {
+    const url = new URL(raw);
+    const host = new URL(origin).host;
+    const known = SCANNED_PATHS.has(url.pathname) || SCOPED_LLMS.test(url.pathname);
+    return url.protocol === "https:" &&
+      (url.host === host || url.host === `www.${host}`) &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      known
+      ? url.href
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 // Observed evidence can echo what the scanned server sent, so keep it short and inert.
-const observed = (evidence: string) =>
+const observed = (evidence: string, origin: string) =>
   evidence
     .split("Could not evaluate these sampled sources:")[0]
+    .replace(/https?:\/\/\S*[^\s.,;)]/g, (url) => safeUrl(url, origin) ?? "(URL omitted)")
     .replace(/[\s<>[\]`]+/g, " ")
     .trim()
     .slice(0, 500);
@@ -281,7 +329,7 @@ function section(check: Check, index: number, origin: string): string {
     ...(playbook?.optional && !applicable(check)
       ? [`Only if ${playbook.optional}. Otherwise skip it and say so.`]
       : []),
-    `Scan observed: ${observed(check.evidence)}`,
+    `Scan observed: ${observed(check.evidence, origin)}`,
     ...(unreadableSource
       ? [
           "Some sampled URLs could not be read (HTTP error, timeout or bot challenge). Verify access restrictions before creating or overwriting files.",
@@ -344,7 +392,7 @@ Points available: ${corePoints} from checks to address${optionalPoints ? `, plus
     parts.push(
       `## Not evaluable in this scan (${unreadable.length})
 The scan could not read these, so they may already exist. Check each URL yourself, look for WAF, bot-protection, authentication, rate-limit or timeout causes, and report them. Do not overwrite anything without verifying access restrictions first.
-${unreadable.map((check) => `- ${check.label}${check.url ? `: ${observed(check.url)}` : ""}`).join("\n")}`,
+${unreadable.map((check) => `- ${check.label}${check.url ? `: ${safeUrl(check.url, origin) ?? "(URL omitted)"}` : ""}`).join("\n")}`,
     );
   if (passing.length)
     parts.push(

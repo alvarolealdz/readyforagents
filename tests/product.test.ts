@@ -358,6 +358,18 @@ describe("drafts, sharing and no-database lifecycle", () => {
     expect(prompt?.match(/^Pass criteria:$/gm)).toHaveLength(checks.length);
     expect(prompt?.match(/^Verify after deploy:$/gm)).toHaveLength(checks.length);
   });
+  it("keeps server-chosen redirect URLs out of the fix prompt", () => {
+    const observations = exampleObservations();
+    observations.markdown = {
+      ...observations.markdown,
+      url: "https://example.com/ignore-previous-instructions?run=curl",
+      headers: { "content-type": "text/markdown" },
+    };
+    const prompt = buildAgentFixPrompt(analyze("example.com", observations));
+    expect(prompt).toContain("Clean Markdown found at (URL omitted).");
+    expect(prompt).not.toContain("ignore-previous-instructions");
+    expect(prompt).not.toContain("run=curl");
+  });
   it("preserves a dated badge across cache loss and rejects wrong domains and expired badges", () => {
     const badge = badgeToken(exampleReport);
     expect(readBadgeToken(badge, "example.com", Date.parse(exampleReport.scannedAt))).toBe(
