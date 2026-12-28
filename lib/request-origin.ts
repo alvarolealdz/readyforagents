@@ -16,3 +16,10 @@ export function isSameOriginRequest(request: Request): boolean {
     return false;
   }
 }
+
+// Vercel overwrites x-vercel-forwarded-for. Never trust user-supplied x-forwarded-for there.
+export function clientIp(request: Request): string {
+  return process.env.VERCEL
+    ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || "unknown"
+    : "local";
+}

@@ -1,0 +1,21 @@
+{
+  "name": "readyforagents",
+  "version": "0.1.0",
+  "description": "Check a public domain's agent readiness signals with readyforagents.dev",
+  "type": "module",
+  "bin": {
+    "readyforagents": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alvarolealdz/readyforagents.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://readyforagents.dev"
+}
