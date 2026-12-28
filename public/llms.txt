@@ -8,6 +8,7 @@ Base URL: https://readyforagents.dev/
 
 - [Product overview](index.md): Scope, limits and what the scanner returns.
 - [Free pricing](pricing.md): No paid plans or accounts in v1.
+- [MCP server](https://readyforagents.dev/mcp): Streamable HTTP endpoint with one tool, scan_site, that returns a score and report link. Add it to an MCP client; it is not a web page.
 
 ## Documentation
 
