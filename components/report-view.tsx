@@ -10,6 +10,7 @@ import { FixPromptCopyButton, FixPromptDisclosure, FixPromptProvider } from "./f
 import { Generator } from "./generator";
 import { ReportTracker } from "./report-tracker";
 import { ScanForm } from "./scan-form";
+import { SignalReaders } from "./signal-readers";
 
 const statuses = {
   pass: "Pass",
@@ -71,7 +72,7 @@ export function ReportView({
               {report.domain}
             </h1>
             <p className="report-date">
-              {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Rubric v1
+              {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Dec 28 rubric
             </p>
           </div>
           <div className="button-row">
@@ -223,8 +224,8 @@ export function ReportView({
         <p className="benchmark-footnote">
           The reference bars show selected examples from a fixed list of{" "}
           {benchmark.stats.sampleSize} sites scanned on {benchmarkDate} (Rubric v1). This is not a
-          representative sample or a site-quality ranking. Checks that could not be evaluated earned
-          zero points.{" "}
+          representative sample or a site-quality ranking. The rubric has since changed; these
+          scores were not recalculated. Checks that could not be evaluated earned zero points.{" "}
           <Link href="/methodology#benchmarks">
             See all {benchmark.stats.sampleSize} reference sites and limitations →
           </Link>{" "}
@@ -308,6 +309,7 @@ export function ReportView({
                         </a>
                       ))}
                     </div>
+                    {check.readers && <SignalReaders readers={check.readers} />}
                     {check.id === "payments" &&
                       report.unscoredSignals.map((signal) => (
                         <div className="unscored-note" key={signal.source}>

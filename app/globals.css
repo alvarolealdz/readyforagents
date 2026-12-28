@@ -1349,6 +1349,47 @@ code {
   color: var(--accent);
   font-size: 11px;
 }
+.signal-readers {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.signal-readers-heading,
+.signal-reader-source {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.signal-readers-heading {
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+.signal-reader-source {
+  color: var(--muted);
+  font-size: 12px;
+}
+.signal-reader-source a {
+  color: var(--accent);
+}
+.reader-tier {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.reader-tier-confirmed {
+  background: #edf7f1;
+  color: #22543d;
+}
+.reader-tier-early {
+  background: #fff6e5;
+  color: #744210;
+}
 .unscored-note {
   border-top: 1px solid var(--line);
   margin-top: 18px;
@@ -1762,6 +1803,10 @@ code {
   display: inline-block;
   margin-top: 7px;
   margin-right: 16px;
+}
+.methodology-page .signal-reader-source a {
+  margin: 0;
+  font-size: inherit;
 }
 .prose pre {
   overflow: auto;

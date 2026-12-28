@@ -43,7 +43,7 @@ describe("remote MCP declarations, never installable packages", () => {
           }
         : { linkedMcpCard: jsonProbe("/mcp/server-card", card) };
     expect(check(probes(packagesOnly), "mcp")?.points).toBe(0);
-    expect(check(probes(remoteCard), "mcp")?.points).toBe(10);
+    expect(check(probes(remoteCard), "mcp")?.points).toBe(8);
   });
   it.each([
     { ...remoteCard, remotes: [{}] },
@@ -128,7 +128,7 @@ describe("A2A 1.0 interfaces and honest draft metadata", () => {
     ["https://example.com/a2a", "HTTP+JSON"],
     ["example.com:443", "GRPC"],
   ])("recognizes the %s %s address shape without contacting it", (url, binding) => {
-    expect(check(withInterface(url, binding), "a2a")?.points).toBe(8);
+    expect(check(withInterface(url, binding), "a2a")?.points).toBe(7);
   });
   it.each([
     ["https://example.com/a2a", "JSONRPC", "9.9"],

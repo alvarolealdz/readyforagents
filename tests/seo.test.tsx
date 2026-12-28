@@ -300,13 +300,15 @@ describe("public search metadata", () => {
     expect(changelog).toBeGreaterThan(0);
     const latest = nodes.slice(changelog + 1).find((node) => node.tagName === "li");
     expect(latest && textOf(latest)).toContain(methodologyChangelog[0].summary);
-    expect(attr(dates[1], "datetime")).toBe(lastReviewed);
+    const changelogDate = nodes.slice(changelog + 1).find((node) => node.tagName === "time");
+    expect(changelogDate && attr(changelogDate, "datetime")).toBe(lastReviewed);
   });
 
   it("uses unique stable ids for methodology changelog entries", () => {
     const ids = methodologyChangelog.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual([
+      "2026-12-28-markdown-and-agent-skills",
       "2026-12-25-robots-html-detection",
       "2026-12-21-weekly-review",
       "2026-12-21-standards-update",
@@ -325,11 +327,13 @@ describe("public search metadata", () => {
         "RFC 8288 (Web Linking) ↗",
         "Schema.org SoftwareApplication ↗",
         "RFC 6797 (HSTS) ↗",
+        "RFC 9110 §12 (Content Negotiation) ↗",
+        "Agent Skills Discovery draft ↗",
       ]),
     );
     expect(
       sources.filter((source) => source === "Related reading: llms.txt proposal ↗"),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
     expect(sources).not.toContain("Specification / proposal ↗");
   });
 

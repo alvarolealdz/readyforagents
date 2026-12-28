@@ -4,6 +4,7 @@ import {
   catalogCardEntries,
   legacyServerCard,
   validAgentCard,
+  validAgentSkills,
   validPaymentRequired,
   validServerCard,
 } from "./declarations";
@@ -20,6 +21,7 @@ import {
   textOf,
   textOfExcluding,
 } from "./parse";
+import { type SignalId, signalReaders } from "./readers";
 
 export type Observations = Record<string, Probe>;
 export const SOURCES = {
@@ -28,10 +30,15 @@ export const SOURCES = {
   sitemap: "https://www.sitemaps.org/protocol.html",
   llms: "https://llmstxt.org/",
   links: "https://www.rfc-editor.org/rfc/rfc8288",
+  markdown: "https://www.rfc-editor.org/rfc/rfc9110#section-12",
+  cloudflareMarkdown:
+    "https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/",
+  vercelMarkdown: "https://vercel.com/docs/llms.txt",
   pricing: "https://resend.com/pricing.md",
   schema: "https://schema.org/SoftwareApplication",
   mcp: "https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md",
   a2a: "https://a2a-protocol.org/v1.0.0/specification/",
+  agentSkills: "https://github.com/cloudflare/agent-skills-discovery-rfc#discovery-index",
   api: "https://www.rfc-editor.org/rfc/rfc9727#section-4",
   webmcp: "https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md",
   tls: "https://www.rfc-editor.org/rfc/rfc6797",
@@ -46,12 +53,13 @@ const sourceLabels: Record<string, string> = {
   sitemap: "Sitemaps protocol",
   llms: "llms.txt proposal",
   links: "RFC 8288 (Web Linking)",
-  markdown: "Related reading: llms.txt proposal",
+  markdown: "RFC 9110 §12 (Content Negotiation)",
   pricing: "Published example",
   html: "Related reading: llms.txt proposal",
   schema: "Schema.org SoftwareApplication",
   mcp: "Server Card discovery draft",
   a2a: "A2A 1.0 specification",
+  agentSkills: "Agent Skills Discovery draft",
   api: "RFC 9727 §4",
   webmcp: "Declarative explainer",
   https: "RFC 6797 (HSTS)",
@@ -60,7 +68,29 @@ const sourceLabels: Record<string, string> = {
   payments: "x402 v2 specification",
 };
 const additionalSources: Record<string, { label: string; url: string }[]> = {
-  robots: [{ label: "Content Signals", url: SOURCES.signals }],
+  robots: [
+    { label: "Content Signals", url: SOURCES.signals },
+    {
+      label: "Cloudflare checker: Content Signals",
+      url: "https://isitagentready.com/llms-full.txt",
+    },
+  ],
+  llms: [
+    {
+      label: "Google Search guidance on llms.txt",
+      url: "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+    },
+  ],
+  markdown: [
+    { label: "Cloudflare Markdown for Agents", url: SOURCES.cloudflareMarkdown },
+    { label: "Vercel Docs Markdown index", url: SOURCES.vercelMarkdown },
+  ],
+  agentSkills: [
+    {
+      label: "Cloudflare’s published skill index",
+      url: "https://isitagentready.com/.well-known/agent-skills/index.json",
+    },
+  ],
   mcp: [
     {
       label: "Server Card schema",
@@ -69,7 +99,11 @@ const additionalSources: Record<string, { label: string; url: string }[]> = {
   ],
   api: [{ label: "OpenAPI specification", url: "https://spec.openapis.org/oas/latest.html" }],
   a2a: [{ label: "AI Catalog draft", url: "https://agent-card.github.io/ai-catalog/spec/" }],
-  webmcp: [{ label: "Community Group draft", url: "https://webmachinelearning.github.io/webmcp/" }],
+  webmcp: [
+    { label: "Community Group draft", url: "https://webmachinelearning.github.io/webmcp/" },
+    { label: "Chrome origin trial", url: "https://developer.chrome.com/docs/ai/webmcp" },
+    { label: "ChatGPT desktop site tools", url: "https://learn.chatgpt.com/docs/webmcp" },
+  ],
   oauth: [{ label: "RFC 8414", url: "https://www.rfc-editor.org/rfc/rfc8414" }],
 };
 const challengeEvidence =
@@ -230,7 +264,7 @@ const evidence = (p?: Probe) =>
       : `HTTP ${p.status} · ${(p.headers["content-type"] ?? "no Content-Type").split(";")[0]}`;
 
 function check(
-  id: string,
+  id: SignalId,
   label: string,
   max: number,
   points: number,
@@ -276,6 +310,7 @@ function check(
     source,
     sourceLabel: sourceLabels[id] ?? "Specification / proposal",
     additionalSources: additionalSources[id],
+    readers: signalReaders[id],
     url:
       (status === "not-evaluable" ? notEvaluable.find((p) => p?.url) : undefined)?.url ??
       probes.find((p) => p?.url)?.url,
@@ -373,6 +408,15 @@ export function analyze(
           (attr(e, "rel") === "alternate" && attr(e, "type") === "text/markdown")),
     );
   const markdown = [p.markdown, p.indexMarkdown, p.fullMarkdown].find(validMarkdown);
+  const markdownType =
+    p.markdown?.headers["content-type"]?.split(";")[0].trim().toLowerCase() === "text/markdown";
+  const markdownVary = !!p.markdown?.headers.vary
+    ?.split(",")
+    .some((field) => field.trim().toLowerCase() === "accept");
+  const markdownNegotiated = !!markdown && markdown === p.markdown && markdownType && markdownVary;
+  const markdownHeaders = p.markdown?.status
+    ? `Homepage response to Accept: text/markdown (HTTP ${p.markdown.status}): Content-Type: text/markdown ${markdownType ? "present" : "missing"}; Vary: Accept ${markdownVary ? "present" : "missing"}.`
+    : `Homepage Markdown response unavailable. ${evidence(p.markdown)}`;
   const pricing = p.pricing;
   const pricingFull =
     isText(pricing) &&
@@ -445,6 +489,7 @@ export function analyze(
       catalogCardEntries(json(probe), "a2a").some((entry) => partialAgentCard(entry.data)),
     );
   const api = json(p.apiCatalog);
+  const agentSkills = validAgentSkills(json(p.agentSkills));
   const apiCatalog = api && Array.isArray(api.linkset) && api.linkset.length > 0;
   const openapi = json(p.openapi);
   const hasOpenapi =
@@ -558,12 +603,12 @@ export function analyze(
           "markdown",
           "Clean Markdown",
           9,
-          markdown ? 9 : 0,
-          markdown
-            ? `Markdown found at ${markdown.url}`
-            : "No clean Markdown from content negotiation, /index.md or /llms-full.txt.",
-          "Serve text/markdown for Accept: text/markdown or publish a clean Markdown twin.",
-          SOURCES.llms,
+          markdownNegotiated ? 9 : markdown ? 5 : 0,
+          `${markdownHeaders} ${markdown ? `Clean Markdown found at ${markdown.url}.` : "No clean Markdown found at the homepage, /index.md or /llms-full.txt."}`,
+          markdownNegotiated
+            ? "Keep the Markdown and HTML variants in sync."
+            : "For full credit, serve clean Markdown with Content-Type: text/markdown and Vary: Accept when the homepage is requested with Accept: text/markdown. A static Markdown twin earns partial credit.",
+          SOURCES.markdown,
           [markdown, p.markdown, p.indexMarkdown, p.fullMarkdown],
         ),
         check(
@@ -617,8 +662,8 @@ export function analyze(
           ...check(
             "mcp",
             "MCP discovery",
-            10,
-            mcp ? 10 : 0,
+            8,
+            mcp ? 8 : 0,
             mcp
               ? "Remote MCP Server Card metadata detected. Connection not tested."
               : legacyMcp
@@ -635,8 +680,8 @@ export function analyze(
         check(
           "a2a",
           "A2A agent card",
-          8,
-          a2a ? 8 : a2aPartial ? 4 : 0,
+          7,
+          a2a ? 7 : a2aPartial ? 4 : 0,
           a2a
             ? "A2A 1.0 card shape detected. Endpoint not tested."
             : a2aPartial
@@ -645,6 +690,18 @@ export function analyze(
           "If you operate an A2A agent, publish its card through an AI Catalog or at /.well-known/agent-card.json. A generated template does not create an agent.",
           SOURCES.a2a,
           [a2a || a2aPartial, ...a2aProbes, p.legacyA2a, ...catalogs],
+        ),
+        check(
+          "agentSkills",
+          "Agent Skills Discovery",
+          3,
+          agentSkills ? 3 : 0,
+          agentSkills
+            ? "A nonempty skills index was found. Skill files were not fetched or verified."
+            : `${evidence(p.agentSkills)}. No qualifying skills index found.`,
+          "If you publish Agent Skills, serve JSON at /.well-known/agent-skills/index.json. Include a nonempty skills array with a name, description and URL for each entry, and follow the discovery draft for the full format.",
+          SOURCES.agentSkills,
+          [p.agentSkills],
         ),
         check(
           "api",
@@ -746,7 +803,7 @@ export function analyze(
     requests,
     durationMs,
     coverage:
-      "Public HTTP signals only. Not-detected and not-evaluable checks earn no points; this is not a security audit or protocol certification. Independent rubric v1, not an industry standard.",
+      "Public HTTP signals only. Not-detected and not-evaluable checks earn no points; this is not a security audit or protocol certification. This rubric is not an industry standard.",
     unscoredSignals: [
       {
         label: "Experimental x402 domain discovery · unscored",

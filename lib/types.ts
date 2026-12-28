@@ -1,4 +1,13 @@
 export type CheckStatus = "pass" | "partial" | "fail" | "not-evaluable";
+export type ReaderTier = "confirmed" | "early" | "low";
+export type SignalReaders = {
+  tier: ReaderTier;
+  label: string;
+  summary: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  asOf: string;
+};
 export type Check = {
   id: string;
   label: string;
@@ -11,6 +20,7 @@ export type Check = {
   source: string;
   sourceLabel?: string;
   additionalSources?: { label: string; url: string }[];
+  readers?: SignalReaders;
   url?: string;
 };
 export type Block = { id: string; label: string; description: string; checks: Check[] };

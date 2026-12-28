@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { exampleReport } from "../lib/example";
 import { generateFiles } from "../lib/generators";
 import { MAX_REQUESTS, scanDomain } from "../lib/scanner";
-import type { Probe } from "../lib/types";
+import type { Probe, Report } from "../lib/types";
 import { paymentRequired, remoteCard } from "./fixtures";
 
 type Fixture = { body: string; status?: number; type?: string; headers?: Record<string, string> };
@@ -35,6 +35,76 @@ const catalog = (url: string): Fixture => ({
     ],
   }),
 });
+const findCheck = (report: Report, id: string) =>
+  report.blocks.flatMap((block) => block.checks).find((check) => check.id === id);
+const markdownBody = "# Public fixture\n\nA meaningful Markdown document for agents.";
+const skillsPath = "/.well-known/agent-skills/index.json";
+const skill = { name: "find-docs", description: "Find product docs", url: "./find-docs/SKILL.md" };
+
+describe("Markdown negotiation", () => {
+  it.each([
+    ["Text/Markdown; Charset=UTF-8", { vary: "Accept-Encoding, aCcEpT" }, 9, "pass"],
+    ["text/markdown", {}, 5, "partial"],
+    ["text/markdown", { vary: "Accept-Encoding, x-accept" }, 5, "partial"],
+    ["text/markdown", { vary: "*" }, 5, "partial"],
+    ["text/plain", { vary: "Accept" }, 5, "partial"],
+  ] as const)("scores %s with headers %j", async (type, headers, points, status) => {
+    const request = requester({ "/|text/markdown": { body: markdownBody, type, headers } });
+    const report = await scanDomain("example.com", request);
+    const check = findCheck(report, "markdown");
+    expect(check).toMatchObject({ points, status, url: "https://example.com/" });
+    expect(check?.evidence).toContain(
+      `Content-Type: text/markdown ${type === "text/plain" ? "missing" : "present"}`,
+    );
+    expect(check?.evidence).toContain(
+      `Vary: Accept ${points === 9 || type === "text/plain" ? "present" : "missing"}`,
+    );
+    expect(request).toHaveBeenCalledWith("https://example.com/", "text/markdown");
+    expect(request).not.toHaveBeenCalledWith("https://example.com/index.md", expect.anything());
+  });
+
+  it("rejects a mislabeled HTML wrapper even with the correct headers", async () => {
+    const report = await scanDomain(
+      "example.com",
+      requester({
+        "/|text/markdown": {
+          body: `<html>\n${markdownBody}\n</html>`,
+          type: "text/markdown",
+          headers: { vary: "Accept" },
+        },
+      }),
+    );
+    expect(findCheck(report, "markdown")).toMatchObject({ points: 0, status: "fail" });
+  });
+});
+
+describe("Agent Skills Discovery", () => {
+  it("scores the index without requesting a skill artifact", async () => {
+    const request = requester({ [skillsPath]: { body: JSON.stringify({ skills: [skill] }) } });
+    const report = await scanDomain("example.com", request);
+    expect(findCheck(report, "agentSkills")).toMatchObject({
+      points: 3,
+      status: "pass",
+      url: `https://example.com${skillsPath}`,
+    });
+    expect(request).toHaveBeenCalledWith(`https://example.com${skillsPath}`, "application/json");
+    expect(request.mock.calls.some(([url]) => url.endsWith("/SKILL.md"))).toBe(false);
+    expect(report.requests).toBeLessThanOrEqual(24);
+  });
+
+  it.each([
+    ["missing", { body: "", status: 404 }, "fail"],
+    ["malformed", { body: "{" }, "fail"],
+    ["empty", { body: '{"skills":[]}' }, "fail"],
+    ["mixed", { body: JSON.stringify({ skills: [skill, { ...skill, url: " " }] }) }, "fail"],
+    ["server error", { body: JSON.stringify({ skills: [skill] }), status: 500 }, "not-evaluable"],
+    ["bot challenge", { body: "", headers: { "cf-mitigated": "challenge" } }, "not-evaluable"],
+  ] as const)("scores a %s index (%j) as %s", async (_label, fixture, status) => {
+    const report = await scanDomain("example.com", requester({ [skillsPath]: fixture }));
+    expect(findCheck(report, "agentSkills")).toMatchObject({ points: 0, status });
+  });
+});
+
 describe("bounded alternate discovery", () => {
   it.each([
     403, 402,
@@ -82,26 +152,40 @@ describe("bounded alternate discovery", () => {
       }),
     );
     expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "mcp")).toMatchObject({
-      points: 10,
+      points: 8,
       status: "pass",
       url: "https://example.com/secondary-card.json",
     });
   });
   it("tries static Markdown after an error response mislabeled text/markdown", async () => {
+    const request = requester({
+      "/|text/markdown": { body: "Not found", type: "text/markdown", status: 404 },
+      "/index.md": {
+        body: "# Public fixture\n\nA meaningful static Markdown document for agents.",
+        type: "text/markdown",
+      },
+    });
+    const report = await scanDomain("example.com", request);
+    expect(findCheck(report, "markdown")).toMatchObject({
+      points: 5,
+      status: "partial",
+      url: "https://example.com/index.md",
+    });
+    expect(request).not.toHaveBeenCalledWith(
+      "https://example.com/llms-full.txt",
+      expect.anything(),
+    );
+  });
+  it("tries llms-full.txt when neither the negotiated response nor index.md qualifies", async () => {
     const report = await scanDomain(
       "example.com",
-      requester({
-        "/|text/markdown": { body: "Not found", type: "text/markdown", status: 404 },
-        "/index.md": {
-          body: "# Public fixture\n\nA meaningful static Markdown document for agents.",
-          type: "text/markdown",
-        },
-      }),
+      requester({ "/llms-full.txt": { body: markdownBody, type: "text/plain" } }),
     );
-    expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "markdown")?.points).toBe(9);
-    expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "markdown")?.url).toBe(
-      "https://example.com/index.md",
-    );
+    expect(findCheck(report, "markdown")).toMatchObject({
+      points: 5,
+      status: "partial",
+      url: "https://example.com/llms-full.txt",
+    });
   });
   it("tries a declared sitemap after an HTML soft 404 at the default path", async () => {
     const report = await scanDomain(
@@ -152,7 +236,7 @@ describe("bounded alternate discovery", () => {
         },
       }),
     );
-    expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "mcp")?.points).toBe(10);
+    expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "mcp")?.points).toBe(8);
     expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "mcp")?.url).toBe(
       "https://example.com/.well-known/mcp/server-card.json",
     );
@@ -187,7 +271,7 @@ describe("bounded alternate discovery", () => {
       }),
     );
     expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "mcp")).toMatchObject({
-      points: 10,
+      points: 8,
       status: "pass",
       url: `https://example.com${path}`,
     });
