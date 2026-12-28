@@ -324,7 +324,11 @@ const fence = (content: string, type = "") => `\`\`\`${type}\n${content}\n\`\`\`
 
 function affectedUrls(check: Check, origin: string): string {
   const urls = check.unreadableUrls ?? (check.url ? [check.url] : []);
-  return [...new Set(urls.map((url) => safeUrl(url, origin) ?? "(URL omitted)"))].join(", ");
+  const omitted =
+    check.id === "api"
+      ? '(URL omitted; follow the homepage rel="service-desc" link to find it)'
+      : "(URL omitted)";
+  return [...new Set(urls.map((url) => safeUrl(url, origin) ?? omitted))].join(", ");
 }
 
 // A partial llms.txt may be a scoped file, which is the one to repair.

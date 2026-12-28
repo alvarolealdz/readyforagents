@@ -412,6 +412,18 @@ describe("drafts, sharing and no-database lifecycle", () => {
       "x402 paid endpoints, which must answer unpaid requests with 402",
     );
   });
+  it("points to the service-desc link when an OpenAPI URL is omitted", () => {
+    const observations = exampleObservations();
+    observations.openapi = {
+      url: "https://example.com/openapi.json",
+      status: 503,
+      headers: {},
+      body: "",
+    };
+    expect(buildAgentFixPrompt(analyze("example.com", observations))).toContain(
+      'follow the homepage rel="service-desc" link',
+    );
+  });
   it("preserves a dated badge across cache loss and rejects wrong domains and expired badges", () => {
     const badge = badgeToken(exampleReport);
     expect(readBadgeToken(badge, "example.com", Date.parse(exampleReport.scannedAt))).toBe(
