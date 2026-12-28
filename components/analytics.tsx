@@ -11,7 +11,8 @@ export function Analytics() {
     inject({ disableAutoTrack: true, beforeSend: excludeInternalTraffic });
   }, []);
   useEffect(() => {
-    if (!pathname.startsWith("/report/")) pageview({ path: pathname, route: pathname });
+    if (!pathname.startsWith("/report/") && !pathname.startsWith("/duel/"))
+      pageview({ path: pathname, route: pathname });
   }, [pathname]);
   return null;
 }

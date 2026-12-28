@@ -1,6 +1,6 @@
 import { getScoreBand, type ScoreBandId } from "./types";
 
-const BAND_COLORS: Record<ScoreBandId, string> = {
+export const BAND_COLORS: Record<ScoreBandId, string> = {
   low: "#8c3630",
   fair: "#855408",
   good: "#236344",
