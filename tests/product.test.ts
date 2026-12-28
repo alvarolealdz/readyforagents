@@ -230,7 +230,15 @@ describe("drafts, sharing and no-database lifecycle", () => {
       { type: "streamable-http", url: "https://example.com/REPLACE-WITH-REAL-MCP-ENDPOINT" },
     ]);
     expect(validServerCard(mcpCard)).toBe(true);
+    expect(mcpCard.description.length).toBeLessThanOrEqual(100);
     expect(files[3].warning).toContain("/.well-known/ai-catalog.json");
+
+    const longDescReport = {
+      ...exampleReport,
+      metadata: { ...exampleReport.metadata, description: "A".repeat(150) },
+    };
+    const longMcpCard = JSON.parse(generateFiles(longDescReport)[3].content);
+    expect(longMcpCard.description.length).toBeLessThanOrEqual(100);
     expect(badgeSvg(100)).toContain("100/100");
     expect(badgeSvg(null)).toContain("not scanned");
   });
