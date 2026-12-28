@@ -221,14 +221,21 @@ export default function Methodology() {
         navigation. llms.txt drafts include a Base URL and grouped links. pricing.md preserves
         detected excerpts as unverified text and leaves plan terms as TODOs. agent-card.json uses an
         A2A 1.0-shaped JSON draft with endpoint, skill and agent release placeholders. JSONRPC and
-        protocol version 1.0 are editable examples, not detected facts about your site.
+        protocol version 1.0 are editable examples, not detected facts about your site. The mcp.json
+        template follows the experimental remote MCP Server Card shape and uses placeholders for the
+        server name, version and endpoint. Reports with failed or partial checks offer a
+        deterministic prompt to copy into your coding agent. Not-evaluable checks are listed
+        separately, not assigned as fixes.
       </p>
       <p>
-        Review and edit every draft before publishing. Publish agent-card.json only if you operate
-        an A2A agent. Replace its endpoint, skill and agent release placeholders and confirm its
-        transport, protocol version, capabilities and modes against the running agent. The drafts do
-        not create a server, deploy files or verify prices. To see whether a published file affects
-        the score, run a new scan after publishing.
+        Review every draft before publishing. Publish agent-card.json only for an A2A agent and
+        mcp.json only for a remote MCP server. Replace placeholders and verify the details against
+        your running service. The experimental MCP extension recommends adding /server-card to the
+        Streamable HTTP endpoint; /.well-known/mcp.json is only an example URL. Advertise the card
+        URL in /.well-known/ai-catalog.json. Ready for Agents also tries
+        /.well-known/mcp/server-card.json as a compatibility check, not a standard discovery URL.
+        Drafts do not create a server, deploy files or verify prices. Re-scan after publishing to
+        check what the scanner detects.
       </p>
       <h2>Freshness, fairness and free limits</h2>
       <p>
