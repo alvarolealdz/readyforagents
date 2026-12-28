@@ -265,7 +265,7 @@ ${scores}
 ${grid}
 <text x="32" y="652" fill="#5b6470">A scanned ${xml(ta.slice(0, 10))} UTC</text>
 <text x="428" y="652" fill="#5b6470">B scanned ${xml(tb.slice(0, 10))} UTC</text>
-<text x="32" y="677" fill="#5b6470">Public signals only. Unevaluable checks earn no points.</text>
+<text x="32" y="677" fill="#5b6470">Rubric v${data.rv ?? 1} · Public signals only. Unevaluable checks earn no points.</text>
 </g>
 </svg>`;
 }

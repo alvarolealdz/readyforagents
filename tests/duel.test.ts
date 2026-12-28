@@ -136,6 +136,7 @@ describe("signed duel cards", () => {
     expect(payload.rv).toBeUndefined();
     expect(payload.w).toBe(`abnn${"t".repeat(12)}`);
     const svg = duelCardSvg(payload);
+    expect(svg).toContain("Rubric v1 · Public signals only. Unevaluable checks earn no points.");
     expect(svg).toContain("WebMCP");
     expect(svg).not.toContain("Agent Skills Discovery");
   });
@@ -209,7 +210,7 @@ describe("signed duel cards", () => {
     expect(svg).toContain("A: Not evaluable · B: Not detected");
     expect(svg).toContain("A scanned 2026-12-28 UTC");
     expect(svg).toContain("B scanned 2026-12-29 UTC");
-    expect(svg).toContain("Public signals only. Unevaluable checks earn no points.");
+    expect(svg).toContain("Rubric v2 · Public signals only. Unevaluable checks earn no points.");
     expect(svg).toContain("readyforagents.dev");
     for (const block of a.blocks) {
       expect(svg).toContain(block.label);

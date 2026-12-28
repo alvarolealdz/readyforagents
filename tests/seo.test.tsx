@@ -18,6 +18,7 @@ import PricingMdPage, { metadata as pricingMd } from "../app/pricing-md/page";
 import RankingsPage, { metadata as rankings } from "../app/rankings/page";
 import WebMcpRouteTestsPage, { metadata as webMcpRouteTests } from "../app/webmcp-route-tests/page";
 import WebMcpX402Page, { metadata as webMcpX402 } from "../app/webmcp-x402/page";
+import { DuelView } from "../components/duel-view";
 import { RankingsTable } from "../components/rankings-table";
 import { ReportView } from "../components/report-view";
 import { compareToBenchmarks, REFERENCE_BENCHMARKS } from "../lib/benchmarks";
@@ -28,6 +29,7 @@ import { attr, elements, scriptText, sitemapLocations, textOf } from "../lib/sca
 import { blockScore } from "../lib/types";
 
 vi.mock("@/components/scan-form", () => ({ ScanForm: () => null }));
+vi.mock("@/components/duel-form", () => ({ DuelForm: () => null }));
 
 const origin = "https://readyforagents.dev";
 const cases: [string, Metadata, () => ReactElement, string, string?][] = [
@@ -391,6 +393,34 @@ describe("public search metadata", () => {
     expect(summary(REFERENCE_BENCHMARKS.rubricVersion + 1)).toBe(
       "The reference set uses a different rubric, so these scores aren’t directly comparable.",
     );
+  });
+
+  it.each([
+    [2, "Rubric v2"],
+    [1, "Rubric v1"],
+    [undefined, "Rubric v1"],
+  ])("labels the duel comparison for rubric version %s", (rubricVersion, label) => {
+    const left = structuredClone(exampleReport);
+    left.rubricVersion = rubricVersion;
+    if (rubricVersion !== 2) {
+      for (const block of left.blocks) {
+        block.checks = block.checks.filter((check) => check.id !== "agentSkills");
+      }
+    }
+    const right = { ...left, domain: "example.org", origin: "https://example.org" };
+    const nodes = elements(
+      renderToStaticMarkup(
+        <DuelView
+          result={{
+            a: { report: left, cached: false },
+            b: { report: right, cached: false },
+            cardPath: "/api/duel-card.svg",
+          }}
+        />,
+      ),
+    );
+    const heading = nodes.find((node) => attr(node, "id") === "duel-comparison");
+    expect(heading && textOf(heading)).toBe(`Signal-by-signal comparison ${label}`);
   });
 
   it("renders the latest methodology review date and its changelog entry", () => {

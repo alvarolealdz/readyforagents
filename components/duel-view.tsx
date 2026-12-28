@@ -123,7 +123,9 @@ export function DuelView({ result }: { result: DuelResult }) {
         </p>
       </section>
       <section className="duel-comparison" aria-labelledby="duel-comparison">
-        <h2 id="duel-comparison">Signal-by-signal comparison</h2>
+        <h2 id="duel-comparison" className="duel-comparison-heading">
+          Signal-by-signal comparison <small>Rubric v{left.rubricVersion ?? 1}</small>
+        </h2>
         <p>
           Compare points from public HTTPS checks. If either scan could not evaluate a signal, no
           winner is shown for that signal. Unevaluable checks earn no points in the overall score.
