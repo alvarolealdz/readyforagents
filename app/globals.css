@@ -2698,17 +2698,6 @@ code {
 .duel-comparison {
   margin-top: 32px;
 }
-.duel-comparison-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-}
-.duel-comparison-heading small {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-}
 .duel-blocks {
   margin-top: 16px;
 }
@@ -2762,9 +2751,6 @@ code {
   }
   .duel-summary {
     padding: 12px;
-  }
-  .duel-comparison-heading {
-    font-size: 20px;
   }
   .duel-score {
     padding: 9px;

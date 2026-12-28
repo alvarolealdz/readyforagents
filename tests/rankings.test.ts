@@ -1,9 +1,24 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import RankingsPage from "../app/rankings/page";
 import { type RankingEntry, rankingStats, rankSites, SECTOR_RANKINGS } from "../lib/rankings";
+import { elements, textOf } from "../lib/scanner/parse";
+import { RUBRIC_VERSION } from "../lib/types";
 
 const { sites, scannedAt } = SECTOR_RANKINGS;
 
 describe("sector rankings", () => {
+  it("distinguishes Rubric v1 snapshot scores from current scan and duel scores", () => {
+    const paragraphs = elements(renderToStaticMarkup(createElement(RankingsPage)))
+      .filter((node) => node.tagName === "p")
+      .map(textOf);
+    const unevaluable = sites.filter((site) => site.notEvaluableChecks > 0).length;
+    expect(paragraphs).toContain(
+      `The table shows snapshot scores. Running a scan or opening a duel uses the current scanner (Rubric v${RUBRIC_VERSION}), so scores may differ even if a site hasn’t changed. ${unevaluable} of ${sites.length} sites had at least one check the scanner couldn’t evaluate.`,
+    );
+  });
+
   it("contains 50 unique public domains across the three sectors, with scored observations", () => {
     expect(sites).toHaveLength(50);
     expect(new Set(sites.map(({ domain }) => domain)).size).toBe(50);

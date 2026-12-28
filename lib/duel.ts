@@ -1,10 +1,17 @@
 import { normalizeDomain } from "./domain";
-import { blockScore, type Report } from "./types";
+import { blockScore, type Report, RUBRIC_VERSION } from "./types";
 
 export type Winner = "a" | "b" | "tie";
 export type SignalWinner = Winner | "not-evaluable";
 
-export const DUEL_CARD_SIZE = { width: 840, height: 704 } as const;
+export const DUEL_CARD_ROW_HEIGHT = 35;
+
+export function duelCardSize(rubricVersion: number) {
+  return {
+    width: 840,
+    height: 704 + (rubricVersion === RUBRIC_VERSION ? DUEL_CARD_ROW_HEIGHT : 0),
+  };
+}
 
 export function pointWinner(a: number, b: number): Winner {
   return a > b ? "a" : a < b ? "b" : "tie";

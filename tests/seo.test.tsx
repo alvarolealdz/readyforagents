@@ -85,7 +85,7 @@ describe("public search metadata", () => {
       ),
     ).toBe(true);
     expect(
-      paragraphs.some((text) => text.includes("Running a scan uses the scanner’s current result")),
+      paragraphs.some((text) => text.startsWith("Scanned ") && text.includes("(UTC) · Rubric v1.")),
     ).toBe(true);
     expect(page.filter((node) => node.tagName === "th").map(textOf)).toContain("Scan");
     const scanLinks = page.filter(
@@ -396,10 +396,10 @@ describe("public search metadata", () => {
   });
 
   it.each([
-    [2, "Rubric v2"],
-    [1, "Rubric v1"],
-    [undefined, "Rubric v1"],
-  ])("labels the duel comparison for rubric version %s", (rubricVersion, label) => {
+    [2, 2],
+    [1, 1],
+    [undefined, 1],
+  ])("explains the duel comparison for rubric version %s", (rubricVersion, version) => {
     const left = structuredClone(exampleReport);
     left.rubricVersion = rubricVersion;
     if (rubricVersion !== 2) {
@@ -420,7 +420,13 @@ describe("public search metadata", () => {
       ),
     );
     const heading = nodes.find((node) => attr(node, "id") === "duel-comparison");
-    expect(heading && textOf(heading)).toBe(`Signal-by-signal comparison ${label}`);
+    expect(heading && textOf(heading)).toBe("Signal-by-signal comparison");
+    const intro = nodes.find(
+      (node) => node.tagName === "p" && textOf(node).startsWith("Both domains were scored"),
+    );
+    expect(intro && textOf(intro)).toBe(
+      `Both domains were scored with rubric v${version} using public HTTPS checks. If either scan could not evaluate a signal, no winner is shown for that signal. Unevaluable checks earn no points in the overall score.`,
+    );
   });
 
   it("renders the latest methodology review date and its changelog entry", () => {

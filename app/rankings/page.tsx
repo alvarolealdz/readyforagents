@@ -3,6 +3,7 @@ import Link from "next/link";
 import { RankingsTable } from "@/components/rankings-table";
 import { SECTOR_RANKINGS } from "@/lib/rankings";
 import { publicAlternates } from "@/lib/seo";
+import { RUBRIC_VERSION } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Sector Rankings",
@@ -32,9 +33,10 @@ export default function RankingsPage() {
         score does not prove a site lacks those capabilities.
       </p>
       <p>
-        The table shows snapshot scores. Running a scan uses the scanner’s current result and may
-        return a different score. {sitesWithUnevaluableChecks} of {sites.length} sites had at least
-        one check the scanner couldn’t evaluate.
+        The table shows snapshot scores. Running a scan or opening a duel uses the current scanner
+        (Rubric v{RUBRIC_VERSION}), so scores may differ even if a site hasn’t changed.{" "}
+        {sitesWithUnevaluableChecks} of {sites.length} sites had at least one check the scanner
+        couldn’t evaluate.
       </p>
       <p>
         <Link href="/">Scan your domain →</Link>
