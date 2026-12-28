@@ -6,6 +6,18 @@ import { normalizeDomain } from "@/lib/domain";
 import { duelPath, normalizeDuel } from "@/lib/duel";
 import { PendingStatus } from "./pending-status";
 
+export function agentScanResponder(event: Event) {
+  const submit = event as SubmitEvent & {
+    agentInvoked?: boolean;
+    respondWith?: (result: Promise<{ url: string } | { error: string }>) => void;
+  };
+  const respondWith = submit.respondWith;
+  if (submit.agentInvoked && typeof respondWith === "function") {
+    return (result: { url: string } | { error: string }) =>
+      respondWith.call(submit, Promise.resolve(result));
+  }
+}
+
 export function ScanForm({
   domain,
   nextScanAt,
@@ -35,25 +47,31 @@ export function ScanForm({
   }, [nextScanAt]);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const respond = scanTool ? agentScanResponder(event.nativeEvent) : undefined;
     let side: "a" | "b" = "a";
+    let path: string;
     try {
-      const normalized = normalizeDomain(value);
+      const normalized = normalizeDomain(respond ? (input.current?.value ?? value) : value);
       if (domain) {
         window.dispatchEvent(new Event("rfa-rescan"));
         return;
       }
-      let path = `/report/${normalized}`;
+      path = `/report/${normalized}`;
       if (duel) {
         side = "b";
         const [a, b] = normalizeDuel(normalized, competitor);
         path = duelPath(a, b);
       }
-      setBusy(true);
-      router.push(path);
     } catch (validationError) {
-      setError({ side, message: (validationError as Error).message });
+      const message = (validationError as Error).message;
+      respond?.({ error: message });
+      setError({ side, message });
       (side === "a" ? input : competitorInput).current?.focus();
+      return;
     }
+    respond?.({ url: new URL(path, window.location.origin).href });
+    setBusy(true);
+    router.push(path);
   }
   return (
     <form

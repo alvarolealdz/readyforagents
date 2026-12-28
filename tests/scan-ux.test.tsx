@@ -9,7 +9,7 @@ import LoadingReport from "../app/report/[domain]/loading";
 import { ReportClient } from "../components/report-client";
 import { ReportView } from "../components/report-view";
 import { ResourcesNav } from "../components/resources-nav";
-import { ScanForm } from "../components/scan-form";
+import { agentScanResponder, ScanForm } from "../components/scan-form";
 import { exampleReport } from "../lib/example";
 import { attr, elements, textOf } from "../lib/scanner/parse";
 
@@ -119,6 +119,27 @@ describe("scan flow accessibility", () => {
       const other = elements(renderToStaticMarkup(<ScanForm {...props} />));
       expect(other.some((node) => attr(node, "toolname"))).toBe(false);
     }
+  });
+
+  it.each([
+    { url: "https://readyforagents.dev/report/example.com" },
+    { error: "Enter a public domain, for example example.com." },
+  ])("resolves agent submissions with %j", async (result) => {
+    const respondWith = vi.fn();
+    const event = Object.assign(new Event("submit"), { agentInvoked: true, respondWith });
+    agentScanResponder(event)?.(result);
+    expect(respondWith).toHaveBeenCalledTimes(1);
+    expect(respondWith.mock.contexts[0]).toBe(event);
+    await expect(respondWith.mock.calls[0][0]).resolves.toEqual(result);
+  });
+
+  it("does not respond to normal submits or when WebMCP cannot receive a response", () => {
+    const event = new Event("submit");
+    expect(agentScanResponder(event)).toBeUndefined();
+    expect(agentScanResponder(Object.assign(event, { respondWith: vi.fn() }))).toBeUndefined();
+    expect(
+      agentScanResponder(Object.assign(event, { agentInvoked: true, respondWith: undefined })),
+    ).toBeUndefined();
   });
 
   it("shares the scan pending message without implying that unrelated routes run a scan", () => {
