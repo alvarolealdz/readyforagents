@@ -3,18 +3,19 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { normalizeDomain } from "@/lib/domain";
+import { duelPath, normalizeDuel } from "@/lib/duel";
 import { PendingStatus } from "./pending-status";
 
 export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?: string }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const competitorInput = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(domain ?? "");
+  const [competitor, setCompetitor] = useState("");
+  const [duel, setDuel] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<{ side: "a" | "b"; message: string } | null>(null);
   const [remaining, setRemaining] = useState(0);
-  useEffect(() => {
-    if (error) input.current?.focus();
-  }, [error]);
   useEffect(() => {
     if (!nextScanAt) return;
     const update = () =>
@@ -23,25 +24,48 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
     const timer = setInterval(update, 1000);
     return () => clearInterval(timer);
   }, [nextScanAt]);
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    let normalized: string;
+    let side: "a" | "b" = "a";
     try {
-      normalized = normalizeDomain(value);
-    } catch (validationError) {
-      const message = (validationError as Error).message;
-      if (message === error) input.current?.focus();
-      setError(message);
-      return;
-    }
-    if (domain) window.dispatchEvent(new Event("rfa-rescan"));
-    else {
+      const normalized = normalizeDomain(value);
+      if (domain) {
+        window.dispatchEvent(new Event("rfa-rescan"));
+        return;
+      }
+      let path = `/report/${normalized}`;
+      if (duel) {
+        side = "b";
+        const [a, b] = normalizeDuel(normalized, competitor);
+        path = duelPath(a, b);
+      }
       setBusy(true);
-      router.push(`/report/${normalized}`);
+      router.push(path);
+    } catch (validationError) {
+      setError({ side, message: (validationError as Error).message });
+      (side === "a" ? input : competitorInput).current?.focus();
     }
   }
   return (
     <form onSubmit={submit} className={domain ? "rescan-form" : "scan-form"}>
+      {!domain && (
+        <fieldset className="scan-mode" aria-label="Scan mode" data-duel={duel}>
+          {(["Scan", "Duel"] as const).map((mode) => (
+            <button
+              type="button"
+              key={mode}
+              aria-pressed={duel === (mode === "Duel")}
+              disabled={busy}
+              onClick={() => {
+                setDuel(mode === "Duel");
+                setError(null);
+              }}
+            >
+              {mode}
+            </button>
+          ))}
+        </fieldset>
+      )}
       {!domain && <label htmlFor="domain">Your website domain</label>}
       <div className="input-row">
         {!domain && (
@@ -55,7 +79,7 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
-                setError("");
+                setError(null);
               }}
               placeholder="yourwebsite.com"
               autoCapitalize="none"
@@ -63,19 +87,65 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
               spellCheck={false}
               maxLength={300}
               required
-              aria-describedby={error ? "scan-error scan-help" : "scan-help"}
-              aria-invalid={!!error}
+              aria-describedby={error?.side === "a" ? "scan-error scan-help" : "scan-help"}
+              aria-invalid={error?.side === "a"}
             />
           </div>
         )}
-        <button type="submit" className="button button-primary" disabled={busy || remaining > 0}>
-          {domain
-            ? remaining > 0
-              ? `Re-scan in ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`
-              : "Re-scan"
-            : "Check public signals"}
-        </button>
+        {!duel && (
+          <button type="submit" className="button button-primary" disabled={busy || remaining > 0}>
+            {domain
+              ? remaining > 0
+                ? `Re-scan in ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`
+                : "Re-scan"
+              : "Check public signals"}
+          </button>
+        )}
       </div>
+      {!domain && duel && (
+        <div className="scan-duel-fields">
+          <label htmlFor="scan-competitor">Competitor domain</label>
+          <div className="domain-field">
+            <span aria-hidden="true">https://</span>
+            <input
+              ref={competitorInput}
+              id="scan-competitor"
+              type="text"
+              inputMode="url"
+              value={competitor}
+              onChange={(event) => {
+                setCompetitor(event.target.value);
+                setError(null);
+              }}
+              placeholder="competitor.com"
+              autoCapitalize="none"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={300}
+              required
+              aria-describedby={error?.side === "b" ? "scan-error scan-help" : "scan-help"}
+              aria-invalid={error?.side === "b"}
+            />
+          </div>
+          <div className="scan-duel-actions">
+            <button type="submit" className="button button-primary" disabled={busy}>
+              Start duel
+            </button>
+            <button
+              type="button"
+              className="button button-secondary"
+              disabled={busy}
+              onClick={() => {
+                setValue(competitor);
+                setCompetitor(value);
+                setError(null);
+              }}
+            >
+              Swap domains
+            </button>
+          </div>
+        </div>
+      )}
       {!domain && (
         <p id="scan-help" className="form-help">
           {!busy && "Free. No account. We only read public pages."}
@@ -84,7 +154,7 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
       )}
       {error && (
         <p id="scan-error" className="form-error" role="alert">
-          {error}
+          {error.message}
         </p>
       )}
     </form>
