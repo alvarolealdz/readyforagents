@@ -56,7 +56,7 @@ const CHECK_TARGETS: Record<string, { target: string; optional?: string }> = {
   },
   webmcp: {
     target:
-      'Initial-HTML <form toolname="..." tooldescription="..."> or inline navigator.modelContext registration',
+      'Initial-HTML <form toolname="..." tooldescription="..."> or inline registerTool() call on document.modelContext or window.toolManager',
     optional: "Skip if this site has no browser-side WebMCP tools to expose.",
   },
   https: {

@@ -13,7 +13,6 @@ import {
   attr,
   cleanMarkdown,
   elements,
-  hasModelContextReference,
   jsonObject,
   llmsListLink,
   retrievalAllowed,
@@ -21,6 +20,7 @@ import {
   sitemapLocations,
   textOf,
   textOfExcluding,
+  webMcpReference,
 } from "./parse";
 import { type SignalId, signalReaders } from "./readers";
 
@@ -101,7 +101,10 @@ const additionalSources: Record<string, { label: string; url: string }[]> = {
   api: [{ label: "OpenAPI specification", url: "https://spec.openapis.org/oas/latest.html" }],
   a2a: [{ label: "AI Catalog draft", url: "https://agent-card.github.io/ai-catalog/spec/" }],
   webmcp: [
-    { label: "Community Group draft", url: "https://webmachinelearning.github.io/webmcp/" },
+    {
+      label: "Community Group draft, Dec 24, 2026",
+      url: "https://webmachinelearning.github.io/webmcp/",
+    },
     { label: "Chrome origin trial", url: "https://developer.chrome.com/docs/ai/webmcp" },
     { label: "ChatGPT desktop site tools", url: "https://learn.chatgpt.com/docs/webmcp" },
   ],
@@ -522,15 +525,18 @@ export function analyze(
     (e) =>
       e.tagName === "form" && !!attr(e, "toolname").trim() && !!attr(e, "tooldescription").trim(),
   );
-  const webmcpScript = nodes.some((e) => {
+  let webmcpApi: ReturnType<typeof webMcpReference> = null;
+  for (const e of nodes) {
     const type = attr(e, "type").trim().toLowerCase();
-    return (
-      e.tagName === "script" &&
-      !attr(e, "src") &&
-      ["", "module", "text/javascript", "application/javascript"].includes(type) &&
-      hasModelContextReference(scriptText(e), type === "module" ? "module" : "script")
-    );
-  });
+    if (
+      e.tagName !== "script" ||
+      attr(e, "src") ||
+      !["", "module", "text/javascript", "application/javascript"].includes(type)
+    )
+      continue;
+    webmcpApi = webMcpReference(scriptText(e), type === "module" ? "module" : "script");
+    if (webmcpApi) break;
+  }
   const tls = root && root.status > 0;
   const hsts =
     tls && /max-age\s*=\s*[1-9]\d*/i.test(root.headers["strict-transport-security"] ?? "");
@@ -732,12 +738,12 @@ export function analyze(
           "webmcp",
           "WebMCP",
           3,
-          webmcpForm || webmcpScript ? 3 : 0,
+          webmcpForm || webmcpApi ? 3 : 0,
           webmcpForm
             ? "Initial-HTML form with toolname and tooldescription detected. Tool behavior not tested."
-            : webmcpScript
-              ? "A modelContext reference was found in an inline homepage script. Tool registration and behavior were not tested."
-              : "No declarative tool form or inline modelContext reference detected in initial HTML.",
+            : webmcpApi
+              ? `A ${webmcpApi} reference was found in an inline homepage script. Tool registration and behavior were not tested.`
+              : "No declarative tool form or qualifying inline modelContext or toolManager reference detected in initial HTML.",
           "Expose a WebMCP tool using the browser API or a declarative form. The scanner does not run JavaScript or fetch external scripts.",
           SOURCES.webmcp,
           [root],

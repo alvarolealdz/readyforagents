@@ -1,5 +1,11 @@
 export const methodologyChangelog = [
   {
+    id: "2026-12-28-webmcp-toolmanager",
+    date: "2026-12-28",
+    summary:
+      "The WebMCP check now also counts an inline homepage script that references window.toolManager and names registerTool, the API in the December 24 Community Group draft. document.modelContext and navigator.modelContext still count. Points and the request budget are unchanged. The Dec 20 reference scores were not recalculated.",
+  },
+  {
     id: "2026-12-28-markdown-and-agent-skills",
     date: "2026-12-28",
     summary:
