@@ -7,6 +7,7 @@ const config: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          { key: "Content-Language", value: "en" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
@@ -20,6 +21,33 @@ const config: NextConfig = {
             key: "Link",
             value:
               '</llms.txt>; rel="describedby", </index.md>; rel="alternate"; type="text/markdown"',
+          },
+        ],
+      },
+      {
+        source: "/brand/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/benchmarks/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/:file(llms\\.txt|index\\.md|pricing\\.md|robots\\.txt|sitemap\\.xml)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
           },
         ],
       },

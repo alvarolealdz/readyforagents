@@ -1,17 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://readyforagents.dev/</loc></url>
-  <url><loc>https://readyforagents.dev/example</loc></url>
-  <url><loc>https://readyforagents.dev/llms-txt</loc></url>
-  <url><loc>https://readyforagents.dev/agent-card</loc></url>
-  <url><loc>https://readyforagents.dev/pricing-md</loc></url>
-  <url><loc>https://readyforagents.dev/mcp-server-card</loc></url>
-  <url><loc>https://readyforagents.dev/webmcp-x402</loc></url>
-  <url><loc>https://readyforagents.dev/webmcp-route-tests</loc></url>
-  <url><loc>https://readyforagents.dev/methodology</loc></url>
-  <url><loc>https://readyforagents.dev/benchmarks</loc></url>
-  <url><loc>https://readyforagents.dev/blog</loc></url>
-  <url><loc>https://readyforagents.dev/blog/ai-catalog-ard-soft-404s</loc></url>
-  <url><loc>https://readyforagents.dev/blog/publish-mcp-server-card</loc></url>
-  <url><loc>https://readyforagents.dev/privacy</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://readyforagents.dev/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/example</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/example"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/example"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/llms-txt</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/llms-txt"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/llms-txt"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/agent-card</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/agent-card"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/agent-card"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/pricing-md</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/pricing-md"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/pricing-md"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/mcp-server-card</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/mcp-server-card"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/mcp-server-card"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/webmcp-x402</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/webmcp-x402"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/webmcp-x402"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/webmcp-route-tests</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/webmcp-route-tests"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/webmcp-route-tests"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/methodology</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/methodology"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/methodology"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/benchmarks</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/benchmarks"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/benchmarks"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/blog</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/blog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/blog"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/blog/ai-catalog-ard-soft-404s</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/blog/ai-catalog-ard-soft-404s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/blog/ai-catalog-ard-soft-404s"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/blog/publish-mcp-server-card</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/blog/publish-mcp-server-card"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/blog/publish-mcp-server-card"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/privacy"/>
+  </url>
 </urlset>

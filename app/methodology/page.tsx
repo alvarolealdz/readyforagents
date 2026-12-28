@@ -5,11 +5,12 @@ import { lastReviewed, methodologyChangelog } from "@/lib/methodology";
 import { MAX_REQUESTS, SCAN_TIMEOUT_MS } from "@/lib/scanner";
 import { analyze, SOURCES } from "@/lib/scanner/analyze";
 import { MAX_BYTES, REQUEST_TIMEOUT_MS } from "@/lib/scanner/network";
+import { publicAlternates } from "@/lib/seo";
 import { getScoreBand, SCORE_BANDS } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Methodology",
-  alternates: { canonical: "/methodology" },
+  alternates: publicAlternates("/methodology"),
 };
 const criteria: Record<string, string> = {
   robots:
