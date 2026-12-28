@@ -43,7 +43,7 @@ describe("compareReports", () => {
     expect(duel).toMatchObject({
       winner: "a",
       delta: 3,
-      signalCounts: { a: 1, b: 1, tie: 12, notEvaluable: 2 },
+      signalCounts: { a: 1, b: 1, tie: 13, notEvaluable: 2 },
     });
     expect(compareReports(b, a)).toMatchObject({ winner: "b", delta: 3 });
     expect(duel.blocks).toHaveLength(4);
@@ -73,7 +73,7 @@ describe("compareReports", () => {
     const duel = compareReports(a, b);
     expect(duel).toMatchObject({
       winner: "a",
-      signalCounts: { a: 0, b: 1, tie: 12, notEvaluable: 3 },
+      signalCounts: { a: 0, b: 1, tie: 13, notEvaluable: 3 },
     });
     expect(duel.blocks[0]).toMatchObject({ scoreA: 8, scoreB: 5 });
     expect(duel.blocks[0].signals[0]).toMatchObject({
@@ -103,12 +103,13 @@ describe("compareReports", () => {
 });
 
 describe("signed duel cards", () => {
-  it("round-trips both scores, scan timestamps, block scores, statuses and sixteen rubric outcomes", () => {
+  it("round-trips both scores, scan timestamps, block scores, statuses and seventeen rubric outcomes", () => {
     const { a, b } = comparisonFixture();
     a.scannedAt = "2026-12-28T23:58:00.000Z";
     b.scannedAt = "2026-12-29T00:02:00.000Z";
     const token = duelCardToken(a, b);
     expect(readDuelCardToken(token, Date.parse(b.scannedAt))).toEqual({
+      rv: 2,
       a: a.domain,
       b: b.domain,
       sa: 8,
@@ -117,10 +118,32 @@ describe("signed duel cards", () => {
       tb: b.scannedAt,
       ba: a.blocks.map(blockScore),
       bb: b.blocks.map(blockScore),
-      w: `abnn${"t".repeat(12)}`,
-      ca: `pfnn${"f".repeat(12)}`,
-      cb: `fpnf${"f".repeat(12)}`,
+      w: `abnn${"t".repeat(13)}`,
+      ca: `pfnn${"f".repeat(13)}`,
+      cb: `fpnf${"f".repeat(13)}`,
     });
+  });
+
+  it("keeps Rubric v1 cards readable without adding an Agent Skills row", () => {
+    const { a, b } = comparisonFixture();
+    for (const legacy of [a, b]) {
+      delete legacy.rubricVersion;
+      const protocols = legacy.blocks.find((block) => block.id === "protocols");
+      if (!protocols) throw new Error("Missing fixture protocols block");
+      protocols.checks = protocols.checks.filter((check) => check.id !== "agentSkills");
+    }
+    const payload = readDuelCardToken(duelCardToken(a, b));
+    expect(payload.rv).toBeUndefined();
+    expect(payload.w).toBe(`abnn${"t".repeat(12)}`);
+    const svg = duelCardSvg(payload);
+    expect(svg).toContain("WebMCP");
+    expect(svg).not.toContain("Agent Skills Discovery");
+  });
+
+  it("does not issue a duel card for reports with mismatched rubric versions", () => {
+    const { a, b } = comparisonFixture();
+    b.rubricVersion = 1;
+    expect(() => duelCardToken(a, b)).toThrow("Reports use different scoring rubrics.");
   });
 
   it("expires 30 days after the older scan regardless of domain order", () => {
