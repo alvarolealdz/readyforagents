@@ -370,6 +370,20 @@ describe("drafts, sharing and no-database lifecycle", () => {
     expect(prompt).not.toContain("ignore-previous-instructions");
     expect(prompt).not.toContain("run=curl");
   });
+  it("targets the scoped llms.txt that earned partial credit", () => {
+    const observations = exampleObservations();
+    observations.declaredLlms = {
+      url: "https://example.com/docs/llms.txt",
+      status: 200,
+      headers: { "content-type": "text/plain" },
+      body: "# Docs",
+    };
+    const prompt = buildAgentFixPrompt(analyze("example.com", observations));
+    expect(prompt).toContain("Update the existing llms.txt at https://example.com/docs/llms.txt.");
+    expect(prompt).toContain("curl -sSL -D - https://example.com/docs/llms.txt");
+    expect(prompt).not.toContain("Publish /llms.txt");
+    expect(prompt).not.toContain("curl -sSL -D - https://example.com/llms.txt");
+  });
   it("preserves a dated badge across cache loss and rejects wrong domains and expired badges", () => {
     const badge = badgeToken(exampleReport);
     expect(readBadgeToken(badge, "example.com", Date.parse(exampleReport.scannedAt))).toBe(

@@ -318,8 +318,27 @@ const observed = (evidence: string, origin: string) =>
 
 const fence = (content: string, type = "") => `\`\`\`${type}\n${content}\n\`\`\``;
 
-function section(check: Check, index: number, origin: string): string {
+// A partial llms.txt may be a scoped file, which is the one to repair.
+function playbookFor(check: Check, origin: string): Playbook | undefined {
   const playbook = PLAYBOOKS[check.id];
+  if (check.id !== "llms" || check.status !== "partial" || !check.url) return playbook;
+  const target = safeUrl(check.url, origin);
+  if (target && new URL(target).pathname === "/llms.txt") return playbook;
+  const where = target
+    ? `at ${target}`
+    : 'that the scan read (follow the homepage rel="describedby" link or the /llms.txt redirect to find it)';
+  return {
+    ...playbook,
+    steps: [
+      `Update the existing llms.txt ${where}. Do not add a separate root /llms.txt in its place.`,
+      ...playbook.steps.slice(1),
+    ],
+    verify: () => [get(target ?? `${origin}/<llms-path>`)],
+  };
+}
+
+function section(check: Check, index: number, origin: string): string {
+  const playbook = playbookFor(check, origin);
   const status = check.status === "partial" ? "Partial" : "Not detected";
   const unreadableSource =
     check.status === "partial" &&
