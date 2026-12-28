@@ -23,8 +23,13 @@ export function DuelForm() {
       const normalizedA = normalizeDomain(a);
       side = "b";
       const [left, right] = normalizeDuel(normalizedA, b);
+      const targetPath = duelPath(left, right);
       setError(null);
-      startTransition(() => router.push(duelPath(left, right)));
+      if (window.location.pathname === targetPath) {
+        window.dispatchEvent(new Event("rfa-duel-rescan"));
+      } else {
+        startTransition(() => router.push(targetPath));
+      }
     } catch (validationError) {
       setError({ side, message: (validationError as Error).message });
       (side === "a" ? first : second).current?.focus();

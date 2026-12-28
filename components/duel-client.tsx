@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Report } from "@/lib/types";
 import { DuelView } from "./duel-view";
 import { PendingStatus } from "./pending-status";
@@ -44,6 +44,16 @@ export function DuelClient({ a, b, production }: { a: string; b: string; product
   const content = useRef<HTMLDivElement>(null);
   const result = outcome && "result" in outcome ? outcome.result : null;
   const error = outcome && "error" in outcome ? outcome.error : null;
+  const retry = useCallback(() => {
+    heading.current?.focus();
+    setOutcome(null);
+    setAttempt((value) => value + 1);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener("rfa-duel-rescan", retry);
+    return () => window.removeEventListener("rfa-duel-rescan", retry);
+  }, [retry]);
 
   useEffect(() => {
     let active = true;
@@ -92,15 +102,7 @@ export function DuelClient({ a, b, production }: { a: string; b: string; product
           {error ? (
             <>
               <p role="alert">{error}</p>
-              <button
-                type="button"
-                className="button button-primary"
-                onClick={() => {
-                  heading.current?.focus();
-                  setOutcome(null);
-                  setAttempt((value) => value + 1);
-                }}
-              >
+              <button type="button" className="button button-primary" onClick={retry}>
                 Try again
               </button>
             </>
