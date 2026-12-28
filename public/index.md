@@ -11,6 +11,10 @@ Paste a public HTTPS domain at https://readyforagents.dev/. The scanner returns 
 - A public SVG score badge and copyable Markdown/HTML embeds.
 - A link to MCP District when the scanner completes its MCP check without detecting a discovery signal.
 
+## MCP server
+
+Add `https://readyforagents.dev/mcp` (Streamable HTTP, no account) to an MCP client. Its one tool, `scan_site`, takes a public domain and returns the score, check statuses and report link, within the limits below.
+
 ## Limits
 
 Read-only, public HTTPS GET requests only. No JavaScript, deep crawling, tool calls, credentials or payments. IPv4-only in v1. A maximum of 24 requests including redirects, 1 MB per response, four seconds per request and eight seconds overall network time.

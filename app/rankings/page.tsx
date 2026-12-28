@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RankingsTable } from "@/components/rankings-table";
 import { SECTOR_RANKINGS } from "@/lib/rankings";
+import { publicAlternates } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Sector Rankings",
   description:
     "Compare 50 AI, developer tool and SaaS websites by their observed public agent-readiness signals.",
-  alternates: { canonical: "/rankings" },
+  alternates: publicAlternates("/rankings"),
 };
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" });

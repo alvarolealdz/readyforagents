@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ScanForm } from "@/components/scan-form";
 import { exampleReport } from "@/lib/example";
+import { publicAlternates } from "@/lib/seo";
 import { blockScore } from "@/lib/types";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = { alternates: publicAlternates("/") };
 
 const blocks = [
   ["Discovery files and links", "robots.txt, sitemaps, llms.txt and discovery links."],
@@ -149,6 +150,7 @@ export default function Home() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
+            inLanguage: "en",
             name: "Ready for Agents",
             url: "https://readyforagents.dev",
             description:

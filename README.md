@@ -6,6 +6,10 @@ A free, no-signup public website scanner. Paste a domain, inspect a transparent 
 
 Node 22, npm. `npm ci`, then `npm run dev`; open http://localhost:3000. Checks: `npm run lint`, `npm test`, `npm run typecheck`, `npm run build`.
 
+## MCP server, CLI and GitHub Action
+
+`https://readyforagents.dev/mcp` is a stateless Streamable HTTP MCP server with one tool, `scan_site` (`{"domain": "example.com"}`). It returns the score, check statuses and report link. It needs no account and shares the scanner's bounds and best-effort rate limits. The CLI and reusable action are documented in [packages/cli](packages/cli/README.md).
+
 No database or paid service is required. In production (Vercel or self-hosted, including `npm run start`) set a securely generated `REPORT_SIGNING_KEY` (>=32 random characters, stable across deploys) for signed dated badges. Only development/test mode has a clearly non-production fallback. For local production-mode acceptance use a throwaway locally generated key. Never commit the value.
 
 ## Routes

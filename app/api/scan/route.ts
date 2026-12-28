@@ -1,4 +1,4 @@
-import { isSameOriginRequest } from "@/lib/request-origin";
+import { clientIp, isSameOriginRequest } from "@/lib/request-origin";
 import { runScan, ScanError } from "@/lib/scan-service";
 import { badgeToken } from "@/lib/signed-badge";
 import { getStore } from "@/lib/store";
@@ -30,11 +30,7 @@ export async function POST(request: Request) {
     const data: unknown = JSON.parse(body);
     if (!data || typeof data !== "object" || !("domain" in data) || typeof data.domain !== "string")
       throw new Error("invalid body");
-    // Vercel overwrites x-vercel-forwarded-for. Never trust user-supplied x-forwarded-for there.
-    const ip = process.env.VERCEL
-      ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || "unknown"
-      : "local";
-    const result = await runScan(data.domain, ip, getStore());
+    const result = await runScan(data.domain, clientIp(request), getStore());
     return Response.json(
       {
         domain: result.report.domain,

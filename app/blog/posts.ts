@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicAlternates } from "@/lib/seo";
 
 export const blog = {
   path: "/blog",
@@ -35,7 +36,7 @@ export function blogMetadata(
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: publicAlternates(path),
     openGraph: {
       ...(publishedTime ? { type: "article", publishedTime } : { type: "website" }),
       title,
