@@ -32,7 +32,9 @@ describe("scan flow accessibility", () => {
     const nodes = elements(renderToStaticMarkup(<ScanForm />));
     const input = nodes.find((node) => node.tagName === "input");
     const label = nodes.find((node) => node.tagName === "label");
-    const button = nodes.find((node) => node.tagName === "button");
+    const button = nodes.find(
+      (node) => node.tagName === "button" && attr(node, "type") === "submit",
+    );
     const help = nodes.find((node) => attr(node, "id") === "scan-help");
     expect(input && attr(input, "aria-describedby")).toBe("scan-help");
     expect(input && attr(input, "aria-invalid")).toBe("false");
@@ -40,6 +42,21 @@ describe("scan flow accessibility", () => {
     expect(button && textOf(button)).toBe("Check public signals");
     expect(help && textOf(help)).toContain("We only read public pages.");
     expect(nodes.some((node) => node.tagName === "output")).toBe(true);
+  });
+
+  it("defaults the homepage to Scan and leaves the re-scan form unchanged", () => {
+    const home = elements(renderToStaticMarkup(<ScanForm />));
+    const modes = home.filter((node) => node.tagName === "button" && attr(node, "aria-pressed"));
+    expect(modes.map((node) => [textOf(node), attr(node, "aria-pressed")])).toEqual([
+      ["Scan", "true"],
+      ["Duel", "false"],
+    ]);
+    expect(home.filter((node) => node.tagName === "input")).toHaveLength(1);
+    const report = elements(renderToStaticMarkup(<ScanForm domain="example.com" />));
+    expect(report.some((node) => attr(node, "aria-label") === "Scan mode")).toBe(false);
+    expect(report.filter((node) => node.tagName === "button").map((node) => textOf(node))).toEqual([
+      "Re-scan",
+    ]);
   });
 
   it("shares the scan pending message without implying that unrelated routes run a scan", () => {

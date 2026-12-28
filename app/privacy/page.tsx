@@ -16,9 +16,10 @@ export default function Privacy() {
       <p>
         A report contains the domain, score, timestamps, check results and short public metadata
         excerpts. The cache lives in temporary server memory, not a database. Shared links contain
-        the public domain and run a scan again when opened; they do not store a permanent report.
-        Signed badges carry the public domain, score and scan time for up to 30 days. We do not
-        retain entire fetched pages. Don’t submit confidential domains.
+        public domains and run scans again when opened; they do not store permanent reports. Signed
+        badges carry the public domain, score and scan time. Signed duel cards carry both domains,
+        scores, signal outcomes and scan times. Badges and duel cards expire after 30 days at the
+        origin. We do not retain entire fetched pages. Don’t submit confidential domains.
       </p>
       <p>
         Rate limits temporarily use the request IP in server memory. Cooldowns and counters are
@@ -31,11 +32,12 @@ export default function Privacy() {
         analytics cookies. Counts can be reduced by blockers and are not verified people.
       </p>
       <p>
-        Once a scan succeeds and its report is visible, that actual page view is labeled
-        “completed-scan” in Web Analytics. We send one view, not an additional invented event.
-        Qualified users are approximate visitors to that view, not verified people. Shared-link
-        visitors qualify only after their scan succeeds. We do not use a separate persistent browser
-        identifier or account. Failed, abandoned and example scans do not qualify.
+        Once a report or a duel with two successful scans is visible, that actual page view is
+        labeled “completed-scan” in Web Analytics. We send one view, not an additional invented
+        event. Qualified users are approximate visitors to that view, not verified people.
+        Shared-link visitors qualify only after the scan or scans succeed. We do not use a separate
+        persistent browser identifier or account. Failed, abandoned and example scans do not
+        qualify.
       </p>
       <h2>Generated files</h2>
       <p>
@@ -44,8 +46,8 @@ export default function Privacy() {
       </p>
       <h2>Questions or removal</h2>
       <p>
-        Signed badges cannot be individually revoked without invalidating all badges. For a data
-        question, open a request in the{" "}
+        Signed badges and duel cards cannot be individually revoked without invalidating all such
+        links. For a data question, open a request in the{" "}
         <a
           href="https://github.com/alvarolealdz/readyforagents/issues"
           target="_blank"
