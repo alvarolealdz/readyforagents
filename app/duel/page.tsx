@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DuelForm } from "@/components/duel-form";
 import { duelPath } from "@/lib/duel";
+import { publicAlternates } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Domain Duel: Compare public agent signals",
   description:
     "Compare two domains side by side across 16 public agent signals and share the result.",
-  alternates: { canonical: "/duel" },
+  alternates: publicAlternates("/duel"),
 };
 
 const examples = [

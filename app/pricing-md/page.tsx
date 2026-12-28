@@ -7,11 +7,23 @@ const standard = {
     "Check whether your site serves readable pricing Markdown and draft a pricing.md file from the terms you actually offer.",
 } as const;
 
+const questions = [
+  {
+    question: "Is pricing.md a standard?",
+    answer: "No. It is an emerging convention, not a formal standard.",
+  },
+  {
+    question: "Does the checker verify my prices?",
+    answer:
+      "No. Neither the Markdown check nor the linked pricing page check verifies commercial terms.",
+  },
+];
+
 export const metadata = standardMetadata(standard);
 
 export default function PricingMdPage() {
   return (
-    <StandardLanding standard={standard}>
+    <StandardLanding standard={standard} questions={questions}>
       <h2>What the checker looks for</h2>
       <p>
         <code>pricing.md</code> is an emerging convention, not a formal standard. The scanner

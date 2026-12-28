@@ -5,7 +5,9 @@ import { metadata as agentCard } from "../app/agent-card/page";
 import { metadata as benchmarks } from "../app/benchmarks/page";
 import { metadata as aiCatalogPost } from "../app/blog/ai-catalog-ard-soft-404s/page";
 import { metadata as blog } from "../app/blog/page";
+import { blogPosts } from "../app/blog/posts";
 import { metadata as mcpPost } from "../app/blog/publish-mcp-server-card/page";
+import { metadata as duel } from "../app/duel/page";
 import { metadata as example } from "../app/example/page";
 import {
   generateMetadata as guideMetadata,
@@ -30,6 +32,7 @@ import config from "../next.config";
 const publicPages: [string, Metadata][] = [
   ["/", home],
   ["/example", example],
+  ["/duel", duel],
   ["/llms-txt", llmsTxt],
   ["/agent-card", agentCard],
   ["/pricing-md", pricingMd],
@@ -75,6 +78,25 @@ describe("global discovery", () => {
       expect(entry).toContain(
         `<xhtml:link rel="alternate" hreflang="x-default" href="${location}"/>`,
       );
+    }
+  });
+
+  it("dates every sitemap URL and lists it in llms.txt", () => {
+    const read = (file: string) =>
+      readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8");
+    const sitemap = read("sitemap.xml");
+    const llms = [...read("llms.txt").matchAll(/^- \[[^\]]+\]\(([^)]+)\)/gm)].map(([, url]) => url);
+    const locations = sitemapLocations(sitemap) ?? [];
+    expect(llms).toEqual(expect.arrayContaining(locations));
+    const dates = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(([, date]) => date);
+    expect(dates).toHaveLength(locations.length);
+    for (const date of dates) {
+      expect(new Date(date).toISOString().slice(0, 10)).toBe(date);
+    }
+    for (const post of blogPosts) {
+      const entry = sitemap.split(`<loc>https://readyforagents.dev${post.path}</loc>`)[1];
+      const lastmod = /<lastmod>([^<]+)<\/lastmod>/.exec(entry)?.[1] ?? "";
+      expect(lastmod >= post.date).toBe(true);
     }
   });
 

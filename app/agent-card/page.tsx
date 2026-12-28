@@ -2,16 +2,29 @@ import { StandardLanding, standardMetadata } from "@/components/standard-landing
 
 const standard = {
   path: "/agent-card",
-  title: "A2A agent card validator and generator",
+  title: "agent-card.json validator and A2A generator",
   description:
     "Check the structure of your public agent-card.json and draft a card for an Agent2Agent (A2A) server you already operate.",
 } as const;
+
+const questions = [
+  {
+    question: "Where should I publish agent-card.json?",
+    answer:
+      "At /.well-known/agent-card.json. The scanner also looks for inline or linked cards in an AI Catalog.",
+  },
+  {
+    question: "Does a valid card mean my agent works?",
+    answer:
+      "No. This is a structural check of the A2A 1.0 card shape. It does not connect to declared endpoints or test that skills work.",
+  },
+];
 
 export const metadata = standardMetadata(standard);
 
 export default function AgentCardPage() {
   return (
-    <StandardLanding standard={standard}>
+    <StandardLanding standard={standard} questions={questions}>
       <h2>What the validator checks</h2>
       <p>
         An agent card tells A2A clients what an agent does and how to reach it. The scanner looks

@@ -1,11 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Faq, freeQuestion, JsonLd } from "@/components/faq";
 import { ScanForm } from "@/components/scan-form";
 import { exampleReport } from "@/lib/example";
 import { publicAlternates } from "@/lib/seo";
 import { blockScore } from "@/lib/types";
 
-export const metadata: Metadata = { alternates: publicAlternates("/") };
+const title = "AI agent readiness checker";
+const description =
+  "See which discovery files, readable pages and protocol metadata we detect. Get a 0–100 checklist score and editable drafts.";
+
+export const metadata: Metadata = {
+  title: { absolute: `${title} · Ready for Agents` },
+  alternates: publicAlternates("/"),
+};
+
+const questions = [
+  {
+    question: "What does the AI agent readiness checker look for?",
+    answer:
+      "Public signals in four groups: discovery files and links, public content, protocol declarations, and trust and payment signals. It does not test what an agent can do.",
+  },
+  {
+    question: "What does the score mean?",
+    answer:
+      "It is a 0–100 checklist score across four 25-point blocks. It is not a security audit or protocol certification.",
+  },
+  freeQuestion,
+];
 
 const blocks = [
   ["Discovery files and links", "robots.txt, sitemaps, llms.txt and discovery links."],
@@ -23,11 +45,8 @@ export default function Home() {
     <>
       <section className="home-hero" id="scan">
         <div className="hero-main">
-          <h1>Check your website’s public agent signals.</h1>
-          <p className="hero-description">
-            See which discovery files, readable pages and protocol metadata we detect. Get a 0–100
-            checklist score and editable drafts.
-          </p>
+          <h1>{title}</h1>
+          <p className="hero-description">{description}</p>
           <ScanForm />
           <p className="hero-note">
             Checks public signals only. We don’t test what an agent can do.
@@ -112,7 +131,7 @@ export default function Home() {
               <Link href="/llms-txt">llms.txt checker and generator</Link>
             </li>
             <li>
-              <Link href="/agent-card">A2A agent card validator and generator</Link>
+              <Link href="/agent-card">agent-card.json validator and A2A generator</Link>
             </li>
             <li>
               <Link href="/pricing-md">pricing.md checker and generator</Link>
@@ -121,7 +140,7 @@ export default function Home() {
               <Link href="/mcp-server-card">MCP server card validator</Link>
             </li>
             <li>
-              <Link href="/webmcp-x402">WebMCP and x402 readiness check</Link>
+              <Link href="/webmcp-x402">WebMCP and x402 checker</Link>
             </li>
           </ul>
           <Link href="/methodology#generators" className="text-link">
@@ -143,24 +162,20 @@ export default function Home() {
           </pre>
         </div>
       </section>
-      <script
-        type="application/ld+json"
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: static first-party JSON-LD, no user or remote input.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "SoftwareApplication",
-            inLanguage: "en",
-            name: "Ready for Agents",
-            url: "https://readyforagents.dev",
-            description:
-              "Free public website signal checklist with observed evidence and editable file drafts.",
-            applicationCategory: "DeveloperApplication",
-            operatingSystem: "Any",
-            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-          }),
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          inLanguage: "en",
+          name: "Ready for Agents",
+          url: "https://readyforagents.dev",
+          description,
+          applicationCategory: "DeveloperApplication",
+          operatingSystem: "Any",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         }}
       />
+      <Faq questions={questions} />
     </>
   );
 }

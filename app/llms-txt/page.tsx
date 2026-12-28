@@ -7,11 +7,24 @@ const standard = {
     "Check whether your domain serves /llms.txt and create an editable draft with links to your documentation.",
 } as const;
 
+const questions = [
+  {
+    question: "Does llms.txt need a summary and links?",
+    answer:
+      "Only the H1 title is required by the llms.txt proposal. This checker gives full credit when a text response also has a blockquote summary, a section heading and a linked list item.",
+  },
+  {
+    question: "Does the checker show whether AI services read my file?",
+    answer:
+      "No. It checks the published file. It does not follow its links or tell you whether any AI service reads it.",
+  },
+];
+
 export const metadata = standardMetadata(standard);
 
 export default function LlmsTxtPage() {
   return (
-    <StandardLanding standard={standard}>
+    <StandardLanding standard={standard} questions={questions}>
       <h2>What the checker looks for</h2>
       <p>
         The <a href="https://llmstxt.org/">llms.txt proposal</a> describes a Markdown index of a

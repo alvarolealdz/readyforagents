@@ -500,3 +500,42 @@ describe("public search metadata", () => {
     expect(links).toEqual(expect.arrayContaining(["/#scan", examplePath, "/methodology", source]));
   });
 });
+
+describe("structured data", () => {
+  it.each([
+    ["/", Home] as const,
+    ...cases.map(([path, , Page]) => [path, Page] as const),
+  ])("%s declares a free application and only visible questions", (path, Page) => {
+    const nodes = elements(renderToStaticMarkup(<Page />));
+    const data = nodes
+      .filter((node) => attr(node, "type") === "application/ld+json")
+      .map((node) => JSON.parse(scriptText(node)));
+    const application = data.find((item) => item["@type"] === "SoftwareApplication");
+    expect(application).toMatchObject({ offers: { price: "0" } });
+    expect(application.url).toBe(path === "/" ? origin : origin + path);
+    const questions = data.find((item) => item["@type"] === "FAQPage").mainEntity;
+    expect(questions.map((q: { name: string }) => q.name)).toEqual(
+      nodes
+        .filter((node) => node.tagName === "h3")
+        .map(textOf)
+        .slice(-questions.length),
+    );
+    const paragraphs = nodes.filter((node) => node.tagName === "p").map(textOf);
+    for (const { acceptedAnswer } of questions) {
+      expect(paragraphs).toContain(acceptedAnswer.text);
+    }
+  });
+
+  it.each([
+    ["/mcp-server-card", McpServerCardPage],
+    ["/blog/publish-mcp-server-card", McpServerCardPost],
+  ])("%s links to MCP District's weekly checks and methodology", (_, Page) => {
+    const links = elements(renderToStaticMarkup(<Page />)).map((node) => attr(node, "href"));
+    expect(links).toEqual(
+      expect.arrayContaining([
+        "https://mcpdistrict.com/weekly-checks",
+        "https://mcpdistrict.com/methodology#results",
+      ]),
+    );
+  });
+});
