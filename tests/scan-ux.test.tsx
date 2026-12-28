@@ -143,6 +143,8 @@ describe("scan flow accessibility", () => {
     expect(buttons).toContain("Copy fix prompt");
     expect(html).toContain("View fix prompt");
     expect(html).toContain("Fix prompt");
+    expect(html).toContain("Fix it with your coding agent");
+    expect(html.indexOf("fix-prompt-title")).toBeLessThan(html.indexOf("score-title"));
     expect(html).toContain("<code>mcp.json</code>");
 
     const demoHtml = renderToStaticMarkup(<ReportView report={exampleReport} demo />);
@@ -160,5 +162,6 @@ describe("scan flow accessibility", () => {
     const passingHtml = renderToStaticMarkup(<ReportView report={passingReport} />);
     expect(passingHtml).not.toContain("Copy fix prompt");
     expect(passingHtml).not.toContain("View fix prompt");
+    expect(passingHtml).toContain("All checks pass.");
   });
 });

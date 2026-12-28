@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Ref } from "react";
 import { badgeSvg } from "@/lib/badge";
 import { compareToBenchmarks, formatBenchmarkDate, REFERENCE_BENCHMARKS } from "@/lib/benchmarks";
-import { buildAgentFixPrompt } from "@/lib/generators";
+import { buildAgentFixPrompt, summarizeFixes } from "@/lib/fix-prompt";
 import {
   blockScore,
   getScoreBand,
@@ -13,7 +13,7 @@ import {
 } from "@/lib/types";
 import { CopyButton } from "./copy-button";
 import { EvidenceLink } from "./evidence-link";
-import { FixPromptCopyButton, FixPromptDisclosure, FixPromptProvider } from "./fix-prompt-control";
+import { FixPrompt } from "./fix-prompt-control";
 import { Generator } from "./generator";
 import { ReportTracker } from "./report-tracker";
 import { ScanForm } from "./scan-form";
@@ -25,6 +25,17 @@ const statuses = {
   fail: "Not detected",
   "not-evaluable": "Not evaluable",
 };
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+function describeFixes(report: Report) {
+  const { core, optional, unreadable, corePoints, optionalPoints } = summarizeFixes(report);
+  const found = [
+    core.length && `${count(core.length, "check")} to fix (+${count(corePoints, "point")})`,
+    optional.length &&
+      `${count(optional.length, "capability check")} if they apply (+${count(optionalPoints, "point")})`,
+    unreadable.length && `${count(unreadable.length, "check")} to verify`,
+  ].filter(Boolean);
+  return `One prompt for ${report.domain}: ${found.join(", ")}. It includes pass criteria, steps and ways to verify.`;
+}
 export function ReportView({
   report,
   demo = false,
@@ -59,6 +70,7 @@ export function ReportView({
   const rubricsDiffer = referenceVersion !== rubricVersion;
   const clampedScore = Math.max(0, Math.min(100, Math.round(report.score)));
   const fixPrompt = buildAgentFixPrompt(report);
+  const fixSummary = describeFixes(report);
   return (
     <>
       {!demo && <ReportTracker key={trackingKey} production={production} />}
@@ -68,36 +80,36 @@ export function ReportView({
           report and editor. <Link href="/">Check your own domain →</Link>
         </div>
       )}
-      <FixPromptProvider prompt={fixPrompt}>
-        <div className="report-top">
-          <div>
-            <Link href="/" className="back-link">
-              ← Check another site
-            </Link>
-            <h1
-              ref={headingRef}
-              tabIndex={headingRef ? -1 : undefined}
-              aria-describedby={headingRef ? "report-availability" : undefined}
-            >
-              {report.domain}
-            </h1>
-            <p className="report-date">
-              {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Rubric v
-              {rubricVersion}
-            </p>
-          </div>
-          <div className="button-row">
-            {fixPrompt && <FixPromptCopyButton />}
-            {!demo && (
-              <>
-                <CopyButton text={reportUrl}>Share report</CopyButton>
-                <ScanForm domain={report.domain} nextScanAt={report.nextScanAt} />
-              </>
-            )}
-          </div>
+      <div className="report-top">
+        <div>
+          <Link href="/" className="back-link">
+            ← Check another site
+          </Link>
+          <h1
+            ref={headingRef}
+            tabIndex={headingRef ? -1 : undefined}
+            aria-describedby={headingRef ? "report-availability" : undefined}
+          >
+            {report.domain}
+          </h1>
+          <p className="report-date">
+            {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Rubric v{rubricVersion}
+          </p>
         </div>
-        {fixPrompt && <FixPromptDisclosure />}
-      </FixPromptProvider>
+        <div className="button-row">
+          {!demo && (
+            <>
+              <CopyButton text={reportUrl}>Share report</CopyButton>
+              <ScanForm domain={report.domain} nextScanAt={report.nextScanAt} />
+            </>
+          )}
+        </div>
+      </div>
+      {fixPrompt ? (
+        <FixPrompt prompt={fixPrompt} summary={fixSummary} />
+      ) : (
+        <p className="fix-prompt fix-prompt-clear">All checks pass. There is nothing to fix.</p>
+      )}
       <section className="score-panel" aria-labelledby="score-title">
         <div className={`score-summary score-summary-${band.id}`}>
           <h2 className="score-title" id="score-title">

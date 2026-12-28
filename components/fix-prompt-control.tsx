@@ -1,24 +1,8 @@
 "use client";
 
-import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-type FixPromptContextValue = {
-  prompt: string;
-  status: "idle" | "copied" | "failed";
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  copy: () => Promise<void>;
-};
-
-const FixPromptContext = createContext<FixPromptContextValue | null>(null);
-
-export function FixPromptProvider({
-  prompt,
-  children,
-}: {
-  prompt: string | null;
-  children: ReactNode;
-}) {
+export function FixPrompt({ prompt, summary }: { prompt: string; summary: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const [open, setOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -29,10 +13,7 @@ export function FixPromptProvider({
     };
   }, []);
 
-  if (!prompt) return <>{children}</>;
-
   async function copy() {
-    if (!prompt) return;
     if (timerRef.current) clearTimeout(timerRef.current);
     try {
       await navigator.clipboard.writeText(prompt);
@@ -45,62 +26,45 @@ export function FixPromptProvider({
   }
 
   return (
-    <FixPromptContext.Provider value={{ prompt, status, open, setOpen, copy }}>
-      {children}
-    </FixPromptContext.Provider>
-  );
-}
-
-export function FixPromptCopyButton() {
-  const ctx = useContext(FixPromptContext);
-  if (!ctx) return null;
-  return (
-    <button type="button" className="button button-primary" onClick={ctx.copy}>
-      Copy fix prompt
-    </button>
-  );
-}
-
-export function FixPromptDisclosure() {
-  const ctx = useContext(FixPromptContext);
-  if (!ctx) return null;
-  return (
-    <div className="fix-prompt-bar">
-      <details
-        className="fix-prompt-disclosure"
-        open={ctx.open}
-        onToggle={(e) => ctx.setOpen(e.currentTarget.open)}
-      >
-        <summary>View fix prompt</summary>
-        <div className="fix-prompt-panel">
-          <label htmlFor="fix-prompt-field" className="editor-label">
-            Fix prompt
-          </label>
-          <textarea
-            id="fix-prompt-field"
-            readOnly
-            spellCheck={false}
-            value={ctx.prompt}
-            rows={10}
-            onFocus={(e) => e.currentTarget.select()}
-          />
+    <section className="fix-prompt" aria-labelledby="fix-prompt-title">
+      <div className="fix-prompt-main">
+        <div>
+          <h2 id="fix-prompt-title">Fix it with your coding agent</h2>
+          <p>{summary}</p>
         </div>
-      </details>
+        <button type="button" className="button fix-prompt-button" onClick={copy}>
+          Copy fix prompt
+        </button>
+      </div>
       <output
         className={
-          ctx.status === "failed"
+          status === "failed"
             ? "fix-prompt-status copy-error"
-            : ctx.status === "copied"
+            : status === "copied"
               ? "fix-prompt-status"
               : "sr-only"
         }
       >
-        {ctx.status === "failed"
+        {status === "failed"
           ? "Copy unavailable. Select and copy the fix prompt below."
-          : ctx.status === "copied"
-            ? "Prompt copied to clipboard."
+          : status === "copied"
+            ? "Prompt copied. Paste it into your coding agent inside your site’s repository."
             : ""}
       </output>
-    </div>
+      <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <summary>View fix prompt</summary>
+        <label htmlFor="fix-prompt-field" className="sr-only">
+          Fix prompt
+        </label>
+        <textarea
+          id="fix-prompt-field"
+          readOnly
+          spellCheck={false}
+          value={prompt}
+          rows={14}
+          onFocus={(e) => e.currentTarget.select()}
+        />
+      </details>
+    </section>
   );
 }

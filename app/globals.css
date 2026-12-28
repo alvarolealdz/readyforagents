@@ -745,55 +745,74 @@ code {
   font-size: 11px;
   min-height: 38px;
 }
-.fix-prompt-bar {
+.fix-prompt {
+  margin: 0 0 24px;
+  padding: 20px 24px 12px;
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  box-shadow: 4px 4px 0 var(--accent-line);
+}
+.fix-prompt-main {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
-  gap: 6px 14px;
-  margin: -14px 0 20px;
+  gap: 16px 24px;
 }
-.fix-prompt-disclosure[open] {
-  flex: 1 0 100%;
+.fix-prompt h2 {
+  font-size: 21px;
+  margin-bottom: 6px;
 }
-.fix-prompt-disclosure > summary {
-  font-size: 11px;
+.fix-prompt p {
+  font-size: 14px;
+}
+.fix-prompt-button {
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 12px 28px;
+  border-radius: 2px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+}
+.fix-prompt-button:hover {
+  background: #1e40af;
+}
+.fix-prompt summary {
+  min-height: 44px;
+  align-content: center;
+  margin-top: 8px;
+  font-size: 13px;
   color: var(--muted);
   cursor: pointer;
-  padding: 6px 0;
 }
-.fix-prompt-disclosure > summary:hover {
+.fix-prompt summary:hover {
+  color: var(--accent);
+}
+.fix-prompt textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
   color: var(--ink);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
 }
 .fix-prompt-status {
-  font-size: 11px;
-  color: var(--muted);
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--pass);
 }
 .fix-prompt-status.copy-error {
-  order: -1;
-  flex: 1 0 100%;
-  margin-top: 0;
-  max-width: none;
   color: var(--fail);
 }
-.fix-prompt-panel {
-  margin-top: 8px;
-  border: 1px solid #d7dbe0;
-  border-radius: 8px;
-  background: #fff;
-  overflow: hidden;
-}
-.fix-prompt-panel textarea {
-  width: calc(100% - 40px);
-  margin: 12px 20px 20px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  padding: 14px;
-  font-family: monospace;
-  font-size: 11px;
-  line-height: 1.7;
-  color: var(--ink);
-  resize: vertical;
+.fix-prompt-clear {
+  padding-bottom: 20px;
 }
 .rescan-form .input-row {
   display: block;
@@ -2575,10 +2594,12 @@ code {
     min-height: 44px;
     font-size: 11px;
   }
-  .fix-prompt-panel textarea {
-    width: calc(100% - 26px);
-    margin: 12px 13px 14px;
-    padding: 10px;
+  .fix-prompt {
+    padding: 16px 16px 8px;
+  }
+  .fix-prompt-main {
+    flex-direction: column;
+    align-items: stretch;
   }
   .editor-warning {
     padding: 13px;
