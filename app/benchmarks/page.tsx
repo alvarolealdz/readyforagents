@@ -11,11 +11,12 @@ import {
   unmeasuredDomains,
 } from "@/lib/benchmark-edition";
 import { STRATA } from "@/lib/benchmark-panel";
+import { publicAlternates } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Benchmarks",
   description: "Monthly observations of public agent-readiness signals on a fixed panel.",
-  alternates: { canonical: "/benchmarks" },
+  alternates: publicAlternates("/benchmarks"),
 };
 
 const directory = path.join(process.cwd(), "public", "benchmarks");

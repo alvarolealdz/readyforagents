@@ -217,6 +217,7 @@ describe("public search metadata", () => {
     expect(jsonLd(nodes)).toMatchObject({
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
+      inLanguage: "en",
       url: origin,
     });
     const allLinks = nodes.filter((node) => node.tagName === "a").map((node) => attr(node, "href"));

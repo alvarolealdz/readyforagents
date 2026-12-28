@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { publicAlternates } from "@/lib/seo";
 
 type Standard = {
   path: `/${string}`;
@@ -12,7 +13,7 @@ export function standardMetadata({ path, title, description }: Standard): Metada
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: publicAlternates(path),
   };
 }
 

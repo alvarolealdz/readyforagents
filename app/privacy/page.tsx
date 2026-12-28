@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { publicAlternates } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Privacy and data",
-  alternates: { canonical: "/privacy" },
+  alternates: publicAlternates("/privacy"),
 };
 export default function Privacy() {
   return (
