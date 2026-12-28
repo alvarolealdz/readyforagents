@@ -2,10 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { badgeSvg } from "../lib/badge";
 import { normalizeDomain } from "../lib/domain";
 import { exampleObservations, exampleProbe, exampleReport } from "../lib/example";
-import { generateFiles } from "../lib/generators";
+import { buildAgentFixPrompt, generateFiles } from "../lib/generators";
 import { runScan } from "../lib/scan-service";
 import { scanDomain } from "../lib/scanner";
 import { analyze } from "../lib/scanner/analyze";
+import { validServerCard } from "../lib/scanner/declarations";
 import { isPublicAddress, safeGet, validateTarget } from "../lib/scanner/network";
 import { retrievalAllowed, sitemapLocations } from "../lib/scanner/parse";
 import { badgeToken, readBadgeToken } from "../lib/signed-badge";
@@ -210,15 +211,59 @@ describe("rubric and structured discovery", () => {
 });
 
 describe("drafts, sharing and no-database lifecycle", () => {
-  it("keeps unknown facts as editable placeholders and does not implement an A2A endpoint", () => {
+  it("keeps unknown facts as editable placeholders and does not implement an A2A or MCP endpoint", () => {
     const files = generateFiles(exampleReport);
-    expect(files.map((f) => f.name)).toEqual(["llms.txt", "pricing.md", "agent-card.json"]);
+    expect(files.map((f) => f.name)).toEqual([
+      "llms.txt",
+      "pricing.md",
+      "agent-card.json",
+      "mcp.json",
+    ]);
     expect(files[0].content).toContain("Base URL: https://example.com/");
     expect(files[1].content).toContain("TODO: price and currency");
     expect(files[2].content).toContain("REPLACE-WITH-REAL-A2A-ENDPOINT");
     expect(JSON.parse(files[2].content).supportedInterfaces).toHaveLength(1);
+    expect(files[3].path).toBe("/.well-known/mcp.json");
+    const mcpCard = JSON.parse(files[3].content);
+    expect(mcpCard.name).toBe("com.example/replace-with-server-name");
+    expect(mcpCard.remotes).toEqual([
+      { type: "streamable-http", url: "https://example.com/REPLACE-WITH-REAL-MCP-ENDPOINT" },
+    ]);
+    expect(validServerCard(mcpCard)).toBe(true);
+    expect(files[3].warning).toContain("/.well-known/ai-catalog.json");
     expect(badgeSvg(100)).toContain("100/100");
     expect(badgeSvg(null)).toContain("not scanned");
+  });
+  it("builds a deterministic coding-agent prompt from failed and partial checks only", () => {
+    const prompt = buildAgentFixPrompt(exampleReport);
+    expect(prompt).toBeTruthy();
+    expect(prompt).toBe(buildAgentFixPrompt(exampleReport));
+    expect(prompt).toContain("example.com (https://example.com)");
+    expect(prompt).toContain("50/100");
+    expect(prompt).toContain("1. MCP discovery (Not detected, 0/10, +10 pts)");
+    expect(prompt).toContain("Pricing in Markdown (Partial, 4/8, +4 pts)");
+    expect(prompt).toContain("Skip if this site does not operate a remote MCP server.");
+    expect(prompt).not.toContain("XML sitemap");
+    expect(prompt).not.toContain("Clean Markdown");
+    expect(prompt).not.toContain("Security contact");
+
+    const withUnreadable = exampleObservations();
+    withUnreadable.llms = { ...withUnreadable.llms, status: 503 };
+    const reportWithUnreadable = analyze("example.com", withUnreadable);
+    const skippedPrompt = buildAgentFixPrompt(reportWithUnreadable);
+    expect(skippedPrompt).toContain("Not evaluable in this scan");
+    expect(skippedPrompt).toContain("- llms.txt:");
+    expect(skippedPrompt).not.toMatch(/^\d+\.\s+llms\.txt/m);
+
+    const allPassing = {
+      ...exampleReport,
+      score: 100,
+      blocks: exampleReport.blocks.map((block) => ({
+        ...block,
+        checks: block.checks.map((c) => ({ ...c, points: c.max, status: "pass" as const })),
+      })),
+    };
+    expect(buildAgentFixPrompt(allPassing)).toBeNull();
   });
   it("preserves a dated badge across cache loss and rejects wrong domains and expired badges", () => {
     const badge = badgeToken(exampleReport);

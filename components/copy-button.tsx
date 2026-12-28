@@ -4,10 +4,12 @@ import { useState } from "react";
 export function CopyButton({
   text,
   children = "Copy",
+  copiedLabel = "Copied",
   className = "button button-secondary",
 }: {
   text?: string;
   children?: React.ReactNode;
+  copiedLabel?: string;
   className?: string;
 }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
@@ -26,7 +28,7 @@ export function CopyButton({
           setTimeout(() => setState("idle"), 3500);
         }}
       >
-        {state === "copied" ? "Copied" : children}
+        {state === "copied" ? copiedLabel : children}
       </button>
       <output className={state === "failed" ? "copy-error" : "sr-only"}>
         {state === "failed"

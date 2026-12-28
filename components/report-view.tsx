@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Ref } from "react";
 import { badgeSvg } from "@/lib/badge";
 import { compareToBenchmarks, formatBenchmarkDate, REFERENCE_BENCHMARKS } from "@/lib/benchmarks";
+import { buildAgentFixPrompt } from "@/lib/generators";
 import { blockScore, getScoreBand, type Report, SCORE_BANDS, SITE_URL } from "@/lib/types";
 import { CopyButton } from "./copy-button";
 import { EvidenceLink } from "./evidence-link";
@@ -45,6 +46,7 @@ export function ReportView({
   const benchmark = compareToBenchmarks(report.score, report.domain);
   const benchmarkDate = formatBenchmarkDate(REFERENCE_BENCHMARKS.scannedAt);
   const clampedScore = Math.max(0, Math.min(100, Math.round(report.score)));
+  const fixPrompt = buildAgentFixPrompt(report);
   return (
     <>
       {!demo && <ReportTracker key={trackingKey} production={production} />}
@@ -71,6 +73,15 @@ export function ReportView({
           </p>
         </div>
         <div className="button-row">
+          {fixPrompt && (
+            <CopyButton
+              text={fixPrompt}
+              copiedLabel="Copied prompt"
+              className="button button-primary"
+            >
+              Fix with your coding agent
+            </CopyButton>
+          )}
           {!demo && (
             <>
               <CopyButton text={reportUrl}>Share report</CopyButton>

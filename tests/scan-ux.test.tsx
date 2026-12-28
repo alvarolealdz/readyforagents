@@ -68,4 +68,27 @@ describe("scan flow accessibility", () => {
     expect(live && attr(live, "aria-describedby")).toBe("report-availability");
     expect(sample?.attrs.some(({ name }) => name === "tabindex")).toBe(false);
   });
+
+  it("renders the coding-agent fix button and mcp.json draft on reports with failed checks", () => {
+    const html = renderToStaticMarkup(<ReportView report={exampleReport} />);
+    const buttons = elements(html)
+      .filter((node) => node.tagName === "button")
+      .map((node) => textOf(node));
+    expect(buttons).toContain("Fix with your coding agent");
+    expect(html).toContain("<code>mcp.json</code>");
+
+    const demoHtml = renderToStaticMarkup(<ReportView report={exampleReport} demo />);
+    expect(demoHtml).toContain("Fix with your coding agent");
+
+    const passingReport = {
+      ...exampleReport,
+      score: 100,
+      blocks: exampleReport.blocks.map((block) => ({
+        ...block,
+        checks: block.checks.map((c) => ({ ...c, points: c.max, status: "pass" as const })),
+      })),
+    };
+    const passingHtml = renderToStaticMarkup(<ReportView report={passingReport} />);
+    expect(passingHtml).not.toContain("Fix with your coding agent");
+  });
 });

@@ -220,14 +220,20 @@ export default function Methodology() {
         navigation. llms.txt drafts include a Base URL and grouped links. pricing.md preserves
         detected excerpts as unverified text and leaves plan terms as TODOs. agent-card.json uses an
         A2A 1.0-shaped JSON draft with endpoint, skill and agent release placeholders. JSONRPC and
-        protocol version 1.0 are editable examples, not detected facts about your site.
+        protocol version 1.0 are editable examples, not detected facts about your site. mcp.json
+        drafts a v1 remote MCP Server Card at /.well-known/mcp.json with namespaced server name,
+        version and remote endpoint placeholders. Every report with failed or partial checks also
+        offers a deterministic “Fix with your coding agent” prompt built in-browser from those
+        checks, skipping not-evaluable items.
       </p>
       <p>
-        Review and edit every draft before publishing. Publish agent-card.json only if you operate
-        an A2A agent. Replace its endpoint, skill and agent release placeholders and confirm its
-        transport, protocol version, capabilities and modes against the running agent. The drafts do
-        not create a server, deploy files or verify prices. To see whether a published file affects
-        the score, run a new scan after publishing.
+        Review and edit every draft before publishing. Publish agent-card.json or mcp.json only if
+        you operate an A2A agent or remote MCP server. Replace placeholders and confirm transports,
+        protocol versions, capabilities and modes against the running service; link
+        /.well-known/mcp.json from /.well-known/ai-catalog.json (or serve it at
+        /.well-known/mcp/server-card.json) so Ready for Agents and AI Catalog clients can discover
+        it. The drafts do not create a server, deploy files or verify prices. To see whether a
+        published file affects the score, run a new scan after publishing.
       </p>
       <h2>Freshness, fairness and free limits</h2>
       <p>

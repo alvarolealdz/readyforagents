@@ -8,7 +8,7 @@ import { CopyButton } from "./copy-button";
 export function Generator({ report }: { report: Report }) {
   const allFiles = generateFiles(report);
   const checks = report.blocks.flatMap((b) => b.checks);
-  const ids = ["llms", "pricing", "a2a"];
+  const ids = ["llms", "pricing", "a2a", "mcp"];
   const suggested = allFiles.filter(
     (_file, i) => checks.find((c) => c.id === ids[i])?.status === "fail",
   );
@@ -78,7 +78,7 @@ export function Generator({ report }: { report: Report }) {
                 {item.name}
               </button>
             ))}
-            {files.length < 3 && (
+            {files.length < allFiles.length && (
               <button type="button" onClick={() => generate(true)}>
                 All templates
               </button>
