@@ -260,12 +260,17 @@ const unreadable = (p?: Probe) =>
     p.status === 0 ||
     botChallenge(p) ||
     (p.status >= 400 && ![404, 410].includes(p.status)));
+const mediaType = (p: Probe) => {
+  const type = p.headers["content-type"]?.split(";")[0].trim();
+  if (!type) return "no Content-Type";
+  return /^[\w.+-]{1,60}\/[\w.+-]{1,60}$/.test(type) ? type : "unrecognized Content-Type";
+};
 const evidence = (p?: Probe) =>
   !p
     ? "Not requested within the scan budget."
     : p.error
       ? p.error
-      : `HTTP ${p.status} · ${(p.headers["content-type"] ?? "no Content-Type").split(";")[0]}`;
+      : `HTTP ${p.status} · ${mediaType(p)}`;
 
 function check(
   id: SignalId,
@@ -315,6 +320,9 @@ function check(
     sourceLabel: sourceLabels[id] ?? "Specification / proposal",
     additionalSources: additionalSources[id],
     readers: signalReaders[id],
+    unreadableUrls: notEvaluable.length
+      ? [...new Set(notEvaluable.flatMap((p) => (p?.url ? [p.url] : [])))]
+      : undefined,
     url:
       (status === "not-evaluable" ? notEvaluable.find((p) => p?.url) : undefined)?.url ??
       probes.find((p) => p?.url)?.url,
