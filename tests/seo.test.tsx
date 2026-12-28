@@ -358,6 +358,13 @@ describe("public search metadata", () => {
   it("distinguishes current and reference rubrics and dates the early MCP reader evidence", () => {
     const report = elements(renderToStaticMarkup(<ExamplePage />));
     const methodology = elements(renderToStaticMarkup(<MethodologyPage />));
+    const lead = methodology.find((node) => attr(node, "class") === "lead");
+    expect(lead && textOf(lead)).toContain(
+      "Rubric v2 scores public website signals using 17 checks",
+    );
+    expect(methodology.some((node) => attr(node, "href") === "/benchmarks/2026-12#method")).toBe(
+      true,
+    );
     const reportDate = report.find((node) => attr(node, "class") === "report-date");
     expect(reportDate && textOf(reportDate)).toContain("Rubric v2");
     const footnote = report.find((node) => attr(node, "class") === "benchmark-footnote");
@@ -453,6 +460,7 @@ describe("public search metadata", () => {
     const ids = methodologyChangelog.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual([
+      "2026-12-28-weekly-review",
       "2026-12-28-webmcp-toolmanager",
       "2026-12-28-markdown-and-agent-skills",
       "2026-12-25-robots-html-detection",

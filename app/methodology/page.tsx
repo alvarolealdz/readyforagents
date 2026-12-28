@@ -27,14 +27,14 @@ const criteria: Record<string, string> = {
     "8 points for nonempty plain text or Markdown at /pricing.md, excluding obvious HTML and bare not-found responses. No headings, tables, front matter or price syntax are required. A linked pricing page with price-like text earns 4 points when no readable file is detected. This is a publishing convention, not a schema or verification of commercial terms.",
   html: "5 points when the homepage returns HTTP 200 and the initial HTML body yields at least 120 characters of text after whitespace normalization. We skip script, style, noscript, template and SVG content, but do not calculate what is visually rendered. A detected bot challenge makes the check not evaluable. A heading or title alone does not establish a challenge.",
   schema:
-    "3 for parseable application/ld+json with a typed object (including arrays and @graph). We do not validate the full schema or the truth of its claims.",
+    "3 points for parseable application/ld+json in the initial homepage HTML when the homepage returns HTTP 200 with no probe error or detected bot challenge. A JSON object qualifies if it contains an @type key; we also check array entries and objects in @graph. We do not validate the full schema or the truth of its claims.",
   mcp: "8 points for a remote MCP Server Card found through the draft AI Catalog or a compatibility probe. The recognizer looks for the v1 schema URI, a namespaced name, description, version and an SSE or Streamable HTTP remote with a concrete HTTP(S) URL. Legacy MCP cards found through a catalog are identified as found but earn zero points. Compatibility URLs are scanner heuristics, not required Server Card locations. We do not connect to servers, start packages or call tools.",
-  a2a: "7 points for an A2A 1.0 card found through the draft AI Catalog or /.well-known/agent-card.json, with a name, description, agent version, capabilities object, nonempty default input and output modes, and at least one skill. Each skill needs an ID, name, description and tags array. For full credit, at least one interface must declare protocol version 1.0. The scanner recognizes JSONRPC and HTTP+JSON with an HTTPS URL; its current GRPC recognizer accepts only bare host:port, although the A2A 1.0 specification requires an absolute HTTPS URL in production. A spec-compliant gRPC-only card can earn partial credit; do not change its URL to match this heuristic. 4 points for fetched metadata with a name, description, skills array and either a nonempty URL or a nonempty supportedInterfaces array, including from the legacy /.well-known/agent.json compatibility probe. We do not connect to the agent or rule on unsupported bindings.",
+  a2a: "7 points for an A2A 1.0 card found through the draft AI Catalog or /.well-known/agent-card.json, with a name, description, agent version, capabilities object, nonempty default input and output modes, and at least one skill. Each skill needs an ID, name, description and tags array. For full credit, at least one interface must declare protocol version 1.0. The scanner recognizes JSONRPC and HTTP+JSON with an HTTPS URL; its current GRPC recognizer accepts only bare host:port, although the A2A 1.0 specification requires an absolute HTTPS URL in production. A spec-compliant gRPC-only card can earn partial credit; do not change its URL to match this heuristic. 4 points for metadata with a name, description, skills array and either a nonempty URL or a nonempty supportedInterfaces array. This can be inline in a catalog or fetched, including from the legacy /.well-known/agent.json compatibility probe. We do not connect to the agent or rule on unsupported bindings.",
   agentSkills:
     "3 points for HTTP 200 returning a JSON object at /.well-known/agent-skills/index.json with a nonempty skills array. Each entry needs nonempty name, description and url strings. We do not validate the full draft schema or follow skill URLs, download artifacts or run instructions.",
   api: "4 points for a JSON object with a nonempty linkset at /.well-known/api-catalog, or for JSON reached through a homepage service-desc link with an openapi string or the swagger string “2.0”, and a truthy paths value. We select the first matching HTTP Link header declaration, or the first matching HTML link when there is no header match, and only fetch an initial target on the homepage’s HTTPS host. We do not validate the full linkset or schema, and we do not parse YAML-only descriptions.",
   webmcp:
-    "3 points for an initial-HTML form with toolname and tooldescription, or an inline homepage script referencing document.modelContext or navigator.modelContext, or referencing window.toolManager (also self. or globalThis.) and naming registerTool in the same script. The extra condition is there because toolManager is a common app variable name. These are static signals: we do not run JavaScript, load external scripts or confirm tool registration or behavior.",
+    "3 points for a form in the initial homepage HTML with nonempty toolname and tooldescription attributes after trimming, or for qualifying inline JavaScript. The homepage must return HTTP 200, with no probe error or detected bot challenge. We parse classic and module scripts whose src value is absent or empty. We look for dot notation, not bracket notation: modelContext on document or navigator, including forms such as window.document.modelContext, or toolManager directly on window, self or globalThis. For toolManager, the same script must contain the registerTool identifier; it need not call it. These are static signals: we do not run JavaScript, load external scripts or confirm tool registration or behavior.",
   https:
     "3 for an HTTPS response with TLS validation, plus 4 for a Strict-Transport-Security max-age greater than zero. HTTP→HTTPS redirect testing is deliberately omitted because the scanner only connects over HTTPS.",
   oauth:
@@ -45,6 +45,7 @@ const criteria: Record<string, string> = {
     "6 points when a sampled probe ends in HTTP 402 with a base64-encoded JSON PAYMENT-REQUIRED header matching the scanner’s x402 v2 checks. It must declare x402Version: 2, an HTTP(S) resource.url and a nonempty accepts array. Each entry needs a nonempty scheme, asset and payTo, a CAIP-2-shaped network, a digits-only amount string and a positive safe integer maxTimeoutSeconds. JSON metadata at /.well-known/x402 is reported separately and never earns points, but a qualifying HTTP 402 header from that path can. We do not attempt payments or verify network support, assets, commercial terms or extensions.",
 };
 const rubric = analyze("example.com", {});
+const checkCount = rubric.blocks.reduce((count, block) => count + block.checks.length, 0);
 const stats = benchmarkStats();
 const benchmarkDate = formatBenchmarkDate(REFERENCE_BENCHMARKS.scannedAt);
 const referenceVersion = REFERENCE_BENCHMARKS.rubricVersion;
@@ -56,7 +57,8 @@ export default function Methodology() {
         Last reviewed <time dateTime={lastReviewed}>{formatBenchmarkDate(lastReviewed)}</time>
       </p>
       <p className="lead">
-        We score public website signals across four 25-point blocks. A score is not a certification.
+        Rubric v{rubric.rubricVersion} scores public website signals using {checkCount} checks
+        across four 25-point blocks. A score is not a certification.
       </p>
       <div className="notice">
         Not every website needs MCP, A2A, OAuth or per-call payments. A lower score can reflect a
@@ -94,10 +96,12 @@ export default function Methodology() {
       <p>
         Pass earns full points; Partial earns the specified subset. Not detected and Not evaluable
         earn zero. A timeout, blocked request or unsupported destination does not establish that a
-        capability is absent. In a scan report, expand a check to see its evidence summary. Partial
-        results also list sampled sources that could not be evaluated. Text checks require a
-        plain-text or Markdown response. The llms.txt check has its own structure test, separate
-        from Clean Markdown.
+        capability is absent. If a document is blocked but the response headers are available, we
+        can still inspect them for HTTPS/HSTS and x402 signals. A full or partial match can earn
+        points even if another sampled source was unavailable. In a scan report, expand a check to
+        see its evidence summary. Partial results also list sampled sources that could not be
+        evaluated. Text checks require a plain-text or Markdown response. The llms.txt check has its
+        own structure test, separate from Clean Markdown.
       </p>
       <p>
         Reader labels summarize dated public evidence of adoption, separate from the score. A
@@ -150,9 +154,19 @@ export default function Methodology() {
           "These scores were recorded before the Dec 21 llms.txt scoring fix and the Dec 28 rubric changes and have not been recalculated. A new scan can score differently even if the site has not changed, including for an otherwise qualifying llms.txt file with a single leading UTF-8 byte-order mark (BOM)."}
       </p>
       <p>
-        The <Link href="/benchmarks">monthly Agent Readiness Report</Link> uses a separate, curated
-        panel of developer and AI domains. The December 2026 Chrome UX Report pilot is archived
-        separately from both panels.
+        We publish the <Link href="/benchmarks">Agent Readiness Report</Link> manually each month.
+        The frozen Dec 28 edition used Rubric v2 on a separate, curated panel of 60 developer and AI
+        domains, of which 48 were measured. The panel is not representative of the web or either
+        sector. Scores use all 17 checks, while the adoption table tracks 16 selected signals and
+        excludes Agent Skills.
+      </p>
+      <p>
+        For each signal, adoption is full matches divided by evaluable checks. Partial matches count
+        only in the denominator. We measure a domain only if its homepage probe returns HTTP 200
+        without a detected bot challenge. The benchmark can also withhold the probe under its
+        robots.txt policy. See the{" "}
+        <Link href="/benchmarks/2026-12#method">December edition’s methodology</Link>. The December
+        2026 Chrome UX Report pilot is archived separately from both panels.
       </p>
       <p className="benchmark-table-scroll-note">
         Scroll the table horizontally to see bands, block scores and not-evaluable checks.
@@ -200,7 +214,7 @@ export default function Methodology() {
         share a {REQUEST_TIMEOUT_MS / 1000}-second timeout within an {SCAN_TIMEOUT_MS / 1000}-second
         overall network budget. We cap each response body at {MAX_BYTES / 1_000_000} MB and follow
         at most two redirects per probe, rechecking each destination. We resolve and pin public IPv4
-        addresses. IPv6-only sites are not supported in v1.
+        addresses. The scanner does not support IPv6-only sites.
       </p>
       <p>
         Alongside the URLs listed in the rubric, we check the homepage, /robots.txt, /llms.txt,
@@ -211,21 +225,29 @@ export default function Methodology() {
         /.well-known/mcp-server-card. For MCP and A2A discovery, we check eligible inline cards and
         sample up to two linked cards per type across the well-known and homepage-advertised AI
         Catalogs, within the scan budget. The legacy MCP catalog is a separate compatibility probe.
-        The A2A 1.1 development docs prefer catalogs; released A2A 1.0 still documents the direct
-        card. We do not traverse nested catalogs. We may sample a same-host homepage link with a
-        path ending in /pricing or /pricing/, and selected discovery files identified by the rubric.
-        We do not crawl links recursively, execute JavaScript, bypass challenges, send credentials,
-        initialize MCP, call tools or attempt payments. A WAF may treat ReadyForAgentsBot
-        differently from another agent. Not detected means the scan did not find the signal, not
-        that the signal does not exist.
+        The <a href="https://ai-catalog.io/spec/">AI Catalog v0.9 specification</a> is a release
+        candidate for v1.0. The{" "}
+        <a href="https://github.com/a2aproject/A2A/pull/2240">
+          A2A 1.1 development docs change merged October 21, 2026
+        </a>{" "}
+        makes catalogs the preferred option; released A2A 1.0 still documents the direct card. We do
+        not traverse nested catalogs. We may sample a same-host homepage link with a path ending in
+        /pricing or /pricing/, and selected discovery files identified by the rubric. We do not
+        crawl links recursively, execute JavaScript, bypass challenges, send credentials, initialize
+        MCP, call tools or attempt payments. A WAF may treat ReadyForAgentsBot differently from
+        another agent. Not detected means the scan did not find the signal, not that the signal does
+        not exist.
       </p>
       <p>
-        pricing.md is a publishing convention. MCP Server Cards are described in Final SEP-2127, but
-        the extension implementation is still experimental. WebMCP is a Community Group report, not
-        a W3C Recommendation. Sources are linked beside each check. This is structural detection,
-        not an exhaustive standards validator. Content-Signal preferences do not confer or verify a
-        license. Content Signals is separate from RFC 9309; the WebMCP declarative explainer is
-        separate from the Community Group draft.
+        pricing.md is a publishing convention. MCP Server Cards are described in{" "}
+        <a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2127-mcp-server-cards.md">
+          Final SEP-2127
+        </a>
+        . The extension implementation is still experimental. WebMCP is a Community Group report,
+        not a W3C Recommendation. Sources are linked beside each check. This is structural
+        detection, not an exhaustive standards validator. Content-Signal preferences do not confer
+        or verify a license. Content Signals is separate from RFC 9309; the WebMCP declarative
+        explainer is separate from the Community Group draft.
       </p>
       <p>
         WebMCP API names are in transition. The{" "}
