@@ -31,7 +31,7 @@ function describeFixes(report: Report) {
   const found = [
     core.length && `${count(core.length, "check")} to fix (+${count(corePoints, "point")})`,
     optional.length &&
-      `${count(optional.length, "capability check")} if they apply (+${count(optionalPoints, "point")})`,
+      `${count(optional.length, "capability check")} if ${optional.length === 1 ? "it applies" : "they apply"} (+${count(optionalPoints, "point")})`,
     unreadable.length && `${count(unreadable.length, "check")} to verify`,
   ].filter(Boolean);
   return `One prompt for ${report.domain}: ${found.join(", ")}. It includes pass criteria, steps and ways to verify.`;
