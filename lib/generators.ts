@@ -85,7 +85,6 @@ export function buildAgentFixPrompt(report: Report): string | null {
     const lines = [
       `${index + 1}. ${check.label} (${statusLabel}, ${check.points}/${check.max}, +${available} pts)`,
       ...(info ? [`   - Target: ${info.target}`] : []),
-      `   - Observed: ${line(check.evidence)}`,
       `   - Action: ${line(check.fix)}`,
       ...(info?.optional ? [`   - Optional: ${info.optional}`] : []),
       `   - Reference: ${check.source}`,
@@ -94,7 +93,7 @@ export function buildAgentFixPrompt(report: Report): string | null {
   });
   const skipped = notEvaluable.length
     ? `\n\nNot evaluable in this scan (do not overwrite without verifying access restrictions first):\n${notEvaluable
-        .map((check) => `- ${check.label}: ${line(check.evidence)}`)
+        .map((check) => `- ${check.label}`)
         .join("\n")}`
     : "";
   return `Update ${report.domain} (${report.origin}) to address the failed and partial checks from its Ready for Agents Rubric v1 scan (${report.score}/100 on ${report.scannedAt.slice(0, 10)}).
