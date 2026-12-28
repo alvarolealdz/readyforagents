@@ -19,8 +19,9 @@ const signalNames = {
 const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 });
 const badgePath = "/badges/checked-by-readyforagents.svg";
 const badgeLabel = "Checked by Ready for Agents";
-const badgeMarkdown = `[![${badgeLabel}](${SITE_URL}${badgePath})](${SITE_URL}/)`;
-const badgeHtml = `<a href="${SITE_URL}/"><img src="${SITE_URL}${badgePath}" alt="${badgeLabel}" width="176" height="28"></a>`;
+const badgeDestination = `${SITE_URL}/benchmarks#badge`;
+const badgeMarkdown = `[![${badgeLabel}](${SITE_URL}${badgePath})](${badgeDestination})`;
+const badgeHtml = `<a href="${badgeDestination}"><img src="${SITE_URL}${badgePath}" alt="${badgeLabel}" width="176" height="28"></a>`;
 
 export function MonthlyReportView({
   snapshot,
@@ -38,7 +39,7 @@ export function MonthlyReportView({
   const downloadPath = `${editionPath}/report.json`;
   const citation = monthlyCitation(snapshot);
   const title = `Agent Readiness Report: ${month}`;
-  const description = `Frozen observations of ${signals.length} public agent-readiness signals across a curated panel of ${domains.length} developer and AI domains. Not representative of the web.`;
+  const description = `Frozen observations of ${signals.length} public agent-readiness signals from a curated panel of ${domains.length} developer and AI domains: ${measured} measured, ${domains.length - measured} not measured. The panel does not represent the web or either sector.`;
   const dataset = {
     "@context": "https://schema.org",
     "@type": "Dataset",
@@ -172,15 +173,16 @@ export function MonthlyReportView({
           domain.
         </p>
         <p>
-          A domain is not measured when the homepage cannot be read without a challenge. On measured
-          domains, individual unavailable checks still earn no points in the 100-point score but are
-          excluded from adoption rates. The table tracks {signals.length} selected signals; scores
-          use the full Rubric v{rubricVersion}. Card and pricing labels name the signal, not
-          necessarily a particular URL: the rubric can recognize linked or cataloged cards and
-          partial pricing matches. A legacy MCP card is recorded but never counts as valid. Draft
-          conventions and protocol declarations are checked for structure only. We did not execute
-          JavaScript, connect to MCP or A2A services, or make payments. See the{" "}
-          <Link href="/methodology">scanner methodology</Link> for the rubric and its sources.
+          A domain is not measured if its homepage request does not return HTTP 200 or the scanner
+          detects a bot challenge. On measured domains, individual unavailable checks still earn no
+          points in the 100-point score but are excluded from adoption rates. The table tracks{" "}
+          {signals.length} selected signals; scores use the full Rubric v{rubricVersion}. Card and
+          pricing labels name the signal, not necessarily a particular URL: the rubric can recognize
+          linked or cataloged cards and partial pricing matches. A legacy MCP card is recorded but
+          never counts as valid. Draft conventions and protocol declarations are checked for
+          structure only. We did not execute JavaScript, connect to MCP or A2A services, or make
+          payments. See the <Link href="/methodology">scanner methodology</Link> for the rubric and
+          its sources.
         </p>
       </section>
 
@@ -196,8 +198,9 @@ export function MonthlyReportView({
       <section className="benchmark-edition" id="badge" aria-labelledby="badge-heading">
         <h2 id="badge-heading">Embed the checked badge</h2>
         <p>
-          After checking your site with Ready for Agents, you can share this badge. It does not
-          display a score, verify a scan, or certify your site.
+          If you ran a scan, you can display this badge to say you used Ready for Agents. The badge
+          is self-reported: it does not verify that a scan took place, display a score, or certify
+          your site.
         </p>
         {/* biome-ignore lint/performance/noImgElement: Preview the exact static embed asset. */}
         <img src={badgePath} alt={badgeLabel} width={176} height={28} />

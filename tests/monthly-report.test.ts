@@ -18,6 +18,7 @@ import {
   readMonthlyEditions,
   summarizeMonthlySignals,
 } from "../lib/monthly-report";
+import { elements, textOf } from "../lib/scanner/parse";
 import { getScoreBand } from "../lib/types";
 
 const december = "2026-12";
@@ -184,12 +185,34 @@ describe("monthly report pages and badge", () => {
     expect(page).toContain("Copy HTML");
     expect(page).toContain('aria-label="Domain results"');
     expect(page).toContain('href="/report/github.com"');
+    expect(page).toContain(
+      "A domain is not measured if its homepage request does not return HTTP 200 or the scanner detects a bot challenge.",
+    );
     const data = page.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1];
     expect(JSON.parse(data ?? "")).toMatchObject({
       "@type": "Dataset",
+      description:
+        "Frozen observations of 16 public agent-readiness signals from a curated panel of 60 developer and AI domains: 48 measured, 12 not measured. The panel does not represent the web or either sector.",
       url: `${origin}${editionPath}`,
       distribution: { "@type": "DataDownload", contentUrl: `${origin}${editionPath}/report.json` },
     });
+  });
+
+  it("discloses that the badge is self-reported and points both embeds to the disclosure", async () => {
+    const page = renderToStaticMarkup(await BenchmarksPage());
+    expect(page).toContain('id="badge"');
+    expect(page).toContain(
+      "If you ran a scan, you can display this badge to say you used Ready for Agents. The badge is self-reported: it does not verify that a scan took place, display a score, or certify your site.",
+    );
+    const snippets = elements(page)
+      .filter(({ tagName }) => tagName === "code")
+      .map(textOf);
+    const target = `${origin}/benchmarks#badge`;
+    const src = `${origin}/badges/checked-by-readyforagents.svg`;
+    expect(snippets).toEqual([
+      `[![Checked by Ready for Agents](${src})](${target})`,
+      `<a href="${target}"><img src="${src}" alt="Checked by Ready for Agents" width="176" height="28"></a>`,
+    ]);
   });
 
   it("renders the latest edition in the index with permanent archive links and rejects unpublished routes", async () => {
