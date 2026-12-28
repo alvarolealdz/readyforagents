@@ -235,7 +235,7 @@ const PLAYBOOKS: Record<string, Playbook> = {
       "Use a maintained x402 library with the owner's real network, asset and receiving address.",
       "The scan only samples the homepage and well-known files, so a paid API route elsewhere is not detected. Never paywall a public page to earn points.",
     ],
-    verify: (origin) => [`curl -sSI ${origin}/<paid-path>`],
+    verify: (origin) => [`curl -sS -D - -o /dev/null ${origin}/<paid-path>`],
   },
 };
 
@@ -432,9 +432,10 @@ ${unreadable
       `## Already passing: do not break these
 ${passing.map((check) => `- ${check.label}`).join("\n")}`,
     );
+  const x402 = [...core, ...optional].some((check) => check.id === "payments");
   parts.push(`## Done when
 - The project's tests, lint and build pass.
-- Every new or changed URL returns 200 with the intended Content-Type, checked locally or on a preview, and existing pages still render.
+- Every new or changed URL returns 200 with the intended Content-Type${x402 ? ", except x402 paid endpoints, which must answer unpaid requests with 402 and a PAYMENT-REQUIRED header" : ""}, checked locally or on a preview, and existing pages still render.
 - After deployment, the verify commands pass against ${origin} and a new scan at ${rescan} shows the expected score (scans are cached for 10 minutes).
 
 Finish by reporting: files changed, checks fixed, checks skipped with the reason, and any decisions or values still needed from the owner.`);

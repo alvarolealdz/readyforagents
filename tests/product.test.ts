@@ -407,6 +407,11 @@ describe("drafts, sharing and no-database lifecycle", () => {
     expect(headerChecks).toHaveLength(3);
     for (const line of headerChecks) expect(line).toContain("-w '%{url_effective}'");
   });
+  it("expects 402, not 200, from x402 paid endpoints", () => {
+    expect(buildAgentFixPrompt(exampleReport)).toContain(
+      "x402 paid endpoints, which must answer unpaid requests with 402",
+    );
+  });
   it("preserves a dated badge across cache loss and rejects wrong domains and expired badges", () => {
     const badge = badgeToken(exampleReport);
     expect(readBadgeToken(badge, "example.com", Date.parse(exampleReport.scannedAt))).toBe(
