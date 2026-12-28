@@ -81,7 +81,7 @@ export const guideChecks = [
         title: "MCP discovery",
         points: 10,
         target:
-          "If you run a remote MCP server, publish its v1 Server Card with the official v1 $schema URI, namespaced name, description, version and an SSE or Streamable HTTP remote with a concrete HTTP(S) URL. In the draft AI Catalog, give the entry an identifier and type application/mcp-server-card+json, with either data containing the full card or url pointing to it. Serve the catalog at /.well-known/ai-catalog.json or advertise it on the homepage with rel=ai-catalog. The scanner also tries compatibility paths such as /.well-known/mcp/server-card.json. Legacy card formats earn no points, and the scanner never connects to the server.",
+          "If you run a remote MCP server, publish a card using the experimental MCP Server Card v1 format. Set $schema to https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json and include a namespaced name, description, version and an SSE or Streamable HTTP remote with a concrete HTTP(S) URL. In the draft AI Catalog, give the entry an identifier and type application/mcp-server-card+json, with either data containing the full card or url pointing to it. Serve the catalog at /.well-known/ai-catalog.json or advertise it on the homepage with rel=ai-catalog. The scanner also tries compatibility paths such as /.well-known/mcp/server-card.json. Legacy card formats earn no points, and the scanner never connects to the server.",
       },
       {
         id: "a2a",
@@ -160,8 +160,8 @@ export const guideCheckSources: Partial<Record<CheckId, readonly Doc[]>> = {
       url: "https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md",
     },
     {
-      title: "MCP Server Card v1 schema",
-      url: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+      title: "MCP Server Card v1 field reference",
+      url: "https://github.com/modelcontextprotocol/ext-server-card/blob/main/schema.ts",
     },
     {
       title: "MCP Server Card schema source",
