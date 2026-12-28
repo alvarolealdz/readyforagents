@@ -21,6 +21,7 @@ import WebMcpX402Page, { metadata as webMcpX402 } from "../app/webmcp-x402/page"
 import { RankingsTable } from "../components/rankings-table";
 import { exampleReport } from "../lib/example";
 import { lastReviewed, methodologyChangelog } from "../lib/methodology";
+import { SECTOR_RANKINGS } from "../lib/rankings";
 import { attr, elements, scriptText, sitemapLocations, textOf } from "../lib/scanner/parse";
 import { blockScore } from "../lib/types";
 
@@ -90,6 +91,7 @@ describe("public search metadata", () => {
     const links = page.filter((node) => node.tagName === "a").map((node) => attr(node, "href"));
     expect(links).toEqual(expect.arrayContaining(["/", "/benchmarks", "/methodology"]));
     expect(links.filter((href) => href?.startsWith("/report/"))).toHaveLength(50);
+    expect(links.filter((href) => href.startsWith("/duel/"))).toHaveLength(50);
     const home = elements(renderToStaticMarkup(<Home />));
     expect(
       home.some((node) => node.tagName === "section" && attr(node, "id") === "methodology"),
@@ -101,6 +103,24 @@ describe("public search metadata", () => {
     const summary = page.find((node) => node.tagName === "output");
     expect(summary && textOf(summary)).toBe("No scored sites in this sector.");
     expect(page.some((node) => node.tagName === "table")).toBe(false);
+  });
+
+  it("duels a sector leader with its runner-up and other rows with their own sector leader", () => {
+    const baseline = SECTOR_RANKINGS.sites[0];
+    const sites = [
+      { ...baseline, domain: "runner-up.test", sector: "ai" as const, score: 40 },
+      { ...baseline, domain: "sector-leader.test", sector: "ai" as const, score: 60 },
+      { ...baseline, domain: "third.test", sector: "ai" as const, score: 20 },
+      { ...baseline, domain: "solo.test", sector: "saas" as const, score: 90 },
+    ];
+    const duels = elements(renderToStaticMarkup(<RankingsTable sites={sites} />)).filter(
+      (node) => node.tagName === "a" && attr(node, "href").startsWith("/duel/"),
+    );
+    expect(duels.map((node) => [attr(node, "href"), textOf(node)])).toEqual([
+      ["/duel/sector-leader.test/vs/runner-up.test", "Duel sector-leader.test vs runner-up.test"],
+      ["/duel/runner-up.test/vs/sector-leader.test", "Duel runner-up.test vs sector-leader.test"],
+      ["/duel/third.test/vs/sector-leader.test", "Duel third.test vs sector-leader.test"],
+    ]);
   });
 
   it("indexes the WebMCP route tests guide and links it from the structural check", () => {

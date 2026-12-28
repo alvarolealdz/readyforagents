@@ -4,6 +4,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { duelPath } from "@/lib/duel";
 import {
   type RankingEntry,
   rankingStats,
@@ -79,6 +80,9 @@ export function RankingsTable({ sites }: { sites: readonly RankingEntry[] }) {
           <tbody role="rowgroup">
             {ranked.map((entry, index) => {
               const band = getScoreBand(entry.score);
+              const opponent = ranked.find(
+                (site) => site.sector === entry.sector && site.domain !== entry.domain,
+              );
               return (
                 <tr key={entry.domain} role="row">
                   <td className="rankings-rank" role="cell">
@@ -112,10 +116,25 @@ export function RankingsTable({ sites }: { sites: readonly RankingEntry[] }) {
                     )}
                   </td>
                   <td className="rankings-report" role="cell">
-                    <Link href={`/report/${entry.domain}`} prefetch={false}>
-                      Run a scan<span className="sr-only"> for {entry.domain}</span>
-                      <span aria-hidden="true"> →</span>
-                    </Link>
+                    <div className="rankings-actions">
+                      <Link href={`/report/${entry.domain}`} prefetch={false}>
+                        Run a scan<span className="sr-only"> for {entry.domain}</span>
+                        <span aria-hidden="true"> →</span>
+                      </Link>
+                      {opponent && (
+                        <Link
+                          className="rankings-duel"
+                          href={duelPath(entry.domain, opponent.domain)}
+                          prefetch={false}
+                        >
+                          Duel
+                          <span className="sr-only">
+                            {" "}
+                            {entry.domain} vs {opponent.domain}
+                          </span>
+                        </Link>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );

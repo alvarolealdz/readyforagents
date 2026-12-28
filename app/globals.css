@@ -1797,6 +1797,17 @@ code {
 .rankings-report {
   font-size: 13px;
 }
+.rankings-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rankings-actions .rankings-duel {
+  color: var(--muted);
+}
+.rankings-actions .rankings-duel:hover {
+  color: var(--accent);
+}
 @media (max-width: 820px) {
   .rankings-table,
   .rankings-table tbody {
