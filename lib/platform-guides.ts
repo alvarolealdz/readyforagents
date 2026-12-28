@@ -109,7 +109,7 @@ export const guideChecks = [
         title: "WebMCP",
         points: 3,
         target:
-          "For a working browser tool, render a form with nonempty toolname and tooldescription attributes in the initial homepage HTML. The scanner also recognizes document.modelContext or navigator.modelContext references in inline homepage JavaScript. The current WebMCP draft registers tools through window.toolManager; that API alone is not detected. The scanner does not run scripts, load bundles or verify that a tool works.",
+          "The scanner awards 3 points for an initial homepage form with nonempty toolname and tooldescription attributes. It also counts an inline homepage script referencing document.modelContext or the legacy navigator.modelContext. Chrome removed navigator.modelContext in version 152. An inline script can also qualify if it references window.toolManager (or self.toolManager or globalThis.toolManager) and names registerTool in the same script. window.toolManager is in the December 24, 2026 Community Group draft; check which API your target browser exposes. The scanner does not run scripts, load bundles or verify that a tool works.",
       },
     ],
   },
@@ -218,11 +218,11 @@ export const guideCheckSources: Partial<Record<CheckId, readonly Doc[]>> = {
   ],
   webmcp: [
     {
-      title: "WebMCP Community Group draft: ToolManager",
-      url: "https://webmachinelearning.github.io/webmcp/#toolmanager-interface",
+      title: "WebMCP Community Group draft: ToolManager (December 24, 2026)",
+      url: "https://webmachinelearning.github.io/webmcp/#tool-manager-interface",
     },
     {
-      title: "Chrome WebMCP API updates",
+      title: "Chrome WebMCP API updates: document.modelContext (December 14, 2026)",
       url: "https://developer.chrome.com/docs/ai/webmcp/updates",
     },
     {

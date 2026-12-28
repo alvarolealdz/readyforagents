@@ -376,12 +376,39 @@ describe("December discovery and presence rules", () => {
     ["<script>const pattern = /document.modelContext/;</script>", 0],
     [`<script>const value = \`\${document.modelContext}\`;</script>`, 3],
     ["<script>const pattern = /[//]/; navigator.modelContext;</script>", 3],
+    ["<script>window.toolManager.registerTool(tool);</script>", 3],
+    ['<script type="module">await window?.toolManager?.registerTool(tool);</script>', 3],
+    ["<script>const manager = self.toolManager; manager.registerTool(tool);</script>", 3],
+    ["<script>const { registerTool } = globalThis.toolManager;</script>", 3],
+    ['<script>window.toolManager.setActiveTool("pen");</script>', 0],
+    ["<script>editor.toolManager.registerTool(pen);</script>", 0],
+    ["<script>editor.window.toolManager.registerTool(pen);</script>", 0],
+    ["<script>toolManager.registerTool(pen);</script>", 0],
+    ["<script>window.toolManager; // registerTool</script>", 0],
+    ['<script src="/app.js">window.toolManager.registerTool(tool);</script>', 0],
   ])("recognizes static WebMCP evidence: %s", async (html, points) => {
     const report = await scanDomain(
       "example.com",
       requester({ [home]: fixture(html, "text/html") }),
     );
     expect(check(report, "webmcp")?.points).toBe(points);
+  });
+
+  it("names the detected WebMCP API without extra requests", async () => {
+    const run = async (script: string) => {
+      const request = vi.fn(requester({ [home]: fixture(script, "text/html") }));
+      const report = await scanDomain("example.com", request);
+      return { evidence: check(report, "webmcp")?.evidence, requests: request.mock.calls.length };
+    };
+    const baseline = await run("<p>No scripts</p>");
+    for (const [script, api] of [
+      ["<script>window.toolManager.registerTool(tool);</script>", "toolManager"],
+      ["<script>document.modelContext.registerTool(tool);</script>", "modelContext"],
+    ]) {
+      const result = await run(script);
+      expect(result.evidence).toContain(`A ${api} reference`);
+      expect(result.requests).toBe(baseline.requests);
+    }
   });
 
   it.each([

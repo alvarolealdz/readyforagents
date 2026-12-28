@@ -34,7 +34,7 @@ const criteria: Record<string, string> = {
     "3 points for HTTP 200 returning a JSON object at /.well-known/agent-skills/index.json with a nonempty skills array. Each entry needs nonempty name, description and url strings. We do not validate the full draft schema or follow skill URLs, download artifacts or run instructions.",
   api: "4 points for a JSON object with a nonempty linkset at /.well-known/api-catalog, or for JSON reached through a homepage service-desc link with an openapi string or the swagger string “2.0”, and a truthy paths value. We select the first matching HTTP Link header declaration, or the first matching HTML link when there is no header match, and only fetch an initial target on the homepage’s HTTPS host. We do not validate the full linkset or schema, and we do not parse YAML-only descriptions.",
   webmcp:
-    "3 points for an initial-HTML form with toolname and tooldescription or an inline homepage script referencing document.modelContext or navigator.modelContext. These are static signals: we do not run JavaScript, load external scripts or confirm tool registration or behavior.",
+    "3 points for an initial-HTML form with toolname and tooldescription, or an inline homepage script referencing document.modelContext or navigator.modelContext, or referencing window.toolManager (also self. or globalThis.) and naming registerTool in the same script. The extra condition is there because toolManager is a common app variable name. These are static signals: we do not run JavaScript, load external scripts or confirm tool registration or behavior.",
   https:
     "3 for an HTTPS response with TLS validation, plus 4 for a Strict-Transport-Security max-age greater than zero. HTTP→HTTPS redirect testing is deliberately omitted because the scanner only connects over HTTPS.",
   oauth:
@@ -226,6 +226,28 @@ export default function Methodology() {
         not an exhaustive standards validator. Content-Signal preferences do not confer or verify a
         license. Content Signals is separate from RFC 9309; the WebMCP declarative explainer is
         separate from the Community Group draft.
+      </p>
+      <p>
+        WebMCP API names are in transition. The{" "}
+        <a href="https://webmachinelearning.github.io/webmcp/">
+          Community Group draft of December 24, 2026
+        </a>{" "}
+        defines <code>window.toolManager</code>.{" "}
+        <a href="https://developer.chrome.com/docs/ai/webmcp/updates">
+          Chrome’s API updates page (last updated December 14, 2026)
+        </a>{" "}
+        documents <code>document.modelContext</code>, which{" "}
+        <a href="https://github.com/joreilly/Confetti/pull/2215">
+          Confetti’s implementation merged on December 25, 2026
+        </a>{" "}
+        also uses. A{" "}
+        <a href="https://www.mail-archive.com/blink-dev@chromium.org/msg18201.html">
+          Chromium intent to ship posted December 23, 2026
+        </a>{" "}
+        estimates milestone 162; an estimate is not a release. The scan counts{" "}
+        <code>document.modelContext</code>, <code>navigator.modelContext</code> and{" "}
+        <code>window.toolManager</code> under the conditions above, and does not show which one a
+        browser supports. Sources checked December 28, 2026.
       </p>
       <h2 id="generators">Generators: useful drafts, not new capabilities</h2>
       <p>

@@ -17,7 +17,13 @@ export default function WebMcpX402Page() {
       <p>
         An initial homepage HTML form with non-empty <code>toolname</code> and{" "}
         <code>tooldescription</code> attributes earns 3 points. So does an inline script referencing{" "}
-        <code>document.modelContext</code> or <code>navigator.modelContext</code>. The{" "}
+        <code>document.modelContext</code> or <code>navigator.modelContext</code>, or one that
+        references <code>window.toolManager</code> and also names <code>registerTool</code>, as in
+        the{" "}
+        <a href="https://webmachinelearning.github.io/webmcp/">
+          December 24, 2026 Community Group draft
+        </a>
+        . The{" "}
         <a href="https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md">
           WebMCP declarative explainer
         </a>{" "}

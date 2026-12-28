@@ -41,15 +41,21 @@ export function scriptText(element: Element): string {
   return element.childNodes.map((node) => ("value" in node ? node.value : "")).join("");
 }
 
-export function hasModelContextReference(script: string, sourceType: "module" | "script"): boolean {
-  if (!script.includes("modelContext")) return false;
+export function webMcpReference(
+  script: string,
+  sourceType: "module" | "script",
+): "modelContext" | "toolManager" | null {
+  if (!script.includes("modelContext") && !script.includes("toolManager")) return null;
   let ast: AnyNode;
   try {
     ast = parseScript(script, { ecmaVersion: "latest", sourceType });
   } catch {
-    return false;
+    return null;
   }
   const nodes: unknown[] = [ast];
+  // toolManager is a common app global, so it only counts alongside a registerTool name.
+  let toolManager = false;
+  let registerTool = false;
   while (nodes.length) {
     const node = nodes.pop();
     if (!node || typeof node !== "object") continue;
@@ -57,24 +63,34 @@ export function hasModelContextReference(script: string, sourceType: "module" | 
       for (const child of node) nodes.push(child);
     } else if ("type" in node) {
       const syntax = node as AnyNode;
+      if (syntax.type === "Identifier" && syntax.name === "registerTool") registerTool = true;
       if (
         syntax.type === "MemberExpression" &&
         !syntax.computed &&
-        ((syntax.object.type === "Identifier" &&
-          (syntax.object.name === "document" || syntax.object.name === "navigator")) ||
-          (syntax.object.type === "MemberExpression" &&
-            !syntax.object.computed &&
-            syntax.object.property.type === "Identifier" &&
-            (syntax.object.property.name === "document" ||
-              syntax.object.property.name === "navigator"))) &&
-        syntax.property.type === "Identifier" &&
-        syntax.property.name === "modelContext"
-      )
-        return true;
+        syntax.property.type === "Identifier"
+      ) {
+        const { object } = syntax;
+        const owner =
+          object.type === "Identifier"
+            ? object.name
+            : object.type === "MemberExpression" &&
+                !object.computed &&
+                object.property.type === "Identifier"
+              ? object.property.name
+              : "";
+        if (syntax.property.name === "modelContext" && ["document", "navigator"].includes(owner))
+          return "modelContext";
+        if (
+          syntax.property.name === "toolManager" &&
+          object.type === "Identifier" &&
+          ["window", "self", "globalThis"].includes(owner)
+        )
+          toolManager = true;
+      }
       for (const child of Object.values(syntax)) nodes.push(child);
     }
   }
-  return false;
+  return toolManager && registerTool ? "toolManager" : null;
 }
 
 export function linkTargets(header: string, relation: string): string[] {
