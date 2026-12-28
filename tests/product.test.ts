@@ -278,7 +278,8 @@ describe("drafts, sharing and no-database lifecycle", () => {
     expect(prompt).toBe(buildAgentFixPrompt(exampleReport));
     expect(prompt).toContain("example.com (https://example.com)");
     expect(prompt).toContain("50/100");
-    expect(prompt).toContain("1. MCP discovery (Not detected, 0/10, +10 pts)");
+    expect(prompt).toContain("Ready for Agents Rubric v2 scan");
+    expect(prompt).toContain("2. MCP discovery (Not detected, 0/8, +8 pts)");
     expect(prompt).toContain("Pricing in Markdown (Partial, 4/8, +4 pts)");
     expect(prompt).toContain("Skip if this site does not operate a remote MCP server.");
     expect(prompt).not.toContain("XML sitemap");

@@ -81,7 +81,8 @@ export function ReportView({
               {report.domain}
             </h1>
             <p className="report-date">
-              {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Rubric v{rubricVersion}
+              {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Rubric v
+              {rubricVersion}
             </p>
           </div>
           <div className="button-row">
