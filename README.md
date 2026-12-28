@@ -8,7 +8,35 @@ Node 22, npm. `npm ci`, then `npm run dev`; open http://localhost:3000. Checks: 
 
 ## MCP server, CLI and GitHub Action
 
-`https://readyforagents.dev/mcp` is a stateless Streamable HTTP MCP server with one tool, `scan_site` (`{"domain": "example.com"}`). It returns the score, check statuses and report link. It needs no account and shares the scanner's bounds and best-effort rate limits. The CLI and reusable action are documented in [packages/cli](packages/cli/README.md).
+### MCP server
+
+The server uses Streamable HTTP at `https://readyforagents.dev/mcp`. Ready for Agents requires no account or API key.
+
+**Claude Code:** Run this from your project, then use `/mcp` in Claude Code to check the connection.
+
+```sh
+claude mcp add --transport http readyforagents https://readyforagents.dev/mcp
+```
+
+**Cursor and other clients that support remote URLs in `mcpServers`:** Add the following to your client’s MCP configuration (`.cursor/mcp.json` in a Cursor project). If the file already has an `mcpServers` object, add `readyforagents` to that object.
+
+```json
+{
+  "mcpServers": {
+    "readyforagents": {
+      "url": "https://readyforagents.dev/mcp"
+    }
+  }
+}
+```
+
+**Claude Desktop:** Add the endpoint URL as a [custom connector](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp) rather than adding the JSON above to the desktop config file.
+
+Once connected, ask your client to call `scan_site` with `{"domain":"example.com"}`. The tool returns a 0–100 public signal score, individual check statuses and a report link. The scanner’s best-effort rate limits apply.
+
+### CLI and GitHub Action
+
+The CLI and reusable action are documented in [packages/cli](packages/cli/README.md).
 
 No database or paid service is required. In production (Vercel or self-hosted, including `npm run start`) set a securely generated `REPORT_SIGNING_KEY` (>=32 random characters, stable across deploys) for signed dated badges. Only development/test mode has a clearly non-production fallback. For local production-mode acceptance use a throwaway locally generated key. Never commit the value.
 
