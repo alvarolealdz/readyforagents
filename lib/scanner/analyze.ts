@@ -1,5 +1,5 @@
 import type { Block, Check, Probe, Report, SiteMetadata } from "../types";
-import { COOLDOWN_MS, scoreBand } from "../types";
+import { COOLDOWN_MS, RUBRIC_VERSION, scoreBand } from "../types";
 import {
   catalogCardEntries,
   legacyServerCard,
@@ -8,6 +8,7 @@ import {
   validPaymentRequired,
   validServerCard,
 } from "./declarations";
+import { MAX_REQUESTS, SCAN_BUDGET_ERROR } from "./limits";
 import {
   attr,
   cleanMarkdown,
@@ -417,6 +418,27 @@ export function analyze(
   const markdownHeaders = p.markdown?.status
     ? `Homepage response to Accept: text/markdown (HTTP ${p.markdown.status}): Content-Type: text/markdown ${markdownType ? "present" : "missing"}; Vary: Accept ${markdownVary ? "present" : "missing"}.`
     : `Homepage Markdown response unavailable. ${evidence(p.markdown)}`;
+  const skippedFullMarkdown =
+    !markdown &&
+    (p.fullMarkdown?.error === SCAN_BUDGET_ERROR || (!p.fullMarkdown && requests >= MAX_REQUESTS));
+  const markdownCheck = check(
+    "markdown",
+    "Clean Markdown",
+    9,
+    markdownNegotiated ? 9 : markdown ? 5 : 0,
+    `${markdownHeaders} ${markdown ? `Clean Markdown found at ${markdown.url}.` : "No clean Markdown found at the homepage, /index.md or /llms-full.txt."}`,
+    markdownNegotiated
+      ? "Keep the Markdown and HTML variants in sync."
+      : "For full credit, serve clean Markdown with Content-Type: text/markdown and Vary: Accept when the homepage is requested with Accept: text/markdown. A static Markdown twin earns partial credit.",
+    SOURCES.markdown,
+    [markdown, p.markdown, p.indexMarkdown, p.fullMarkdown],
+  );
+  if (skippedFullMarkdown) {
+    markdownCheck.status = "not-evaluable";
+    markdownCheck.fix = "Retry the scan before changing your site.";
+    markdownCheck.evidence =
+      "No clean Markdown found in the responses we could evaluate. The scan limit prevented checking /llms-full.txt.";
+  }
   const pricing = p.pricing;
   const pricingFull =
     isText(pricing) &&
@@ -599,18 +621,7 @@ export function analyze(
       label: "Content for agents",
       description: "Public content",
       checks: [
-        check(
-          "markdown",
-          "Clean Markdown",
-          9,
-          markdownNegotiated ? 9 : markdown ? 5 : 0,
-          `${markdownHeaders} ${markdown ? `Clean Markdown found at ${markdown.url}.` : "No clean Markdown found at the homepage, /index.md or /llms-full.txt."}`,
-          markdownNegotiated
-            ? "Keep the Markdown and HTML variants in sync."
-            : "For full credit, serve clean Markdown with Content-Type: text/markdown and Vary: Accept when the homepage is requested with Accept: text/markdown. A static Markdown twin earns partial credit.",
-          SOURCES.markdown,
-          [markdown, p.markdown, p.indexMarkdown, p.fullMarkdown],
-        ),
+        markdownCheck,
         check(
           "pricing",
           "Pricing in Markdown",
@@ -792,6 +803,7 @@ export function analyze(
   const score = blocks.flatMap((b) => b.checks).reduce((sum, c) => sum + c.points, 0);
   return {
     version: 1,
+    rubricVersion: RUBRIC_VERSION,
     domain,
     origin: `https://${domain}`,
     scannedAt: now.toISOString(),

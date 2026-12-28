@@ -11,7 +11,8 @@ import { robotsPolicy, toDomainResult } from "../lib/benchmark-scan";
 import { exampleObservations, exampleProbe, exampleReport } from "../lib/example";
 import { analyze } from "../lib/scanner/analyze";
 import { REQUEST_TIMEOUT_MS, safeGet } from "../lib/scanner/network";
-import type { Probe } from "../lib/types";
+import { type Probe, RUBRIC_VERSION } from "../lib/types";
+import decemberManifest from "../public/benchmarks/2026-12/manifest.json";
 
 const source: PanelSource = {
   name: "CrUX",
@@ -95,6 +96,29 @@ describe("edition artifacts", () => {
     });
   });
 
+  it("counts a static Markdown twin as evaluable but not valid under rubric 2", () => {
+    const entry = { domain: "example.com", rank: 1000, stratum: "top-10k" } as const;
+    const probes = exampleObservations();
+    const negotiated = toDomainResult(entry, exampleReport, probes, 15);
+    expect(negotiated.rows.find(({ signal }) => signal === "markdown")).toMatchObject({
+      status: "pass",
+      structuralValidity: true,
+    });
+    probes.indexMarkdown = { ...probes.markdown, url: "https://example.com/index.md" };
+    probes.markdown = { ...probes.home };
+    const report = analyze(entry.domain, probes);
+    expect(report).toMatchObject({ version: 1, rubricVersion: 2 });
+    const { rows } = toDomainResult(entry, report, probes, 15);
+    expect(rows.find(({ signal }) => signal === "markdown")).toMatchObject({
+      status: "partial",
+      reason: "partial-match",
+      presence: true,
+      structuralValidity: false,
+    });
+    expect(rows).toHaveLength(16);
+    expect(decemberManifest.rubricVersion).toBe(1);
+  });
+
   it("records redirects as origins only and preserves non-measurement without emitting evidence bodies", () => {
     const panel = selectPanel(csv(origins), source, seed, 1);
     const probes = exampleObservations();
@@ -141,7 +165,7 @@ describe("edition artifacts", () => {
       finishedAt: "2026-12-21T12:00:01Z",
       durationMs: 1000,
       scannerVersion: "test",
-      rubricVersion: 1,
+      rubricVersion: RUBRIC_VERSION,
       config: {},
       panel: panelInfo,
       wireRequests: 17,
@@ -161,6 +185,7 @@ describe("edition artifacts", () => {
     expect(JSON.parse(files["manifest.json"]).files).toEqual(
       Object.entries(files).map(([name, body]) => ({ name, bytes: Buffer.byteLength(body) })),
     );
+    expect(JSON.parse(files["manifest.json"]).rubricVersion).toBe(2);
   });
 });
 

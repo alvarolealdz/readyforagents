@@ -14,7 +14,7 @@ function failure(detail: string): Reason {
   if (/timed out|timeout/i.test(detail)) return "timeout";
   if (/HTTP (401|403|429)\b/.test(detail)) return "access-denied";
   if (/HTTP [45]\d\d\b/.test(detail)) return "http-error";
-  if (/budget|not requested/i.test(detail)) return "scan-budget";
+  if (/budget|scan limit|not requested/i.test(detail)) return "scan-budget";
   if (/ENOTFOUND|EAI_AGAIN|ECONN|TLS|certificate|network destination|redirect limit/i.test(detail))
     return "network-error";
   return "unreadable-response";

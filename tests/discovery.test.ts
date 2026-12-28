@@ -187,6 +187,15 @@ describe("bounded alternate discovery", () => {
       url: "https://example.com/llms-full.txt",
     });
   });
+  it("distinguishes a failed llms-full.txt probe from a budget skip", async () => {
+    const request = requester({ "/llms-full.txt": { body: "Unavailable", status: 503 } });
+    const report = await scanDomain("example.com", request);
+    expect(request).toHaveBeenCalledWith("https://example.com/llms-full.txt", "*/*");
+    const markdown = findCheck(report, "markdown");
+    expect(markdown?.status).toBe("not-evaluable");
+    expect(markdown?.evidence).toContain("/llms-full.txt (HTTP 503");
+    expect(markdown?.evidence).not.toContain("The scan limit prevented");
+  });
   it("tries a declared sitemap after an HTML soft 404 at the default path", async () => {
     const report = await scanDomain(
       "example.com",
@@ -254,28 +263,37 @@ describe("bounded alternate discovery", () => {
       return { body: JSON.stringify(value) };
     };
     const path = "/.well-known/mcp-server-card";
-    const report = await scanDomain(
-      "example.com",
-      requester({
-        "/": {
-          body: '<link rel="ai-catalog" href="/advertised.json"><link rel="describedby" href="/docs/llms.txt"><link rel="service-desc" href="/openapi.json"><a href="/pricing">Pricing</a>',
-          type: "text/html",
-        },
-        "/robots.txt": {
-          body: "User-agent: *\nSitemap: https://example.com/fallback.xml",
-          type: "text/plain",
-        },
-        "/.well-known/ai-catalog.json": catalogWithA2a("default"),
-        "/advertised.json": catalogWithA2a("advertised"),
-        [path]: { body: JSON.stringify(remoteCard) },
-      }),
-    );
+    const request = requester({
+      "/": {
+        body: '<link rel="ai-catalog" href="/advertised.json"><link rel="describedby" href="/docs/llms.txt"><link rel="service-desc" href="/openapi.json"><a href="/pricing">Pricing</a>',
+        type: "text/html",
+      },
+      "/robots.txt": {
+        body: "User-agent: *\nSitemap: https://example.com/fallback.xml",
+        type: "text/plain",
+      },
+      "/.well-known/ai-catalog.json": catalogWithA2a("default"),
+      "/advertised.json": catalogWithA2a("advertised"),
+      [path]: { body: JSON.stringify(remoteCard) },
+      "/llms-full.txt": { body: markdownBody, type: "text/plain" },
+    });
+    const report = await scanDomain("example.com", request);
     expect(report.blocks.flatMap((b) => b.checks).find((c) => c.id === "mcp")).toMatchObject({
       points: 8,
       status: "pass",
       url: `https://example.com${path}`,
     });
     expect(report.requests).toBe(MAX_REQUESTS);
+    expect(request).not.toHaveBeenCalledWith(
+      "https://example.com/llms-full.txt",
+      expect.anything(),
+    );
+    expect(findCheck(report, "markdown")).toMatchObject({
+      points: 0,
+      status: "not-evaluable",
+      evidence:
+        "No clean Markdown found in the responses we could evaluate. The scan limit prevented checking /llms-full.txt.",
+    });
   });
   it("keeps the report when a secondary MCP catalog has a malformed URL", async () => {
     const request = requester({ "/.well-known/mcp/catalog.json": catalog("https://[") });

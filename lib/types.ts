@@ -32,6 +32,7 @@ export type SiteMetadata = {
 };
 export type Report = {
   version: 1;
+  rubricVersion?: number;
   domain: string;
   origin: string;
   scannedAt: string;
@@ -55,6 +56,7 @@ export type Probe = {
 };
 export type Requester = (url: string, accept?: string) => Promise<Probe>;
 
+export const RUBRIC_VERSION = 2;
 export const COOLDOWN_MS = 10 * 60 * 1000;
 export const SITE_URL = "https://readyforagents.dev";
 export const CACHE_HEADERS = {

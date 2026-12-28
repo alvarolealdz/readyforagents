@@ -22,7 +22,7 @@ const criteria: Record<string, string> = {
   links:
     "4 for a describedby or api-catalog relation, or a text/markdown alternate, in the homepage Link header or HTML link element. This check detects the declaration, not every linked target’s availability.",
   markdown:
-    "9 points if GET / with Accept: text/markdown returns HTTP 200, clean Markdown, Content-Type: text/markdown and Accept listed in Vary. A clean text/plain response or clean Markdown without Vary: Accept earns 5, as does a clean fallback at /index.md or /llms-full.txt. Clean Markdown must have an H1, at least 30 trimmed characters and no HTML document wrapper. This samples the Markdown response, not how caches behave.",
+    "9 points if GET / with Accept: text/markdown returns HTTP 200, clean Markdown, Content-Type: text/markdown and Accept listed in Vary. A clean text/plain response or clean Markdown without Vary: Accept earns 5, as does a clean fallback at /index.md or /llms-full.txt. Clean Markdown must have an H1, at least 30 trimmed characters and no HTML document wrapper. This samples the Markdown response, not how caches behave. If the homepage and /index.md do not qualify, we try /llms-full.txt only if the request and time budgets allow.",
   pricing:
     "8 points for nonempty plain text or Markdown at /pricing.md, excluding obvious HTML and bare not-found responses. No headings, tables, front matter or price syntax are required. A linked pricing page with price-like text earns 4 points when no readable file is detected. This is a publishing convention, not a schema or verification of commercial terms.",
   html: "5 points when the homepage returns HTTP 200 and the initial HTML body yields at least 120 characters of text after whitespace normalization. We skip script, style, noscript, template and SVG content, but do not calculate what is visually rendered. A detected bot challenge makes the check not evaluable. A heading or title alone does not establish a challenge.",
@@ -47,6 +47,7 @@ const criteria: Record<string, string> = {
 const rubric = analyze("example.com", {});
 const stats = benchmarkStats();
 const benchmarkDate = formatBenchmarkDate(REFERENCE_BENCHMARKS.scannedAt);
+const referenceVersion = REFERENCE_BENCHMARKS.rubricVersion;
 export default function Methodology() {
   return (
     <article className="prose methodology-page">
@@ -139,15 +140,14 @@ export default function Methodology() {
         Reference benchmark set
       </h2>
       <p>
-        We scanned a fixed list of {stats.sampleSize} public websites with Rubric v1 on{" "}
-        {benchmarkDate} (median {stats.median}, range {stats.min}–{stats.max}). The list spans
-        several categories, including developer tools, AI, commerce and media. It is not a random
-        sample and is not representative of the web or of any industry. Bot challenges and other
-        access limits can leave checks not evaluable; those checks earn zero points. These scores
-        were recorded before the Dec 21 llms.txt scoring fix and the Dec 28 rubric changes and have
-        not been recalculated. A new scan can score differently even if the site has not changed,
-        including for an otherwise qualifying llms.txt file with a single leading UTF-8 byte-order
-        mark (BOM).
+        We scanned a fixed list of {stats.sampleSize} public websites with Rubric v
+        {referenceVersion} on {benchmarkDate} (median {stats.median}, range {stats.min}–{stats.max}
+        ). The list spans several categories, including developer tools, AI, commerce and media. It
+        is not a random sample and is not representative of the web or of any industry. Bot
+        challenges and other access limits can leave checks not evaluable; those checks earn zero
+        points.{" "}
+        {referenceVersion === 1 &&
+          "These scores were recorded before the Dec 21 llms.txt scoring fix and the Dec 28 rubric changes and have not been recalculated. A new scan can score differently even if the site has not changed, including for an otherwise qualifying llms.txt file with a single leading UTF-8 byte-order mark (BOM)."}
       </p>
       <p>
         The <Link href="/benchmarks">monthly signal benchmark</Link> uses a separate fixed panel

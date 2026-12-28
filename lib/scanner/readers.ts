@@ -69,8 +69,8 @@ export const signalReaders = {
     "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
   ),
   mcp: readers(
-    "confirmed",
-    "Cloudflare’s checker inspects MCP Server Cards. Support for MCP itself does not mean a client discovers servers through this draft card format.",
+    "early",
+    "Cloudflare’s readiness checker inspects MCP Server Cards. This shows checker support, not that MCP clients routinely use cards to discover servers.",
     "Cloudflare checker: MCP Server Cards",
     cloudflareChecker,
   ),

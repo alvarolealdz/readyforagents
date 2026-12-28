@@ -3,7 +3,14 @@ import type { Ref } from "react";
 import { badgeSvg } from "@/lib/badge";
 import { compareToBenchmarks, formatBenchmarkDate, REFERENCE_BENCHMARKS } from "@/lib/benchmarks";
 import { buildAgentFixPrompt } from "@/lib/generators";
-import { blockScore, getScoreBand, type Report, SCORE_BANDS, SITE_URL } from "@/lib/types";
+import {
+  blockScore,
+  getScoreBand,
+  type Report,
+  RUBRIC_VERSION,
+  SCORE_BANDS,
+  SITE_URL,
+} from "@/lib/types";
 import { CopyButton } from "./copy-button";
 import { EvidenceLink } from "./evidence-link";
 import { FixPromptCopyButton, FixPromptDisclosure, FixPromptProvider } from "./fix-prompt-control";
@@ -47,6 +54,8 @@ export function ReportView({
   const band = getScoreBand(report.score);
   const benchmark = compareToBenchmarks(report.score, report.domain);
   const benchmarkDate = formatBenchmarkDate(REFERENCE_BENCHMARKS.scannedAt);
+  const referenceVersion = REFERENCE_BENCHMARKS.rubricVersion;
+  const rubricVersion = report.rubricVersion ?? RUBRIC_VERSION;
   const clampedScore = Math.max(0, Math.min(100, Math.round(report.score)));
   const fixPrompt = buildAgentFixPrompt(report);
   return (
@@ -72,7 +81,7 @@ export function ReportView({
               {report.domain}
             </h1>
             <p className="report-date">
-              {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Dec 28 rubric
+              {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Rubric v{rubricVersion}
             </p>
           </div>
           <div className="button-row">
@@ -223,9 +232,11 @@ export function ReportView({
         </div>
         <p className="benchmark-footnote">
           The reference bars show selected examples from a fixed list of{" "}
-          {benchmark.stats.sampleSize} sites scanned on {benchmarkDate} (Rubric v1). This is not a
-          representative sample or a site-quality ranking. The rubric has since changed; these
-          scores were not recalculated. Checks that could not be evaluated earned zero points.{" "}
+          {benchmark.stats.sampleSize} sites scanned on {benchmarkDate} (Rubric v{referenceVersion}
+          ). This is not a representative sample or a site-quality ranking. Checks that could not be
+          evaluated earned zero points.{" "}
+          {referenceVersion !== rubricVersion &&
+            "The reference scores use a different rubric and were not recalculated. "}
           <Link href="/methodology#benchmarks">
             See all {benchmark.stats.sampleSize} reference sites and limitations →
           </Link>{" "}

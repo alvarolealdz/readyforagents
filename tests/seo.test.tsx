@@ -285,6 +285,30 @@ describe("public search metadata", () => {
     );
   });
 
+  it("distinguishes current and reference rubrics and dates the early MCP reader evidence", () => {
+    const report = elements(renderToStaticMarkup(<ExamplePage />));
+    const methodology = elements(renderToStaticMarkup(<MethodologyPage />));
+    const reportDate = report.find((node) => attr(node, "class") === "report-date");
+    expect(reportDate && textOf(reportDate)).toContain("Rubric v2");
+    const footnote = report.find((node) => attr(node, "class") === "benchmark-footnote");
+    expect(footnote && textOf(footnote)).toContain("(Rubric v1).");
+    expect(footnote && textOf(footnote)).toContain(
+      "The reference scores use a different rubric and were not recalculated.",
+    );
+    const reference = methodology.find(
+      (node) => node.tagName === "p" && textOf(node).startsWith("We scanned a fixed list"),
+    );
+    expect(reference && textOf(reference)).toContain("with Rubric v1");
+    for (const nodes of [report, methodology]) {
+      const mcp = nodes.find((node) => {
+        if (nodes === report) return node.tagName === "details" && attr(node, "id") === "check-mcp";
+        return attr(node, "class") === "method-check" && textOf(node).startsWith("MCP discovery");
+      });
+      expect(mcp && textOf(mcp)).toContain("Early readers");
+      expect(mcp && textOf(mcp)).toContain("Evidence as of Dec 2026");
+    }
+  });
+
   it("renders the latest methodology review date and its changelog entry", () => {
     const nodes = elements(renderToStaticMarkup(<MethodologyPage />));
     const review = nodes.find(

@@ -11,7 +11,7 @@ export function SignalReaders({ readers }: { readers: ReaderEvidence }) {
       </div>
       <p>{readers.summary}</p>
       <div className="signal-reader-source">
-        <time dateTime={readers.asOf}>{month.format(new Date(readers.asOf))}</time>
+        <time dateTime={readers.asOf}>Evidence as of {month.format(new Date(readers.asOf))}</time>
         <a href={readers.sourceUrl} rel="noreferrer" target="_blank">
           {readers.sourceLabel} ↗
         </a>
