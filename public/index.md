@@ -7,7 +7,7 @@ Paste a public HTTPS domain at https://readyforagents.dev/. The scanner returns 
 ## Outputs
 
 - A public report with HTTP evidence, timestamps, sources and practical next steps.
-- Editable llms.txt, pricing.md and A2A agent-card.json drafts, generated in-browser without an LLM.
+- Editable llms.txt, pricing.md, A2A agent-card.json and experimental MCP Server Card (mcp.json) drafts, plus a deterministic coding-agent fix prompt. Neither uses an LLM.
 - A public SVG score badge and copyable Markdown/HTML embeds.
 - A link to MCP District when the scanner completes its MCP check without detecting a discovery signal.
 
