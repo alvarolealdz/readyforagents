@@ -1,6 +1,6 @@
 # Monthly benchmark pilot
 
-The scanner remains the homepage. The monthly benchmark is built from committed files in `public/benchmarks/YYYY-MM/`. Nothing scans during a build or as a Vercel runtime job. The [20-site reference set](../data/reference-benchmarks.json) remains separate.
+This describes the archived CrUX pilot. The [monthly Agent Readiness Report](monthly-report.md) supersedes it and uses a different panel. The [20-site reference set](../data/reference-benchmarks.json) is also separate.
 
 ## Freeze the panel once
 

@@ -1,5 +1,5 @@
 import robotsParser from "robots-parser";
-import { type DomainResult, type Reason, type SignalRow, signalIds } from "./benchmark-edition";
+import { type DomainResult, type Reason, signalIds } from "./benchmark-edition";
 import type { PanelRow } from "./benchmark-panel";
 import { scanDomain } from "./scanner";
 import { botChallenge, isRobotsText, type Observations } from "./scanner/analyze";
@@ -38,18 +38,18 @@ function homepageFailure(
   return failure(`HTTP ${home.status}`);
 }
 
-export function toDomainResult(
-  entry: PanelRow,
+function domainResult<T extends { domain: string }>(
+  entry: T,
   report: Report | undefined,
   observations: Observations,
   wireRequests: number,
   robots?: (origin: string) => Probe | undefined,
-): DomainResult {
+) {
   const home = observations.home;
   const origin = home && home.status > 0 ? new URL(home.url).origin : null;
   const unavailable = homepageFailure(home, robots);
   const checks = new Map(report?.blocks.flatMap((block) => block.checks).map((c) => [c.id, c]));
-  const rows: SignalRow[] = signalIds.map((signal) => {
+  const rows = signalIds.map((signal) => {
     const check = checks.get(signal);
     if (!check && !unavailable) throw new Error(`Rubric check missing: ${signal}`);
     const status = unavailable || !check ? "not-evaluable" : check.status;
@@ -76,6 +76,16 @@ export function toDomainResult(
     };
   });
   return { rows, wireRequests, reason: unavailable };
+}
+
+export function toDomainResult(
+  entry: PanelRow,
+  report: Report | undefined,
+  observations: Observations,
+  wireRequests: number,
+  robots?: (origin: string) => Probe | undefined,
+): DomainResult {
+  return domainResult(entry, report, observations, wireRequests, robots);
 }
 
 export function robotsPolicy() {
@@ -108,6 +118,10 @@ export function robotsPolicy() {
 }
 
 export async function measureDomain(entry: PanelRow): Promise<DomainResult> {
+  return (await measureDomainWithReport(entry)).result;
+}
+
+export async function measureDomainWithReport<T extends { domain: string }>(entry: T) {
   let observations: Observations = {};
   let wireRequests = 0;
   let report: Report | undefined;
@@ -128,5 +142,6 @@ export async function measureDomain(entry: PanelRow): Promise<DomainResult> {
   } catch (error) {
     if (!observations.home || observations.home.status !== 0) throw error;
   }
-  return toDomainResult(entry, report, observations, wireRequests, policy.observed);
+  const result = domainResult(entry, report, observations, wireRequests, policy.observed);
+  return { result, report: result.reason ? undefined : report };
 }

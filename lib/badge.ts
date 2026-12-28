@@ -1,5 +1,9 @@
 import { getScoreBand, type ScoreBandId } from "./types";
 
+export function checkedBadgeSvg(): string {
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="176" height="28" role="img" aria-label="Checked by Ready for Agents"><title>Checked by Ready for Agents</title><rect width="176" height="28" rx="4" fill="#0b0b0c"/><path d="M73 0h99a4 4 0 014 4v20a4 4 0 01-4 4H73z" fill="#1d4ed8"/><g fill="#fff" font-family="Arial,sans-serif" font-size="11" text-anchor="middle"><text x="36" y="18">Checked by</text><text x="124" y="18">Ready for Agents</text></g></svg>';
+}
+
 export const BAND_COLORS: Record<ScoreBandId, string> = {
   low: "#8c3630",
   fair: "#855408",
