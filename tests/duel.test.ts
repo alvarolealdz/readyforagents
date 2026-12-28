@@ -124,10 +124,10 @@ describe("signed duel cards", () => {
     });
   });
 
-  it("keeps Rubric v1 cards readable without adding an Agent Skills row", () => {
+  it.each([1, undefined])("keeps cards from rubric %s readable without Agent Skills", (version) => {
     const { a, b } = comparisonFixture();
     for (const legacy of [a, b]) {
-      delete legacy.rubricVersion;
+      legacy.rubricVersion = version;
       const protocols = legacy.blocks.find((block) => block.id === "protocols");
       if (!protocols) throw new Error("Missing fixture protocols block");
       protocols.checks = protocols.checks.filter((check) => check.id !== "agentSkills");
@@ -136,6 +136,14 @@ describe("signed duel cards", () => {
     expect(payload.rv).toBeUndefined();
     expect(payload.w).toBe(`abnn${"t".repeat(12)}`);
     const svg = duelCardSvg(payload);
+    expect(svg).toContain('viewBox="0 0 840 704"');
+    expect(svg).toContain(">Domain duel · Rubric v1</text>");
+    expect(svg).toContain(
+      '<title id="duel-title">Domain duel: alpha.com 8/100 vs bravo.com 5/100 · Rubric v1</title>',
+    );
+    expect(svg).toContain(
+      'y="677" fill="#5b6470">Public signals only. Unevaluable checks earn no points.</text>',
+    );
     expect(svg).toContain("WebMCP");
     expect(svg).not.toContain("Agent Skills Discovery");
   });
@@ -209,7 +217,17 @@ describe("signed duel cards", () => {
     expect(svg).toContain("A: Not evaluable · B: Not detected");
     expect(svg).toContain("A scanned 2026-12-28 UTC");
     expect(svg).toContain("B scanned 2026-12-29 UTC");
-    expect(svg).toContain("Public signals only. Unevaluable checks earn no points.");
+    expect(svg).toContain('viewBox="0 0 840 739"');
+    expect(svg).toContain('font-size="32" font-weight="bold">Domain duel · Rubric v2</text>');
+    expect(svg).toContain(
+      '<title id="duel-title">Domain duel: alpha&lt;&amp;&gt;&quot;&apos;.com 8/100 vs bravo.com 5/100 · Rubric v2</title>',
+    );
+    expect(svg).toContain(
+      'y="712" fill="#5b6470">Public signals only. Unevaluable checks earn no points.</text>',
+    );
+    expect(svg).toContain('<rect x="32" y="432" width="380" height="223"');
+    expect(svg).toContain('<text x="48" y="591">API catalog / OpenAPI</text>');
+    expect(svg).toContain('<text x="48" y="626">WebMCP</text>');
     expect(svg).toContain("readyforagents.dev");
     for (const block of a.blocks) {
       expect(svg).toContain(block.label);

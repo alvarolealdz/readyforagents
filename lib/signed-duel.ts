@@ -1,6 +1,12 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { BAND_COLORS } from "./badge";
-import { compareReports, DUEL_CARD_SIZE, normalizeDuel, pointWinner } from "./duel";
+import {
+  compareReports,
+  DUEL_CARD_ROW_HEIGHT,
+  duelCardSize,
+  normalizeDuel,
+  pointWinner,
+} from "./duel";
 import { type CheckStatus, getScoreBand, type Report, RUBRIC_VERSION } from "./types";
 
 const legacyRubric = [
@@ -211,9 +217,9 @@ function shortDomain(domain: string) {
 export function duelCardSvg(data: DuelCard): string {
   const { a, b, sa, sb, ba, bb, w, ca, cb, ta, tb } = data;
   const rubric = data.rv === RUBRIC_VERSION ? currentRubric : legacyRubric;
-  const { width, height } = DUEL_CARD_SIZE;
+  const { width, height } = duelCardSize(data.rv ?? 1);
   const winner = pointWinner(sa, sb);
-  const title = `Domain duel: ${a} ${sa}/100 vs ${b} ${sb}/100`;
+  const title = `Domain duel: ${a} ${sa}/100 vs ${b} ${sb}/100 · Rubric v${data.rv ?? 1}`;
   const sides = [
     [a, sa],
     [b, sb],
@@ -234,16 +240,17 @@ export function duelCardSvg(data: DuelCard): string {
     .map(({ label, signals }, index) => {
       const x = 32 + (index % 2) * 396;
       const y = 230 + Math.floor(index / 2) * 202;
+      const boxHeight = 188 + (signals.length - 4) * DUEL_CARD_ROW_HEIGHT;
       const rows = signals
         .map(([, signal], row) => {
-          const baseline = y + 54 + row * (signals.length === 5 ? 28 : 35);
+          const baseline = y + 54 + row * DUEL_CARD_ROW_HEIGHT;
           const i = signalIndex++;
           return `<text x="${x + 16}" y="${baseline}">${xml(signal)}</text>
 <text x="${x + 364}" y="${baseline}" text-anchor="end" fill="#5b6470">${labels[w[i]]}</text>
 <text x="${x + 16}" y="${baseline + 14}" font-size="11" fill="#5b6470">A: ${statusLabels[ca[i]]} · B: ${statusLabels[cb[i]]}</text>`;
         })
         .join("");
-      return `<rect x="${x}" y="${y}" width="380" height="188" rx="8" fill="#fff" stroke="#e7e9ec"/>
+      return `<rect x="${x}" y="${y}" width="380" height="${boxHeight}" rx="8" fill="#fff" stroke="#e7e9ec"/>
 <text x="${x + 16}" y="${y + 27}" font-size="15" font-weight="bold">${xml(label)}</text>
 <text x="${x + 364}" y="${y + 27}" text-anchor="end" font-weight="bold">A ${ba[index]}/25 · B ${bb[index]}/25</text>
 ${rows}`;
@@ -258,14 +265,14 @@ ${rows}`;
 <rect width="${width}" height="${height}" fill="#fff"/>
 <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" fill="none" stroke="#e7e9ec"/>
 <g font-family="DM Sans, Arial, sans-serif" font-size="14" fill="#0b0b0c">
-<text x="32" y="53" font-size="27" font-weight="bold">Domain duel</text>
+<text x="32" y="53" font-size="32" font-weight="bold">Domain duel · Rubric v${data.rv ?? 1}</text>
 <text x="808" y="53" text-anchor="end" fill="#1d4ed8">readyforagents.dev</text>
 ${scores}
 <text x="32" y="208" font-size="17" font-weight="bold">${outcome}</text>
 ${grid}
-<text x="32" y="652" fill="#5b6470">A scanned ${xml(ta.slice(0, 10))} UTC</text>
-<text x="428" y="652" fill="#5b6470">B scanned ${xml(tb.slice(0, 10))} UTC</text>
-<text x="32" y="677" fill="#5b6470">Public signals only. Unevaluable checks earn no points.</text>
+<text x="32" y="${height - 52}" fill="#5b6470">A scanned ${xml(ta.slice(0, 10))} UTC</text>
+<text x="428" y="${height - 52}" fill="#5b6470">B scanned ${xml(tb.slice(0, 10))} UTC</text>
+<text x="32" y="${height - 27}" fill="#5b6470">Public signals only. Unevaluable checks earn no points.</text>
 </g>
 </svg>`;
 }

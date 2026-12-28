@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { compareReports, DUEL_CARD_SIZE, duelPath, type SignalWinner } from "@/lib/duel";
+import { compareReports, duelCardSize, duelPath, type SignalWinner } from "@/lib/duel";
 import { type Check, getScoreBand, SITE_URL } from "@/lib/types";
 import { CopyButton } from "./copy-button";
 import type { DuelResult } from "./duel-client";
@@ -44,7 +44,8 @@ export function DuelView({ result }: { result: DuelResult }) {
   const leading = duel.winner === "a" ? left.domain : right.domain;
   const margin = `${duel.delta} ${duel.delta === 1 ? "point" : "points"}`;
   const path = duelPath(left.domain, right.domain);
-  const markdown = `[![Domain Duel: ${left.domain} ${left.score}/100 vs ${right.domain} ${right.score}/100](${SITE_URL}${cardPath})](${SITE_URL}${path})`;
+  const rubricVersion = left.rubricVersion ?? 1;
+  const markdown = `[![Domain Duel: ${left.domain} ${left.score}/100 vs ${right.domain} ${right.score}/100 · Rubric v${rubricVersion}](${SITE_URL}${cardPath})](${SITE_URL}${path})`;
 
   return (
     <>
@@ -110,8 +111,8 @@ export function DuelView({ result }: { result: DuelResult }) {
             <Image
               className="duel-card-preview"
               src={cardPath}
-              alt={`Domain Duel card for ${left.domain} and ${right.domain}`}
-              {...DUEL_CARD_SIZE}
+              alt={`Domain Duel card for ${left.domain} and ${right.domain} · Rubric v${rubricVersion}`}
+              {...duelCardSize(rubricVersion)}
               unoptimized
             />
           )}
@@ -125,8 +126,9 @@ export function DuelView({ result }: { result: DuelResult }) {
       <section className="duel-comparison" aria-labelledby="duel-comparison">
         <h2 id="duel-comparison">Signal-by-signal comparison</h2>
         <p>
-          Compare points from public HTTPS checks. If either scan could not evaluate a signal, no
-          winner is shown for that signal. Unevaluable checks earn no points in the overall score.
+          Both domains were scored with rubric v{rubricVersion} using public HTTPS checks. If either
+          scan could not evaluate a signal, no winner is shown for that signal. Unevaluable checks
+          earn no points in the overall score.
         </p>
         <div className="duel-blocks">
           {duel.blocks.map((block) => (
