@@ -235,10 +235,11 @@ describe("drafts, sharing and no-database lifecycle", () => {
 
     const longDescReport = {
       ...exampleReport,
-      metadata: { ...exampleReport.metadata, description: "A".repeat(150) },
+      metadata: { ...exampleReport.metadata, description: `${"A".repeat(98)}🚀${"B".repeat(20)}` },
     };
     const longMcpCard = JSON.parse(generateFiles(longDescReport)[3].content);
-    expect(longMcpCard.description.length).toBeLessThanOrEqual(100);
+    expect(Array.from(longMcpCard.description).length).toBeLessThanOrEqual(100);
+    expect(longMcpCard.description.isWellFormed()).toBe(true);
     expect(badgeSvg(100)).toContain("100/100");
     expect(badgeSvg(null)).toContain("not scanned");
   });

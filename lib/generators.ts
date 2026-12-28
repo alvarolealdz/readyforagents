@@ -184,8 +184,11 @@ export function generateFiles(report: Report): GeneratedFile[] {
     2,
   );
   const namespace = report.domain.split(".").reverse().join(".");
+  const descriptionChars = Array.from(description);
   const mcpDescription =
-    description.length > 100 ? `${description.slice(0, 99).trimEnd()}…` : description;
+    descriptionChars.length > 100
+      ? `${descriptionChars.slice(0, 99).join("").trimEnd()}…`
+      : description;
   const mcp = JSON.stringify(
     {
       $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
