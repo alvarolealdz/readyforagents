@@ -3,7 +3,7 @@ export const methodologyChangelog = [
     id: "2026-12-28-weekly-review",
     date: "2026-12-28",
     summary:
-      "Aligned the page with all 17 Rubric v2 checks, clarified static WebMCP detection and how blocked responses are scored, and distinguished the monthly report’s 16 adoption signals from the full score. Cross-checked the Dec 28 Agentic Scout radar: llms.txt v2.1 parser (Dec 21); no new shared pricing.md schema; A2A Python SDK v1.5.0-rc.0 (Dec 22) and draft 1.1 discovery guidance; experimental MCP Server Card hosting in the TypeScript SDK (Dec 23), Inspector 2.21.0 (Dec 26), and Final SEP-2127; the WebMCP draft’s window.toolManager (Dec 24), Confetti’s document.modelContext (Dec 25), and Chromium’s intent targeting M162 (Dec 23); and x402 Go SDK 2.35.0 (Dec 21) and v1/v2 coexistence. No scoring changes or benchmark recalculations.",
+      "Aligned the page with all 17 Rubric v2 checks, clarified static WebMCP detection and how blocked responses are scored, and distinguished the monthly report’s 16 adoption signals from the full score. Cross-checked the Dec 28 Agentic Scout radar: AnswerDotAI’s llms-txt 0.0.8 parser release for the v2.1 proposal (Dec 21); pricing.md remains a publishing convention in the rubric; A2A Python SDK v1.5.0-rc.0 (Dec 22) and draft 1.1 discovery guidance; experimental MCP Server Card hosting in the TypeScript SDK (Dec 23), Inspector 2.21.0 (Dec 26), and Final SEP-2127; the WebMCP draft’s window.toolManager (Dec 24), Confetti’s document.modelContext (Dec 25), and Chromium’s intent targeting M162 (Dec 23); and x402 Go SDK 2.35.0 (Dec 21) and v1/v2 coexistence. No scoring changes or benchmark recalculations.",
   },
   {
     id: "2026-12-28-webmcp-toolmanager",
