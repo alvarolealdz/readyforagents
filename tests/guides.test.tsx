@@ -7,6 +7,7 @@ import PlatformGuidePage, {
   generateStaticParams,
 } from "../app/guides/[platform]/page";
 import GuidesPage, { metadata } from "../app/guides/page";
+import { guideCheckSources } from "../lib/platform-guides";
 import { analyze } from "../lib/scanner/analyze";
 import { attr, elements, scriptText, sitemapLocations, textOf } from "../lib/scanner/parse";
 
@@ -19,7 +20,7 @@ const origin = "https://readyforagents.dev";
 const platforms = [
   ["nextjs", "Next.js", ["nextjs.org"]],
   ["shopify", "Shopify", ["shopify.dev", "help.shopify.com"]],
-  ["wordpress", "WordPress", ["developer.wordpress.org", "httpd.apache.org"]],
+  ["wordpress", "WordPress", ["developer.wordpress.org", "httpd.apache.org", "wordpress.org"]],
   ["cloudflare", "Cloudflare", ["developers.cloudflare.com"]],
 ] as const;
 
@@ -33,6 +34,10 @@ function expectGuideShell(html: string, path: string, title: string) {
   expect(heading && textOf(heading)).toBe(title);
   const form = nodes.find((node) => node.tagName === "form");
   expect(form && textOf(form)).toContain("Check public signals");
+  const rescan = nodes.find((node) => node.tagName === "section" && attr(node, "id") === "re-scan");
+  expect(rescan && textOf(rescan)).toContain(
+    "A scan can reuse a recent result for up to 10 minutes on the same instance.",
+  );
   expect(nodes.some((node) => node.tagName === "input" && attr(node, "name") === "domain")).toBe(
     true,
   );
@@ -99,11 +104,16 @@ describe("platform guides", () => {
           (node) => node.tagName === "a" && parentOf(parentOf(node.parentNode)) === check,
         );
         expect(links.length).toBeGreaterThan(0);
-        for (const link of links) {
-          const url = new URL(attr(link, "href"));
-          expect(url.protocol).toBe("https:");
-          expect(hosts).toContain(url.hostname);
+        const urls = links.map((link) => new URL(attr(link, "href")));
+        const id = attr(check, "id") as keyof typeof guideCheckSources;
+        const common = guideCheckSources[id]?.map(({ url }) => url) ?? [];
+        for (const url of common) {
+          expect(urls.map(({ href }) => href)).toContain(url);
         }
+        expect(urls.every(({ protocol }) => protocol === "https:")).toBe(true);
+        expect(urls.some(({ hostname }) => (hosts as readonly string[]).includes(hostname))).toBe(
+          true,
+        );
       }
     }
   });

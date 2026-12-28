@@ -29,7 +29,7 @@ export const guideChecks = [
         title: "llms.txt",
         points: 8,
         target:
-          "Serve plain text or Markdown with an H1, blockquote summary, H2 and a Markdown list link. A nonempty text file without that structure earns 4 points. If the root file falls short, the scan can try one same-host path ending in /llms.txt linked from the homepage with rel=describedby.",
+          "Serve nonempty plain text or Markdown. For 8 points, include an H1, a blockquote summary, an H2 and a Markdown list link resolving to an HTTP(S) URL. Otherwise a nonempty text file earns 4 points. If the root file does not earn full points, the scanner can try one same-host HTTPS path ending in /llms.txt advertised in the homepage Link header or HTML head with rel=describedby or rel=llms-txt. The llms.txt proposal itself requires only the H1.",
       },
       {
         id: "links",
@@ -55,7 +55,7 @@ export const guideChecks = [
         title: "Pricing in Markdown",
         points: 8,
         target:
-          "Serve nonempty text/markdown or text/plain at /pricing.md, not an HTML page or a not-found message. The fallback is a homepage anchor to a same-host path ending in /pricing (with or without a trailing slash) that returns HTML with price-like text; it earns 4 points.",
+          "For 8 points, serve nonempty text/markdown or text/plain at /pricing.md, not an HTML page or a not-found message. For 4 points, link from the initial homepage HTML to your same-host HTTPS pricing page at a path ending in /pricing, with or without a trailing slash. The scanner follows the first matching link and looks for visible price text such as $15 or 15 USD in a paragraph, list item, level-two or level-three heading, or table cell.",
       },
       {
         id: "html",
@@ -69,7 +69,7 @@ export const guideChecks = [
         title: "Structured data",
         points: 3,
         target:
-          "Include parseable application/ld+json in the initial homepage with an @type object, either by itself or in an array or @graph. Describe the entity that is actually on the page.",
+          "Include a parseable application/ld+json script in the initial homepage HTML with an object containing an @type property, either at the top level or inside an array or @graph. Describe the entity actually on the page.",
       },
     ],
   },
@@ -81,28 +81,28 @@ export const guideChecks = [
         title: "MCP discovery",
         points: 10,
         target:
-          "If you run a remote MCP server, publish a v1 Server Card with the official v1 schema URI, namespaced name, description, version and an SSE or Streamable HTTP remote with a concrete HTTP(S) URL. Publish through the draft AI Catalog or a compatibility path. Legacy MCP cards earn no points; the scan never connects to the server.",
+          "If you run a remote MCP server, publish its v1 Server Card with the official v1 $schema URI, namespaced name, description, version and an SSE or Streamable HTTP remote with a concrete HTTP(S) URL. In the draft AI Catalog, give the entry an identifier and type application/mcp-server-card+json, with either data containing the full card or url pointing to it. Serve the catalog at /.well-known/ai-catalog.json or advertise it on the homepage with rel=ai-catalog. The scanner also tries compatibility paths such as /.well-known/mcp/server-card.json. Legacy card formats earn no points, and the scanner never connects to the server.",
       },
       {
         id: "a2a",
         title: "A2A agent card",
         points: 8,
         target:
-          "Publish a real A2A 1.0 card with name, description, version, a capabilities object, nonempty default input/output mode lists and skills with IDs, names, descriptions and tags arrays. At least one supported interface must declare protocolVersion 1.0 and JSONRPC or HTTP+JSON over HTTPS, or GRPC with host:port. A card with name, description, a skills array and a nonempty URL or supportedInterfaces list can earn 4 points. The scan does not contact the agent.",
+          'Publish a real A2A 1.0 card at /.well-known/agent-card.json or use a draft AI Catalog entry with an identifier, type application/a2a-agent-card+json and either inline data or a url pointing to the card. For 8 points, provide a name, description, version, capabilities object, nonempty defaultInputModes and defaultOutputModes lists, and at least one skill with an ID, name, description and tags array. At least one supported interface must declare protocolVersion "1.0" and use JSONRPC or HTTP+JSON with an HTTPS URL, or GRPC with a host:port address. A recognizable card with a name, description, skills array and either a nonempty URL or a nonempty supportedInterfaces list can earn 4 points. The scanner does not contact the agent.',
       },
       {
         id: "api",
         title: "API catalog / OpenAPI",
         points: 4,
         target:
-          "Publish JSON with a nonempty linkset at /.well-known/api-catalog, or advertise same-host HTTPS JSON describing an API with a homepage rel=service-desc link. The description needs openapi (a string) or swagger (2.0) and a paths value. YAML alone is not parsed.",
+          "Publish JSON with a nonempty linkset array at /.well-known/api-catalog, or link to same-host HTTPS API description JSON on the homepage with rel=service-desc. The scanner uses the first matching HTTP Link header declaration, or the first matching HTML link if there is no header match. The JSON must include an openapi string or the swagger string 2.0, and a truthy paths value. The scanner does not parse YAML or validate the full API description.",
       },
       {
         id: "webmcp",
         title: "WebMCP",
         points: 3,
         target:
-          "For a real browser tool, put a form with nonempty toolname and tooldescription attributes in the initial homepage, or register through document.modelContext or navigator.modelContext in an inline homepage script. This draft check only sees markup or script references, not external bundles, live registration or tool behavior.",
+          "For a working browser tool, render a form with nonempty toolname and tooldescription attributes in the initial homepage HTML. The scanner also recognizes document.modelContext or navigator.modelContext references in inline homepage JavaScript. The current WebMCP draft registers tools through window.toolManager; that API alone is not detected. The scanner does not run scripts, load bundles or verify that a tool works.",
       },
     ],
   },
@@ -143,6 +143,62 @@ export const guideChecks = [
 
 type CheckId = (typeof guideChecks)[number]["checks"][number]["id"];
 type Doc = { title: string; url: string };
+const aiCatalogDoc = { title: "AI Catalog draft", url: "https://ai-catalog.io/spec/" };
+
+export const guideCheckSources: Partial<Record<CheckId, readonly Doc[]>> = {
+  llms: [{ title: "llms.txt proposal", url: "https://llmstxt.org/" }],
+  pricing: [{ title: "Published pricing.md example", url: "https://resend.com/pricing.md" }],
+  schema: [
+    {
+      title: "JSON-LD 1.1: specifying the type",
+      url: "https://www.w3.org/TR/json-ld11/#specifying-the-type",
+    },
+  ],
+  mcp: [
+    {
+      title: "MCP Server Card discovery draft",
+      url: "https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md",
+    },
+    {
+      title: "MCP Server Card v1 schema",
+      url: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+    },
+    {
+      title: "MCP Server Card schema source",
+      url: "https://github.com/modelcontextprotocol/ext-server-card/blob/main/schema.json",
+    },
+    aiCatalogDoc,
+  ],
+  a2a: [
+    { title: "A2A 1.0 Agent Card", url: "https://a2a-protocol.org/v1.0.0/specification/" },
+    aiCatalogDoc,
+  ],
+  api: [
+    { title: "RFC 9727 §4", url: "https://www.rfc-editor.org/rfc/rfc9727.html#section-4" },
+    { title: "OpenAPI specification", url: "https://spec.openapis.org/oas/latest.html" },
+  ],
+  webmcp: [
+    {
+      title: "WebMCP Community Group draft: ToolManager",
+      url: "https://webmachinelearning.github.io/webmcp/#toolmanager-interface",
+    },
+    {
+      title: "Chrome WebMCP API updates",
+      url: "https://developer.chrome.com/docs/ai/webmcp/updates",
+    },
+    {
+      title: "WebMCP declarative attributes",
+      url: "https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md",
+    },
+  ],
+  payments: [
+    {
+      title: "x402 v2",
+      url: "https://github.com/x402-foundation/x402/blob/main/specs/x402-specification-v2.md",
+    },
+  ],
+};
+
 type Guide = {
   name: string;
   summary: string;
@@ -167,6 +223,11 @@ export const platformGuides = {
         title: "robots.txt convention",
         url: `${nextDocs}/api-reference/file-conventions/metadata/robots`,
       },
+      robotsVersion: {
+        title: "Next.js robots.txt version history",
+        url: `${nextDocs}/api-reference/file-conventions/metadata/robots#version-history`,
+      },
+      signals: { title: "Content Signals", url: "https://contentsignals.org/" },
       sitemap: {
         title: "Sitemap convention",
         url: `${nextDocs}/api-reference/file-conventions/metadata/sitemap`,
@@ -184,8 +245,8 @@ export const platformGuides = {
     },
     steps: {
       robots: {
-        text: "Use app/robots.txt with a literal Content-Signal line, or generate it with app/robots.ts. If your Next.js version supports rules.other, put Content-Signal there in the relevant user-agent group. Use one robots route, not both, and inspect the rendered file.",
-        docs: ["robots"],
+        text: "Use app/robots.txt with a literal Content-Signal line, or generate it with app/robots.ts. In Next.js 16.3 or later, put Content-Signal in the other field of the relevant user-agent rule. Use one robots route, not both, and inspect the rendered file.",
+        docs: ["robots", "robotsVersion", "signals"],
       },
       sitemap: {
         text: "Create app/sitemap.ts to generate entries from your content, or check in app/sitemap.xml. Verify /sitemap.xml on the deployed host.",
@@ -303,6 +364,11 @@ export default config;`,
         title: "Shopify secure connections",
         url: `${shopifyHelp}/domains/managing-domains/secure-connections`,
       },
+      hsts: {
+        title: "Shopify HSTS",
+        url: `${shopifyHelp}/domains/managing-domain-ownership/transferring-shopify-domains#http-strict-transport-security-hsts`,
+      },
+      pages: { title: "Shopify pages", url: `${shopifyHelp}/online-store/add-edit-pages` },
       dns: {
         title: "Shopify’s Cloudflare DNS guidance",
         url: `${shopifyHelp}/domains/add-a-domain/connecting-domains/connecting-to-cloudflare`,
@@ -334,8 +400,8 @@ export default config;`,
         docs: ["theme", "proxy", "headless"],
       },
       pricing: {
-        text: "For the native storefront, link from the homepage to a real pricing page ending in /pricing, for example /pages/pricing, with visible prices in its HTML. Full points require serving /pricing.md from routing you control; the app-proxy prefix does not count.",
-        docs: ["theme", "sections", "proxy", "headless"],
+        text: "For a native storefront, link from the homepage to a public page such as /pages/pricing and put real pricing in a paragraph or list item in the page content. This can earn 4 points. An app-proxy child path is not a substitute for the /pricing.md probe.",
+        docs: ["pages", "theme", "sections", "proxy", "headless"],
       },
       html: {
         text: "Put store and product explanations in Liquid homepage sections, not only in widgets injected by scripts. Verify the public homepage returns content without a storefront password prompt.",
@@ -346,7 +412,7 @@ export default config;`,
         docs: ["schema", "theme"],
       },
       mcp: {
-        text: "If you operate a remote MCP server, serve the draft AI Catalog from an app-proxy child route and advertise it with rel=ai-catalog in the theme head. Include the actual remote server’s v1 card or an entry linking to it.",
+        text: "If you operate a remote MCP server, serve the draft AI Catalog as JSON from an app-proxy child route and advertise it with rel=ai-catalog in the theme head. Give the real v1 Server Card its own MCP entry, inline or linked.",
         docs: ["proxy", "theme"],
       },
       a2a: {
@@ -362,8 +428,8 @@ export default config;`,
         docs: ["sections", "theme"],
       },
       https: {
-        text: "Wait for Shopify to provision TLS on the connected store domain and verify the live HSTS header. HSTS is a response setting, not a Liquid tag. Do not proxy Shopify records merely to add that header.",
-        docs: ["tls", "dns"],
+        text: "Wait for Shopify to provision TLS on the connected store domain, then verify Strict-Transport-Security in the public response. Shopify enables HSTS on its storefronts; it is not a Liquid setting. Leave Cloudflare DNS records that point to Shopify set to DNS only.",
+        docs: ["tls", "hsts", "dns"],
       },
       oauth: {
         text: "A Shopify app’s own OAuth endpoints do not advertise OAuth at the scanned storefront host. If you run OAuth there, use a storefront whose routing you control for the exact discovery path; a prefixed app proxy does not replace it.",
@@ -397,8 +463,17 @@ export default config;`,
         url: `${wordpressDocs}/reference/hooks/robots_txt/`,
       },
       sitemap: {
-        title: "WordPress core sitemaps",
-        url: `${wordpressDocs}/reference/classes/wp_sitemaps/`,
+        title: "WordPress core sitemap URL",
+        url: `${wordpressDocs}/reference/classes/wp_sitemaps_index/get_index_url/`,
+      },
+      sitemapRewrite: {
+        title: "WordPress permalink rewrites",
+        url: `${wordpressDocs}/reference/classes/wp_rewrite/rewrite_rules/`,
+      },
+      signals: { title: "Content Signals", url: "https://contentsignals.org/" },
+      paragraph: {
+        title: "WordPress Paragraph block",
+        url: "https://wordpress.org/documentation/article/paragraph-block/",
       },
       head: { title: "WordPress wp_head hook", url: `${wordpressDocs}/reference/hooks/wp_head/` },
       files: {
@@ -432,12 +507,12 @@ export default config;`,
     },
     steps: {
       robots: {
-        text: "Edit the physical robots.txt if your host serves one. Otherwise use the robots_txt filter in a site plugin, preserving the core or SEO plugin’s sitemap and exclusions. Check the final text rather than assuming which source served it.",
-        docs: ["robots", "files"],
+        text: "If your host serves a physical /robots.txt, edit that file. If WordPress serves the public /robots.txt, use the robots_txt filter in a site plugin and preserve the sitemap and exclusions. If neither serves the root URL, configure it at the host. Add your Content-Signal preference to the response you actually serve.",
+        docs: ["robots", "files", "signals"],
       },
       sitemap: {
-        text: "Use core’s /wp-sitemap.xml when enabled, or your SEO plugin’s working XML index. Ensure the first Sitemap line in robots.txt names that public same-host HTTPS URL.",
-        docs: ["sitemap", "robots"],
+        text: "Use the public URL for your core or SEO plugin sitemap index. WordPress core uses /wp-sitemap.xml with pretty permalinks and /?sitemap=index with plain permalinks, relative to the site's home URL. If /sitemap.xml does not serve the index, make the first Sitemap line in /robots.txt point to the working same-host HTTPS URL.",
+        docs: ["sitemap", "sitemapRewrite", "robots"],
       },
       llms: {
         text: "Put llms.txt in the document root, not in the Media Library. If your host does not serve it directly, route it explicitly and return plain text before theme rendering.",
@@ -452,8 +527,8 @@ export default config;`,
         docs: ["files", "rewrite", "redirect"],
       },
       pricing: {
-        text: "Place pricing.md alongside your root Markdown file. If you cannot publish it, make a public /pricing page with prices in the page content and link it from the homepage.",
-        docs: ["files", "templates"],
+        text: "Publish pricing.md in the public document root. If your host cannot serve it there, link from the homepage to a public page at /pricing and put real prices in a Paragraph block or List block.",
+        docs: ["files", "paragraph", "templates"],
       },
       html: {
         text: "Use a front-page block or theme template to render the actual site description in the initial body. Check the generated HTML instead of relying on a script-driven widget.",
@@ -464,7 +539,7 @@ export default config;`,
         docs: ["head", "json"],
       },
       mcp: {
-        text: "Host the draft AI Catalog in the document root’s .well-known directory or advertise it with rel=ai-catalog via wp_head. Point it to your real remote Server Card or include the card inline.",
+        text: "Host the draft AI Catalog in the document root’s .well-known directory or advertise it with rel=ai-catalog via wp_head. Give your real v1 Server Card its own MCP entry, inline or linked.",
         docs: ["files", "head"],
       },
       a2a: {
@@ -522,6 +597,10 @@ export default config;`,
         title: "Worker and asset routing order",
         url: `${cloudflareDocs}/workers/static-assets/routing/worker-script/`,
       },
+      markdown: {
+        title: "Cloudflare Markdown for Agents",
+        url: `${cloudflareDocs}/fundamentals/reference/markdown-for-agents/`,
+      },
       response: {
         title: "Workers Response API",
         url: `${cloudflareDocs}/workers/runtime-apis/response/`,
@@ -541,6 +620,10 @@ export default config;`,
       crawl: {
         title: "AI Crawl Control crawler actions",
         url: `${cloudflareDocs}/ai-crawl-control/features/manage-ai-crawlers/`,
+      },
+      payPerCrawl: {
+        title: "Cloudflare Pay Per Crawl responses",
+        url: `${cloudflareDocs}/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-ai-owner/crawl-pages/`,
       },
       bots: {
         title: "Cloudflare Bot Fight Mode",
@@ -573,8 +656,8 @@ export default config;`,
         docs: ["headers", "rewriter"],
       },
       markdown: {
-        text: "Serve a public /index.md from your origin or a Worker that returns the correct content type, as shown below. If you rely on a Worker to override a matching static asset, configure the Worker to run first for that path.",
-        docs: ["routing", "order", "response"],
+        text: "If Markdown for Agents is enabled, request the homepage with Accept: text/markdown and check that the result meets the scanner’s requirements below. If it does not, serve /index.md at the origin or from a Worker with the correct Content-Type. To replace a matching Worker static asset, configure assets.run_worker_first for that path.",
+        docs: ["markdown", "routing", "order", "response"],
       },
       pricing: {
         text: "Serve /pricing.md as an asset or an exact Worker response with an explicit Markdown MIME type. Keep the text in sync with real pricing rather than deriving it from a browser-only widget.",
@@ -589,7 +672,7 @@ export default config;`,
         docs: ["assets", "rewriter"],
       },
       mcp: {
-        text: "Serve the real v1 Server Card through /.well-known/ai-catalog.json or advertise that draft catalog with a homepage Link header. A Worker can publish the JSON without being the MCP backend.",
+        text: "Publish a draft AI Catalog with an MCP entry for your real v1 Server Card at /.well-known/ai-catalog.json, or advertise the catalog with a homepage Link header. A Worker can publish the JSON without being the MCP backend.",
         docs: ["response", "headers"],
       },
       a2a: {
@@ -617,14 +700,14 @@ export default config;`,
         docs: ["routing", "response"],
       },
       payments: {
-        text: "For a real x402 service, keep its 402 status and PAYMENT-REQUIRED header intact when proxying an observed request. Do not replace it with a JSON-only discovery file or count AI crawler charging as a successful x402 probe without inspecting the response.",
-        docs: ["routing", "response", "crawl"],
+        text: "If you already offer x402, preserve the origin’s 402 status and PAYMENT-REQUIRED header on the requests the scanner samples. JSON discovery metadata alone does not score. Cloudflare Pay Per Crawl documents a separate 402 response with crawler-price; that response does not by itself satisfy x402.",
+        docs: ["routing", "response", "payPerCrawl"],
       },
     },
     snippet: {
       title: "Serve a clean Markdown twin from a Worker",
       context:
-        "For an existing proxied origin, configure a Worker route for /index.md on your hostname. Replace the example copy with your homepage summary. The Worker forwards other requests if it is attached to a wider origin route.",
+        "For an existing proxied origin, attach this Worker to your-hostname/index.md and replace the example text with your homepage summary. If you attach it to a wider origin route, fetch(request) passes other requests through to the origin. For a Worker-hosted static site, use your existing asset binding for other paths instead.",
       code: `export default {
   fetch(request) {
     if (request.method === "GET" && new URL(request.url).pathname === "/index.md") {

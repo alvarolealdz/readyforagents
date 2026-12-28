@@ -33,7 +33,11 @@ export function GuideRescan() {
   return (
     <section id="re-scan" aria-labelledby="rescan-heading" className={styles.guideSection}>
       <h2 id="rescan-heading">Re-scan your site</h2>
-      <p>Once your changes are public, enter your domain to see what the scanner detects.</p>
+      <p>
+        Once your changes are public, enter your domain. A scan can reuse a recent result for up to
+        10 minutes on the same instance. If the report says it reused a result, wait for the
+        cooldown before checking again.
+      </p>
       <ScanForm />
     </section>
   );

@@ -2,7 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
 import { standardMetadata } from "@/components/standard-landing";
-import { guideChecks, guideVerified, isPlatformSlug, platformGuides } from "@/lib/platform-guides";
+import {
+  guideCheckSources,
+  guideChecks,
+  guideVerified,
+  isPlatformSlug,
+  platformGuides,
+} from "@/lib/platform-guides";
 import { GuideRescan, GuideSchema } from "../guide-layout";
 import styles from "../guides.module.css";
 
@@ -74,6 +80,10 @@ export default async function PlatformGuidePage({ params }: Props) {
           <ul className={styles.checks}>
             {checks.map(({ id, title, points, target }) => {
               const step = guide.steps[id];
+              const sources = [
+                ...(guideCheckSources[id] ?? []),
+                ...step.docs.map((key) => docs[key]),
+              ];
               return (
                 <li key={id} id={id}>
                   <div className={styles.checkTitle}>
@@ -85,9 +95,9 @@ export default async function PlatformGuidePage({ params }: Props) {
                     <strong>What scores:</strong> {target}
                   </p>
                   <ul aria-label={`${title} documentation`} className={styles.sources}>
-                    {step.docs.map((key) => (
-                      <li key={key}>
-                        <a href={docs[key].url}>{docs[key].title}</a>
+                    {sources.map(({ title, url }) => (
+                      <li key={url}>
+                        <a href={url}>{title}</a>
                       </li>
                     ))}
                   </ul>
