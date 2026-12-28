@@ -396,6 +396,17 @@ describe("drafts, sharing and no-database lifecycle", () => {
       "- OAuth discovery: https://example.com/.well-known/oauth-protected-resource, https://example.com/.well-known/oauth-authorization-server",
     );
   });
+  it("checks homepage headers after redirects", () => {
+    const observations = exampleObservations();
+    observations.home = { ...observations.home, headers: {}, body: "" };
+    observations.markdown = { ...observations.markdown, headers: {} };
+    const prompt = buildAgentFixPrompt(analyze("example.com", observations)) ?? "";
+    const headerChecks = prompt
+      .split("\n")
+      .filter((line) => line.startsWith("curl -sSI") && !line.includes("<paid-path>"));
+    expect(headerChecks).toHaveLength(3);
+    for (const line of headerChecks) expect(line).toContain("-w '%{url_effective}'");
+  });
   it("preserves a dated badge across cache loss and rejects wrong domains and expired badges", () => {
     const badge = badgeToken(exampleReport);
     expect(readBadgeToken(badge, "example.com", Date.parse(exampleReport.scannedAt))).toBe(

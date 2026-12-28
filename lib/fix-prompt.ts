@@ -11,6 +11,10 @@ type Playbook = {
 
 const get = (url: string) => `curl -sSL -D - ${url}`;
 
+// Headers of the page the redirects end on, which is what the scanner reads.
+const head = (url: string, options = "") =>
+  `curl -sSI ${options}"$(curl -sSL ${options}-o /dev/null -w '%{url_effective}' ${url})"`;
+
 const PLAYBOOKS: Record<string, Playbook> = {
   robots: {
     pass: [
@@ -61,7 +65,7 @@ const PLAYBOOKS: Record<string, Playbook> = {
     starter: () =>
       `<link rel="describedby" href="/llms.txt">\n<!-- or as a response header -->\nLink: </llms.txt>; rel="describedby"`,
     verify: (origin) => [
-      `curl -sSI ${origin}/ | grep -i '^link:'`,
+      `${head(`${origin}/`)} | grep -i '^link:'`,
       `curl -sSL ${origin}/ | grep -ioE '<link[^>]+rel="(describedby|alternate|api-catalog)"[^>]*>'`,
     ],
   },
@@ -79,7 +83,7 @@ const PLAYBOOKS: Record<string, Playbook> = {
       "HTTP/1.1 200 OK\nContent-Type: text/markdown; charset=utf-8\nVary: Accept\n\n# <Product name>\n\n<Same facts as the HTML homepage, with links to key pages.>",
     verify: (origin) => [
       `curl -sSL -D - -H 'Accept: text/markdown' ${origin}/`,
-      `curl -sSI -H 'Accept: text/html' ${origin}/ | grep -iE '^(content-type|vary):'`,
+      `${head(`${origin}/`, "-H 'Accept: text/html' ")} | grep -iE '^(content-type|vary):'`,
     ],
   },
   pricing: {
@@ -194,7 +198,7 @@ const PLAYBOOKS: Record<string, Playbook> = {
       "Start with a short max-age if subdomains or certificates are uncertain. Do not add includeSubDomains or preload without the owner's approval; both are hard to undo.",
     ],
     starter: () => "Strict-Transport-Security: max-age=31536000",
-    verify: (origin) => [`curl -sSI ${origin}/ | grep -i '^strict-transport-security:'`],
+    verify: (origin) => [`${head(`${origin}/`)} | grep -i '^strict-transport-security:'`],
   },
   oauth: {
     optional: "you operate an OAuth-protected API or an authorization server",
