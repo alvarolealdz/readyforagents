@@ -7,7 +7,7 @@ import { publicAlternates } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Domain Duel: Compare public agent signals",
   description:
-    "Compare two domains side by side across 16 public agent signals and share the result.",
+    "Compare two domains side by side across four blocks of public agent signals and share the result.",
   alternates: publicAlternates("/duel"),
 };
 
@@ -35,7 +35,7 @@ export default function DuelPage() {
       <section className="duel-explainer">
         <h2>What the duel compares</h2>
         <p>
-          Two public HTTPS scans check 16 signals across four blocks: Discovery, Content for agents,
+          Two public HTTPS scans check the same four blocks: Discovery, Content for agents,
           Protocols / Tools, and Trust / Payments. Compare the points each domain earned, then
           download a dated card to share.
         </p>

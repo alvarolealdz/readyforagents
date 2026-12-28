@@ -56,19 +56,6 @@ export function StandardLanding({
           inLanguage: "en",
         }}
       />
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "SoftwareApplication",
-          name: title,
-          description,
-          url: `https://readyforagents.dev${path}`,
-          inLanguage: "en",
-          applicationCategory: "DeveloperApplication",
-          operatingSystem: "Any",
-          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        }}
-      />
       <Faq questions={[...questions, freeQuestion]} />
     </article>
   );

@@ -9,6 +9,7 @@ import AiCatalogSoft404Post, {
 } from "../app/blog/ai-catalog-ard-soft-404s/page";
 import BlogPage, { metadata as blog } from "../app/blog/page";
 import McpServerCardPost, { metadata as mcpPost } from "../app/blog/publish-mcp-server-card/page";
+import DuelPage, { metadata as duel } from "../app/duel/page";
 import ExamplePage, { metadata as example } from "../app/example/page";
 import LlmsTxtPage, { metadata as llmsTxt } from "../app/llms-txt/page";
 import McpServerCardPage, { metadata as mcpServerCard } from "../app/mcp-server-card/page";
@@ -505,14 +506,17 @@ describe("structured data", () => {
   it.each([
     ["/", Home] as const,
     ...cases.map(([path, , Page]) => [path, Page] as const),
-  ])("%s declares a free application and only visible questions", (path, Page) => {
+  ])("%s marks up only visible questions and declares an app only on the homepage", (path, Page) => {
     const nodes = elements(renderToStaticMarkup(<Page />));
     const data = nodes
       .filter((node) => attr(node, "type") === "application/ld+json")
       .map((node) => JSON.parse(scriptText(node)));
     const application = data.find((item) => item["@type"] === "SoftwareApplication");
-    expect(application).toMatchObject({ offers: { price: "0" } });
-    expect(application.url).toBe(path === "/" ? origin : origin + path);
+    if (path === "/") {
+      expect(application).toMatchObject({ url: origin, offers: { price: "0" } });
+    } else {
+      expect(application).toBeUndefined();
+    }
     const questions = data.find((item) => item["@type"] === "FAQPage").mainEntity;
     expect(questions.map((q: { name: string }) => q.name)).toEqual(
       nodes
@@ -524,6 +528,14 @@ describe("structured data", () => {
     for (const { acceptedAnswer } of questions) {
       expect(paragraphs).toContain(acceptedAnswer.text);
     }
+  });
+
+  it("describes the duel by its four blocks without a signal count", () => {
+    const nodes = elements(renderToStaticMarkup(<DuelPage />));
+    const copy = [duel.description, ...nodes.filter((node) => node.tagName === "p").map(textOf)];
+    expect(duel.description).toContain("four blocks of public agent signals");
+    expect(copy.join(" ")).toContain("check the same four blocks");
+    expect(copy.join(" ")).not.toMatch(/\d+ (public agent )?signals/);
   });
 
   it.each([
