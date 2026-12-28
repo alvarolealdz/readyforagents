@@ -6,6 +6,7 @@ import { buildAgentFixPrompt } from "@/lib/generators";
 import { blockScore, getScoreBand, type Report, SCORE_BANDS, SITE_URL } from "@/lib/types";
 import { CopyButton } from "./copy-button";
 import { EvidenceLink } from "./evidence-link";
+import { FixPromptCopyButton, FixPromptDisclosure, FixPromptProvider } from "./fix-prompt-control";
 import { Generator } from "./generator";
 import { ReportTracker } from "./report-tracker";
 import { ScanForm } from "./scan-form";
@@ -56,40 +57,35 @@ export function ReportView({
           report and editor. <Link href="/">Check your own domain →</Link>
         </div>
       )}
-      <div className="report-top">
-        <div>
-          <Link href="/" className="back-link">
-            ← Check another site
-          </Link>
-          <h1
-            ref={headingRef}
-            tabIndex={headingRef ? -1 : undefined}
-            aria-describedby={headingRef ? "report-availability" : undefined}
-          >
-            {report.domain}
-          </h1>
-          <p className="report-date">
-            {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Rubric v1
-          </p>
-        </div>
-        <div className="button-row">
-          {fixPrompt && (
-            <CopyButton
-              text={fixPrompt}
-              copiedLabel="Copied prompt"
-              className="button button-primary"
+      <FixPromptProvider prompt={fixPrompt}>
+        <div className="report-top">
+          <div>
+            <Link href="/" className="back-link">
+              ← Check another site
+            </Link>
+            <h1
+              ref={headingRef}
+              tabIndex={headingRef ? -1 : undefined}
+              aria-describedby={headingRef ? "report-availability" : undefined}
             >
-              Fix with your coding agent
-            </CopyButton>
-          )}
-          {!demo && (
-            <>
-              <CopyButton text={reportUrl}>Share report</CopyButton>
-              <ScanForm domain={report.domain} nextScanAt={report.nextScanAt} />
-            </>
-          )}
+              {report.domain}
+            </h1>
+            <p className="report-date">
+              {demo ? "Example data" : `Checked ${timestamp}`} <span>·</span> Rubric v1
+            </p>
+          </div>
+          <div className="button-row">
+            {fixPrompt && <FixPromptCopyButton />}
+            {!demo && (
+              <>
+                <CopyButton text={reportUrl}>Share report</CopyButton>
+                <ScanForm domain={report.domain} nextScanAt={report.nextScanAt} />
+              </>
+            )}
+          </div>
         </div>
-      </div>
+        {fixPrompt && <FixPromptDisclosure />}
+      </FixPromptProvider>
       <section className="score-panel" aria-labelledby="score-title">
         <div className={`score-summary score-summary-${band.id}`}>
           <h2 className="score-title" id="score-title">

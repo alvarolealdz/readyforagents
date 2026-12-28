@@ -69,16 +69,19 @@ describe("scan flow accessibility", () => {
     expect(sample?.attrs.some(({ name }) => name === "tabindex")).toBe(false);
   });
 
-  it("renders the coding-agent fix button and mcp.json draft on reports with failed checks", () => {
+  it("renders the coding-agent fix prompt controls and mcp.json draft on reports with failed checks", () => {
     const html = renderToStaticMarkup(<ReportView report={exampleReport} />);
     const buttons = elements(html)
       .filter((node) => node.tagName === "button")
       .map((node) => textOf(node));
-    expect(buttons).toContain("Fix with your coding agent");
+    expect(buttons).toContain("Copy fix prompt");
+    expect(html).toContain("View fix prompt");
+    expect(html).toContain("Fix prompt");
     expect(html).toContain("<code>mcp.json</code>");
 
     const demoHtml = renderToStaticMarkup(<ReportView report={exampleReport} demo />);
-    expect(demoHtml).toContain("Fix with your coding agent");
+    expect(demoHtml).toContain("Copy fix prompt");
+    expect(demoHtml).toContain("View fix prompt");
 
     const passingReport = {
       ...exampleReport,
@@ -89,6 +92,7 @@ describe("scan flow accessibility", () => {
       })),
     };
     const passingHtml = renderToStaticMarkup(<ReportView report={passingReport} />);
-    expect(passingHtml).not.toContain("Fix with your coding agent");
+    expect(passingHtml).not.toContain("Copy fix prompt");
+    expect(passingHtml).not.toContain("View fix prompt");
   });
 });

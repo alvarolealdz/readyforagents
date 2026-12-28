@@ -224,6 +224,7 @@ describe("drafts, sharing and no-database lifecycle", () => {
     expect(files[2].content).toContain("REPLACE-WITH-REAL-A2A-ENDPOINT");
     expect(JSON.parse(files[2].content).supportedInterfaces).toHaveLength(1);
     expect(files[3].path).toBe("/.well-known/mcp.json");
+    expect(files[3].pathLabel).toBe("Example URL:");
     const mcpCard = JSON.parse(files[3].content);
     expect(mcpCard.name).toBe("com.example/replace-with-server-name");
     expect(mcpCard.remotes).toEqual([
@@ -232,6 +233,7 @@ describe("drafts, sharing and no-database lifecycle", () => {
     expect(validServerCard(mcpCard)).toBe(true);
     expect(mcpCard.description.length).toBeLessThanOrEqual(100);
     expect(files[3].warning).toContain("/.well-known/ai-catalog.json");
+    expect(files[3].warning).toContain("Experimental MCP Server Card draft.");
 
     const longDescReport = {
       ...exampleReport,
@@ -240,6 +242,14 @@ describe("drafts, sharing and no-database lifecycle", () => {
     const longMcpCard = JSON.parse(generateFiles(longDescReport)[3].content);
     expect(Array.from(longMcpCard.description).length).toBeLessThanOrEqual(100);
     expect(longMcpCard.description.isWellFormed()).toBe(true);
+
+    const longHost = `${"a".repeat(60)}.${"b".repeat(60)}.${"c".repeat(60)}.example.com`;
+    const longHostMcpCard = JSON.parse(
+      generateFiles({ ...exampleReport, domain: longHost, origin: `https://${longHost}` })[3]
+        .content,
+    );
+    expect(longHostMcpCard.name.length).toBeLessThanOrEqual(200);
+    expect(longHostMcpCard.name).toBe("com.example/replace-with-server-name");
     expect(badgeSvg(100)).toContain("100/100");
     expect(badgeSvg(null)).toContain("not scanned");
   });

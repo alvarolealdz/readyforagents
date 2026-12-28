@@ -1,6 +1,12 @@
 import { type Report, SITE_URL } from "./types";
 
-export type GeneratedFile = { name: string; path: string; content: string; warning: string };
+export type GeneratedFile = {
+  name: string;
+  path: string;
+  pathLabel?: string;
+  content: string;
+  warning: string;
+};
 const line = (text: string) =>
   text
     .replace(/[\r\n]+/g, " ")
@@ -36,7 +42,7 @@ const CHECK_TARGETS: Record<string, { target: string; optional?: string }> = {
   },
   mcp: {
     target:
-      "/.well-known/mcp.json (v1 remote Server Card) linked from /.well-known/ai-catalog.json, or /.well-known/mcp/server-card.json",
+      "Experimental remote MCP Server Card at the Streamable HTTP endpoint plus /server-card (or another unreserved URL); advertise its URL in /.well-known/ai-catalog.json with type application/mcp-server-card+json.",
     optional: "Skip if this site does not operate a remote MCP server.",
   },
   a2a: {
@@ -184,6 +190,9 @@ export function generateFiles(report: Report): GeneratedFile[] {
     2,
   );
   const namespace = report.domain.split(".").reverse().join(".");
+  const candidateName = `${namespace}/replace-with-server-name`;
+  const mcpName =
+    candidateName.length <= 200 ? candidateName : "com.example/replace-with-server-name";
   const descriptionChars = Array.from(description);
   const mcpDescription =
     descriptionChars.length > 100
@@ -192,7 +201,7 @@ export function generateFiles(report: Report): GeneratedFile[] {
   const mcp = JSON.stringify(
     {
       $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
-      name: `${namespace}/replace-with-server-name`,
+      name: mcpName,
       description: mcpDescription,
       version: "TODO: actual server release version",
       remotes: [
@@ -230,9 +239,10 @@ export function generateFiles(report: Report): GeneratedFile[] {
     {
       name: "mcp.json",
       path: "/.well-known/mcp.json",
+      pathLabel: "Example URL:",
       content: `${mcp}\n`,
       warning:
-        "Only publish if you operate a remote MCP server. Replace the server name, version and remote endpoint placeholders, and confirm the transport type (streamable-http or sse) against your running server. Link this URL from /.well-known/ai-catalog.json so AI Catalog clients and Ready for Agents can discover it (serving it directly at /.well-known/mcp/server-card.json is only a Ready for Agents compatibility fallback and does not advertise it to AI Catalog clients). This draft does not create a server.",
+        "Experimental MCP Server Card draft. Publish only if you operate a remote MCP server. Replace the server name, version and endpoint placeholders and confirm the transport (streamable-http or sse). The draft recommends serving the card at your Streamable HTTP endpoint plus /server-card; /.well-known/mcp.json is only an example URL. Advertise the URL in /.well-known/ai-catalog.json with an identifier and type application/mcp-server-card+json. Serve the card with that media type. This file does not create a server.",
     },
   ];
 }

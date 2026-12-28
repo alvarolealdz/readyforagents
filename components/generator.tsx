@@ -105,7 +105,7 @@ export function Generator({ report }: { report: Report }) {
           />
           <div className="editor-footer">
             <span>
-              Publish at <code>{file.path}</code>
+              {file.pathLabel ?? "Publish at"} <code>{file.path}</code>
             </span>
             <div className="button-row">
               <CopyButton text={file.content}>Copy file</CopyButton>
