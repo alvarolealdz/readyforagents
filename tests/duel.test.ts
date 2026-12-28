@@ -37,13 +37,13 @@ function comparisonFixture() {
 }
 
 describe("compareReports", () => {
-  it("compares overall, block and signal points while distinguishing mutual non-evaluation", () => {
+  it("compares overall, block and signal points while excluding one- or two-sided non-evaluation", () => {
     const { a, b } = comparisonFixture();
     const duel = compareReports(a, b);
     expect(duel).toMatchObject({
       winner: "a",
       delta: 3,
-      signalCounts: { a: 1, b: 1, tie: 13, notEvaluable: 1 },
+      signalCounts: { a: 1, b: 1, tie: 12, notEvaluable: 2 },
     });
     expect(compareReports(b, a)).toMatchObject({ winner: "b", delta: 3 });
     expect(duel.blocks).toHaveLength(4);
@@ -62,8 +62,25 @@ describe("compareReports", () => {
         },
         { id: "sitemap", winner: "b" },
         { id: "llms", winner: "not-evaluable" },
-        { id: "links", winner: "tie" },
+        { id: "links", winner: "not-evaluable" },
       ],
+    });
+  });
+
+  it("keeps positive points in the score without awarding a signal against a non-evaluable side", () => {
+    const { a, b } = comparisonFixture();
+    b.blocks[0].checks[0].status = "not-evaluable";
+    const duel = compareReports(a, b);
+    expect(duel).toMatchObject({
+      winner: "a",
+      signalCounts: { a: 0, b: 1, tie: 12, notEvaluable: 3 },
+    });
+    expect(duel.blocks[0]).toMatchObject({ scoreA: 8, scoreB: 5 });
+    expect(duel.blocks[0].signals[0]).toMatchObject({
+      id: "robots",
+      a: { points: 8, status: "pass" },
+      b: { points: 0, status: "not-evaluable" },
+      winner: "not-evaluable",
     });
   });
 
@@ -86,19 +103,49 @@ describe("compareReports", () => {
 });
 
 describe("signed duel cards", () => {
-  it("round-trips both scores, block scores, and sixteen rubric outcomes", () => {
+  it("round-trips both scores, scan timestamps, block scores, statuses and sixteen rubric outcomes", () => {
     const { a, b } = comparisonFixture();
+    a.scannedAt = "2026-12-28T23:58:00.000Z";
+    b.scannedAt = "2026-12-29T00:02:00.000Z";
     const token = duelCardToken(a, b);
-    expect(readDuelCardToken(token)).toEqual({
+    expect(readDuelCardToken(token, Date.parse(b.scannedAt))).toEqual({
       a: a.domain,
       b: b.domain,
       sa: 8,
       sb: 5,
-      t: a.scannedAt,
+      ta: a.scannedAt,
+      tb: b.scannedAt,
       ba: a.blocks.map(blockScore),
       bb: b.blocks.map(blockScore),
-      w: "abnttttttttttttt",
+      w: `abnn${"t".repeat(12)}`,
+      ca: `pfnn${"f".repeat(12)}`,
+      cb: `fpnf${"f".repeat(12)}`,
     });
+  });
+
+  it("expires 30 days after the older scan regardless of domain order", () => {
+    const newer = report("alpha.com", "2026-12-29T00:02:00.000Z");
+    const older = report("bravo.com", "2026-12-28T23:58:00.000Z");
+    const cutoff = Date.parse(older.scannedAt) + 30 * 86400000;
+    for (const pair of [
+      [newer, older],
+      [older, newer],
+    ] as const) {
+      const token = duelCardToken(...pair);
+      expect(readDuelCardToken(token, cutoff)).toMatchObject({
+        ta: pair[0].scannedAt,
+        tb: pair[1].scannedAt,
+      });
+      expect(() => readDuelCardToken(token, cutoff + 1)).toThrow("Expired duel card");
+    }
+  });
+
+  it("rejects a future timestamp on either side even when the other scan is current", () => {
+    const now = new Date("2026-12-29T00:02:00.000Z");
+    const a = report("alpha.com", now.toISOString());
+    const b = report("bravo.com", "2026-12-29T00:04:00.000Z");
+    expect(() => readDuelCardToken(duelCardToken(a, b), +now)).toThrow("Expired duel card");
+    expect(() => readDuelCardToken(duelCardToken(b, a), +now)).toThrow("Expired duel card");
   });
 
   it("accepts the longest canonical domains without exceeding token bounds", () => {
@@ -124,15 +171,22 @@ describe("signed duel cards", () => {
 
   it("renders well-formed XML with escaped text and all rubric signal labels", () => {
     const { a, b } = comparisonFixture();
-    const payload = readDuelCardToken(duelCardToken(a, b));
+    a.scannedAt = "2026-12-28T23:58:00.000Z";
+    b.scannedAt = "2026-12-29T00:02:00.000Z";
+    const payload = readDuelCardToken(duelCardToken(a, b), Date.parse(b.scannedAt));
     const svg = duelCardSvg({ ...payload, a: "alpha<&>\"'.com" });
     expect(() => new SaxesParser({ xmlns: true }).write(svg).close()).not.toThrow();
     expect(svg).toContain("alpha&lt;&amp;&gt;&quot;&apos;.com");
     expect(svg).toContain(b.domain);
     expect(svg).toContain("8/100");
     expect(svg).toContain("5/100");
-    expect(svg).toContain("Domain A wins by 3 points");
+    expect(svg).toContain("Domain A scored 3 more points");
     expect(svg).toContain("Not evaluable");
+    expect(svg).toContain("A: Pass · B: Not detected");
+    expect(svg).toContain("A: Not evaluable · B: Not detected");
+    expect(svg).toContain("A scanned 2026-12-28 UTC");
+    expect(svg).toContain("B scanned 2026-12-29 UTC");
+    expect(svg).toContain("Public signals only. Unevaluable checks earn no points.");
     expect(svg).toContain("readyforagents.dev");
     for (const block of a.blocks) {
       expect(svg).toContain(block.label);

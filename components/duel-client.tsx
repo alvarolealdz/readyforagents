@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Report } from "@/lib/types";
 import { DuelView } from "./duel-view";
 import { PendingStatus } from "./pending-status";
+import { ReportTracker } from "./report-tracker";
 
 export type DuelResult = {
   a: { report: Report; cached: boolean };
@@ -40,6 +41,7 @@ function requestDuel(a: string, b: string, attempt: number) {
 export function DuelClient({ a, b, production }: { a: string; b: string; production: boolean }) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [hasResult, setHasResult] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const result = outcome && "result" in outcome ? outcome.result : null;
@@ -59,7 +61,10 @@ export function DuelClient({ a, b, production }: { a: string; b: string; product
     let active = true;
     requestDuel(a, b, attempt).then(
       (data) => {
-        if (active) setOutcome({ result: data });
+        if (active) {
+          setOutcome({ result: data });
+          setHasResult(true);
+        }
       },
       (failure: unknown) => {
         if (active)
@@ -95,8 +100,9 @@ export function DuelClient({ a, b, production }: { a: string; b: string; product
         {a} vs {b}
       </h1>
       <output className="sr-only">{result ? "Duel results ready." : ""}</output>
+      {hasResult && <ReportTracker production={production} ready={result !== null} />}
       {result ? (
-        <DuelView result={result} production={production} />
+        <DuelView result={result} />
       ) : (
         <section className="duel-pending" aria-label="Duel status">
           {error ? (

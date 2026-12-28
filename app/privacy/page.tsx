@@ -18,8 +18,8 @@ export default function Privacy() {
         excerpts. The cache lives in temporary server memory, not a database. Shared links contain
         public domains and run scans again when opened; they do not store permanent reports. Signed
         badges carry the public domain, score and scan time. Signed duel cards carry both domains,
-        scores, signal outcomes and a scan time. Both expire after 30 days at the origin. We do not
-        retain entire fetched pages. Don’t submit confidential domains.
+        scores, signal outcomes and scan times. Badges and duel cards expire after 30 days at the
+        origin. We do not retain entire fetched pages. Don’t submit confidential domains.
       </p>
       <p>
         Rate limits temporarily use the request IP in server memory. Cooldowns and counters are

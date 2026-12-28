@@ -4,6 +4,8 @@ import { blockScore, type Report } from "./types";
 export type Winner = "a" | "b" | "tie";
 export type SignalWinner = Winner | "not-evaluable";
 
+export const DUEL_CARD_SIZE = { width: 840, height: 704 } as const;
+
 export function pointWinner(a: number, b: number): Winner {
   return a > b ? "a" : a < b ? "b" : "tie";
 }
@@ -31,7 +33,7 @@ export function compareReports(a: Report, b: Report) {
       if (!checkB || checkA.max !== checkB.max)
         throw new Error("Reports use different scoring rubrics.");
       const winner: SignalWinner =
-        checkA.status === "not-evaluable" && checkB.status === "not-evaluable"
+        checkA.status === "not-evaluable" || checkB.status === "not-evaluable"
           ? "not-evaluable"
           : pointWinner(checkA.points, checkB.points);
       signalCounts[winner === "not-evaluable" ? "notEvaluable" : winner]++;

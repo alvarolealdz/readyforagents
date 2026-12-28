@@ -1,15 +1,22 @@
 "use client";
 import { inject, pageview } from "@vercel/analytics";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { excludeInternalTraffic } from "@/lib/analytics";
 
 // Mounted only after a scan succeeds and its report is rendered, never on examples/errors.
-export function ReportTracker({ production }: { production: boolean }) {
+export function ReportTracker({
+  production,
+  ready = true,
+}: {
+  production: boolean;
+  ready?: boolean;
+}) {
+  const sent = useRef(false);
   useEffect(() => {
-    let sent = false;
+    if (!production || !ready || sent.current) return;
     const record = () => {
-      if (!production || sent || document.visibilityState !== "visible") return;
-      sent = true;
+      if (sent.current || document.visibilityState !== "visible") return;
+      sent.current = true;
       inject({ disableAutoTrack: true, beforeSend: excludeInternalTraffic });
       // This aliases the actual report view; it is not an additional/custom paid event.
       pageview({ path: "/completed-scan", route: "/completed-scan" });
@@ -17,6 +24,6 @@ export function ReportTracker({ production }: { production: boolean }) {
     record();
     document.addEventListener("visibilitychange", record);
     return () => document.removeEventListener("visibilitychange", record);
-  }, [production]);
+  }, [production, ready]);
   return null;
 }

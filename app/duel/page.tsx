@@ -35,7 +35,7 @@ export default function DuelPage() {
         <h2>What the duel compares</h2>
         <p>
           Two public HTTPS scans check 16 signals across four blocks: Discovery, Content for agents,
-          Protocols / Tools, and Trust / Payments. See who earned more points on each signal, then
+          Protocols / Tools, and Trust / Payments. Compare the points each domain earned, then
           download a dated card to share.
         </p>
         <Link href="/methodology" className="text-link">

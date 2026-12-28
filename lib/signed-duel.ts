@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { BAND_COLORS } from "./badge";
-import { compareReports, normalizeDuel, pointWinner } from "./duel";
-import { getScoreBand, type Report } from "./types";
+import { compareReports, DUEL_CARD_SIZE, normalizeDuel, pointWinner } from "./duel";
+import { type CheckStatus, getScoreBand, type Report } from "./types";
 
 const rubric = [
   {
@@ -46,16 +46,31 @@ const rubric = [
   },
 ] as const;
 const encodedWinner = { a: "a", b: "b", tie: "t", "not-evaluable": "n" };
+const encodedStatus: Record<CheckStatus, string> = {
+  pass: "p",
+  partial: "r",
+  fail: "f",
+  "not-evaluable": "n",
+};
+const statusLabels: Record<string, string> = {
+  p: "Pass",
+  r: "Partial",
+  f: "Not detected",
+  n: "Not evaluable",
+};
 
 type DuelCard = {
   a: string;
   b: string;
   sa: number;
   sb: number;
-  t: string;
+  ta: string;
+  tb: string;
   ba: number[];
   bb: number[];
   w: string;
+  ca: string;
+  cb: string;
 };
 
 function signature(value: string) {
@@ -73,6 +88,8 @@ export function duelCardToken(a: Report, b: Report) {
   const ba: number[] = [];
   const bb: number[] = [];
   let w = "";
+  let ca = "";
+  let cb = "";
   for (const { id, signals } of rubric) {
     const block = blocks.find((entry) => entry.id === id);
     if (!block) throw new Error("Missing duel card block.");
@@ -82,6 +99,8 @@ export function duelCardToken(a: Report, b: Report) {
       const signal = block.signals.find((entry) => entry.id === signalId);
       if (!signal) throw new Error("Missing duel card signal.");
       w += encodedWinner[signal.winner];
+      ca += encodedStatus[signal.a.status];
+      cb += encodedStatus[signal.b.status];
     }
   }
   const payload: DuelCard = {
@@ -89,10 +108,13 @@ export function duelCardToken(a: Report, b: Report) {
     b: b.domain,
     sa: a.score,
     sb: b.score,
-    t: a.scannedAt,
+    ta: a.scannedAt,
+    tb: b.scannedAt,
     ba,
     bb,
     w,
+    ca,
+    cb,
   };
   const value = Buffer.from(JSON.stringify(payload)).toString("base64url");
   return `${value}.${signature(value)}`;
@@ -127,13 +149,20 @@ export function readDuelCardToken(token: string, now = Date.now()): DuelCard {
     !validBlockScores(data.bb) ||
     typeof data.w !== "string" ||
     !/^[abtn]{16}$/.test(data.w) ||
-    typeof data.t !== "string"
+    typeof data.ca !== "string" ||
+    !/^[prfn]{16}$/.test(data.ca) ||
+    typeof data.cb !== "string" ||
+    !/^[prfn]{16}$/.test(data.cb) ||
+    typeof data.ta !== "string" ||
+    typeof data.tb !== "string"
   )
     throw new Error("Invalid duel card.");
   const [a, b] = normalizeDuel(data.a, data.b);
   if (a !== data.a || b !== data.b) throw new Error("Invalid duel card.");
-  const age = now - Date.parse(data.t);
-  if (!Number.isFinite(age) || age < -60000 || age > 30 * 86400000)
+  const ta = Date.parse(data.ta);
+  const tb = Date.parse(data.tb);
+  const age = now - Math.min(ta, tb);
+  if (!Number.isFinite(age) || Math.max(ta, tb) > now + 60000 || age > 30 * 86400000)
     throw new Error("Expired duel card.");
   return data;
 }
@@ -152,7 +181,8 @@ function shortDomain(domain: string) {
 }
 
 export function duelCardSvg(data: DuelCard): string {
-  const { a, b, sa, sb, ba, bb, w, t } = data;
+  const { a, b, sa, sb, ba, bb, w, ca, cb, ta, tb } = data;
+  const { width, height } = DUEL_CARD_SIZE;
   const winner = pointWinner(sa, sb);
   const title = `Domain duel: ${a} ${sa}/100 vs ${b} ${sb}/100`;
   const sides = [
@@ -174,15 +204,17 @@ export function duelCardSvg(data: DuelCard): string {
   const grid = rubric
     .map(({ label, signals }, index) => {
       const x = 32 + (index % 2) * 396;
-      const y = 230 + Math.floor(index / 2) * 158;
+      const y = 230 + Math.floor(index / 2) * 202;
       const rows = signals
         .map(([, signal], row) => {
-          const baseline = y + 57 + row * 22;
-          const outcome = labels[w[signalIndex++]];
-          return `<text x="${x + 16}" y="${baseline}">${xml(signal)}</text><text x="${x + 364}" y="${baseline}" text-anchor="end" fill="#5b6470">${outcome}</text>`;
+          const baseline = y + 54 + row * 35;
+          const i = signalIndex++;
+          return `<text x="${x + 16}" y="${baseline}">${xml(signal)}</text>
+<text x="${x + 364}" y="${baseline}" text-anchor="end" fill="#5b6470">${labels[w[i]]}</text>
+<text x="${x + 16}" y="${baseline + 14}" font-size="11" fill="#5b6470">A: ${statusLabels[ca[i]]} · B: ${statusLabels[cb[i]]}</text>`;
         })
         .join("");
-      return `<rect x="${x}" y="${y}" width="380" height="144" rx="8" fill="#fff" stroke="#e7e9ec"/>
+      return `<rect x="${x}" y="${y}" width="380" height="188" rx="8" fill="#fff" stroke="#e7e9ec"/>
 <text x="${x + 16}" y="${y + 27}" font-size="15" font-weight="bold">${xml(label)}</text>
 <text x="${x + 364}" y="${y + 27}" text-anchor="end" font-weight="bold">A ${ba[index]}/25 · B ${bb[index]}/25</text>
 ${rows}`;
@@ -190,20 +222,21 @@ ${rows}`;
     .join("");
   const outcome =
     winner === "tie"
-      ? "Overall tie"
-      : `Domain ${winner.toUpperCase()} wins by ${Math.abs(sa - sb)} ${Math.abs(sa - sb) === 1 ? "point" : "points"}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="594" viewBox="0 0 840 594" role="img" aria-labelledby="duel-title">
+      ? "Overall score tie"
+      : `Domain ${winner.toUpperCase()} scored ${Math.abs(sa - sb)} more ${Math.abs(sa - sb) === 1 ? "point" : "points"}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="duel-title">
 <title id="duel-title">${xml(title)}</title>
-<rect width="840" height="594" fill="#fff"/>
-<rect x="0.5" y="0.5" width="839" height="593" fill="none" stroke="#e7e9ec"/>
+<rect width="${width}" height="${height}" fill="#fff"/>
+<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" fill="none" stroke="#e7e9ec"/>
 <g font-family="DM Sans, Arial, sans-serif" font-size="14" fill="#0b0b0c">
 <text x="32" y="53" font-size="27" font-weight="bold">Domain duel</text>
 <text x="808" y="53" text-anchor="end" fill="#1d4ed8">readyforagents.dev</text>
 ${scores}
 <text x="32" y="208" font-size="17" font-weight="bold">${outcome}</text>
 ${grid}
-<text x="32" y="566" fill="#5b6470">Scan date · ${xml(t.slice(0, 10))} UTC</text>
-<text x="808" y="566" text-anchor="end" fill="#5b6470">Public agent signals</text>
+<text x="32" y="652" fill="#5b6470">A scanned ${xml(ta.slice(0, 10))} UTC</text>
+<text x="428" y="652" fill="#5b6470">B scanned ${xml(tb.slice(0, 10))} UTC</text>
+<text x="32" y="677" fill="#5b6470">Public signals only. Unevaluable checks earn no points.</text>
 </g>
 </svg>`;
 }
