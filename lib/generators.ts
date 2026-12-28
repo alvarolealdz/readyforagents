@@ -229,7 +229,7 @@ export function generateFiles(report: Report): GeneratedFile[] {
       path: "/.well-known/mcp.json",
       content: `${mcp}\n`,
       warning:
-        "Only publish if you operate a remote MCP server. Replace the server name, version and remote endpoint placeholders, and confirm the transport type (streamable-http or sse) against your running server. To be discovered by Ready for Agents and AI Catalog clients, link this URL from /.well-known/ai-catalog.json (or serve it at /.well-known/mcp/server-card.json). This draft does not create a server.",
+        "Only publish if you operate a remote MCP server. Replace the server name, version and remote endpoint placeholders, and confirm the transport type (streamable-http or sse) against your running server. Link this URL from /.well-known/ai-catalog.json so AI Catalog clients and Ready for Agents can discover it (serving it directly at /.well-known/mcp/server-card.json is only a Ready for Agents compatibility fallback and does not advertise it to AI Catalog clients). This draft does not create a server.",
     },
   ];
 }

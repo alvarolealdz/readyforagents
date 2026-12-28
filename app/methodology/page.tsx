@@ -230,10 +230,11 @@ export default function Methodology() {
         Review and edit every draft before publishing. Publish agent-card.json or mcp.json only if
         you operate an A2A agent or remote MCP server. Replace placeholders and confirm transports,
         protocol versions, capabilities and modes against the running service; link
-        /.well-known/mcp.json from /.well-known/ai-catalog.json (or serve it at
-        /.well-known/mcp/server-card.json) so Ready for Agents and AI Catalog clients can discover
-        it. The drafts do not create a server, deploy files or verify prices. To see whether a
-        published file affects the score, run a new scan after publishing.
+        /.well-known/mcp.json from /.well-known/ai-catalog.json so AI Catalog clients and Ready for
+        Agents can discover it (serving it directly at /.well-known/mcp/server-card.json is only a
+        Ready for Agents compatibility fallback). The drafts do not create a server, deploy files or
+        verify prices. To see whether a published file affects the score, run a new scan after
+        publishing.
       </p>
       <h2>Freshness, fairness and free limits</h2>
       <p>
