@@ -15,8 +15,10 @@ import McpServerCardPage, { metadata as mcpServerCard } from "../app/mcp-server-
 import MethodologyPage from "../app/methodology/page";
 import Home from "../app/page";
 import PricingMdPage, { metadata as pricingMd } from "../app/pricing-md/page";
+import RankingsPage, { metadata as rankings } from "../app/rankings/page";
 import WebMcpRouteTestsPage, { metadata as webMcpRouteTests } from "../app/webmcp-route-tests/page";
 import WebMcpX402Page, { metadata as webMcpX402 } from "../app/webmcp-x402/page";
+import { RankingsTable } from "../components/rankings-table";
 import { exampleReport } from "../lib/example";
 import { lastReviewed, methodologyChangelog } from "../lib/methodology";
 import { attr, elements, scriptText, sitemapLocations, textOf } from "../lib/scanner/parse";
@@ -58,6 +60,29 @@ function jsonLd(nodes: ReturnType<typeof elements>) {
 }
 
 describe("public search metadata", () => {
+  it("indexes rankings and pre-renders links to reports and the scanner", () => {
+    const sitemap = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+    expect(sitemapLocations(sitemap)).toContain(`${origin}/rankings`);
+    expect(rankings.alternates?.canonical).toBe("/rankings");
+    const page = elements(renderToStaticMarkup(<RankingsPage />));
+    const heading = page.find((node) => node.tagName === "h1");
+    expect(heading && textOf(heading)).toBe("Agent readiness sector rankings");
+    const links = page.filter((node) => node.tagName === "a").map((node) => attr(node, "href"));
+    expect(links).toEqual(expect.arrayContaining(["/", "/benchmarks", "/methodology"]));
+    expect(links.filter((href) => href?.startsWith("/report/"))).toHaveLength(50);
+    const home = elements(renderToStaticMarkup(<Home />));
+    expect(
+      home.some((node) => node.tagName === "section" && attr(node, "id") === "methodology"),
+    ).toBe(true);
+  });
+
+  it("does not present an empty ranking as a set of zero scores", () => {
+    const page = elements(renderToStaticMarkup(<RankingsTable sites={[]} />));
+    const summary = page.find((node) => node.tagName === "output");
+    expect(summary && textOf(summary)).toBe("No scored sites in this sector.");
+    expect(page.some((node) => node.tagName === "table")).toBe(false);
+  });
+
   it("indexes the WebMCP route tests guide and links it from the structural check", () => {
     const path = "/webmcp-route-tests";
     const sitemap = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");

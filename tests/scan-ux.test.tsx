@@ -10,7 +10,10 @@ import { ScanForm } from "../components/scan-form";
 import { exampleReport } from "../lib/example";
 import { attr, elements, textOf } from "../lib/scanner/parse";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 describe("scan flow accessibility", () => {
   it("makes the skip link target focusable", () => {
@@ -26,6 +29,26 @@ describe("scan flow accessibility", () => {
     expect(skip && attr(skip, "href")).toBe("#main");
     expect(main && attr(main, "id")).toBe("main");
     expect(main && attr(main, "tabindex")).toBe("-1");
+  });
+
+  it("renders a collapsed Resources disclosure with the three requested destinations", () => {
+    const nodes = elements(renderToStaticMarkup(<RootLayout>Content</RootLayout>));
+    const trigger = nodes.find((node) => node.tagName === "button" && textOf(node) === "Resources");
+    expect(trigger && attr(trigger, "aria-expanded")).toBe("false");
+    const controls = trigger && attr(trigger, "aria-controls");
+    const links = controls ? nodes.find((node) => attr(node, "id") === controls) : undefined;
+    expect(links?.attrs.some(({ name }) => name === "hidden")).toBe(true);
+    expect(
+      links?.childNodes
+        .flatMap((node) => ("childNodes" in node ? node.childNodes : []))
+        .filter((node) => "tagName" in node)
+        .filter((node) => node.tagName === "a")
+        .map((node) => [textOf(node), attr(node, "href")]),
+    ).toEqual([
+      ["Methodology", "/#methodology"],
+      ["Rankings", "/rankings"],
+      ["Guides", "/guides"],
+    ]);
   });
 
   it("keeps the domain field's label and help while providing a separate status region", () => {
