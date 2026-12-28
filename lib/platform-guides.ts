@@ -48,7 +48,7 @@ export const guideChecks = [
         title: "Clean Markdown",
         points: 9,
         target:
-          "For 9 points, return HTTP 200 with clean Markdown, Content-Type: text/markdown and Accept listed in Vary when GET / sends Accept: text/markdown. Keep the HTML homepage for browsers. A clean homepage response with text/plain or without Vary: Accept earns 5 points, as does a clean fallback at /index.md or /llms-full.txt. Clean Markdown needs an H1, at least 30 trimmed characters and no HTML document wrapper. The scanner tries /llms-full.txt only if the homepage and /index.md do not qualify and the scan budget allows.",
+          "For 9 points, return HTTP 200 with clean Markdown, Content-Type: text/markdown and Accept listed in Vary when GET / sends Accept: text/markdown. Keep the HTML homepage for browsers. A clean HTTP 200 homepage response served as text/plain, or as text/markdown without Vary: Accept, earns 5 points. A clean HTTP 200 fallback at /index.md or /llms-full.txt served as text/markdown or text/plain also earns 5. Start a heading line with `# ` followed by the title, use at least 30 trimmed characters, and omit any HTML document wrapper. The scanner does not detect Setext H1 headings (titles underlined with =). The scanner tries /llms-full.txt only if the homepage and /index.md do not qualify and the scan budget allows.",
       },
       {
         id: "pricing",
@@ -88,7 +88,7 @@ export const guideChecks = [
         title: "A2A agent card",
         points: 7,
         target:
-          'Publish a real A2A 1.0 card at /.well-known/agent-card.json or use a draft AI Catalog entry with an identifier, type application/a2a-agent-card+json and either inline data or a url pointing to the card. For 7 points, provide a name, description, version, capabilities object, nonempty defaultInputModes and defaultOutputModes lists, and at least one skill with an ID, name, description and tags array. At least one supported interface must declare protocolVersion "1.0" and use JSONRPC or HTTP+JSON with an HTTPS URL, or GRPC with a host:port address. A recognizable card with a name, description, skills array and either a nonempty URL or a nonempty supportedInterfaces list can earn 4 points. The scanner does not contact the agent.',
+          'Publish a real A2A 1.0 card at /.well-known/agent-card.json or advertise it in the draft AI Catalog with an identifier, type application/a2a-agent-card+json and inline data or a url pointing to the card. A2A 1.0 requires an absolute HTTPS URL for each production interface, including gRPC. For 7 points, the scanner looks for a nonempty name, description and version, a capabilities object, nonempty default input and output mode lists, and at least one skill. Every skill must have a nonempty ID, name and description and a tags array. The scanner also needs at least one interface with protocolVersion: "1.0"; it recognizes JSONRPC and HTTP+JSON with an HTTPS URL, but its current GRPC recognizer only accepts bare host:port. Keep the spec-compliant HTTPS URL: a gRPC-only card with that URL can receive 4 points. Partial credit requires a name, description, skills array and either a nonempty URL or a nonempty supported interfaces list. The scanner does not contact the agent.',
       },
       {
         id: "agentSkills",
@@ -157,7 +157,19 @@ export const guideCheckSources: Partial<Record<CheckId, readonly Doc[]>> = {
   markdown: [
     {
       title: "RFC 9110 §12: Content Negotiation",
-      url: "https://www.rfc-editor.org/rfc/rfc9110#section-12",
+      url: "https://www.rfc-editor.org/rfc/rfc9110.html#section-12",
+    },
+    {
+      title: "RFC 9110 §8.3: Content-Type",
+      url: "https://www.rfc-editor.org/rfc/rfc9110.html#section-8.3",
+    },
+    {
+      title: "CommonMark §4.2: ATX headings",
+      url: "https://spec.commonmark.org/0.31.2/#atx-headings",
+    },
+    {
+      title: "CommonMark §4.3: Setext headings",
+      url: "https://spec.commonmark.org/0.31.2/#setext-headings",
     },
   ],
   pricing: [{ title: "Published pricing.md example", url: "https://resend.com/pricing.md" }],
@@ -183,7 +195,14 @@ export const guideCheckSources: Partial<Record<CheckId, readonly Doc[]>> = {
     aiCatalogDoc,
   ],
   a2a: [
-    { title: "A2A 1.0 Agent Card", url: "https://a2a-protocol.org/v1.0.0/specification/" },
+    {
+      title: "A2A 1.0 §4.4.6: AgentInterface",
+      url: "https://a2a-protocol.org/v1.0.0/specification/#446-agentinterface",
+    },
+    {
+      title: "A2A 1.0 §4.4.5: AgentSkill",
+      url: "https://a2a-protocol.org/v1.0.0/specification/#445-agentskill",
+    },
     aiCatalogDoc,
   ],
   agentSkills: [
@@ -555,7 +574,7 @@ export default config;`,
         docs: ["head"],
       },
       markdown: {
-        text: "For full credit, have the web server route homepage requests that accept text/markdown to a raw Markdown response and include Accept in Vary for both variants. Otherwise serve a physical /index.md with a text MIME type. If the host rewrites that path to WordPress, reserve it at the web server or add an exact rewrite with a raw response; a theme-rendered page does not qualify.",
+        text: "For full credit, have the web server return clean Markdown with Content-Type: text/markdown for homepage requests that accept Markdown, and include Accept in Vary for both variants. Otherwise serve a physical /index.md with Content-Type: text/markdown or text/plain for partial credit. If the host rewrites that path to WordPress, reserve it at the web server or add an exact rewrite with a raw response; a theme-rendered page does not qualify.",
         docs: ["files", "rewrite", "redirect"],
       },
       pricing: {
@@ -637,6 +656,14 @@ export default config;`,
         title: "Cloudflare Markdown for Agents",
         url: `${cloudflareDocs}/fundamentals/reference/markdown-for-agents/`,
       },
+      cacheControl: {
+        title: "Cloudflare Cache-Control",
+        url: `${cloudflareDocs}/cache/concepts/cache-control/`,
+      },
+      cacheRules: {
+        title: "Cloudflare Cache Rules settings",
+        url: `${cloudflareDocs}/cache/how-to/cache-rules/settings/`,
+      },
       response: {
         title: "Workers Response API",
         url: `${cloudflareDocs}/workers/runtime-apis/response/`,
@@ -692,8 +719,8 @@ export default config;`,
         docs: ["headers", "rewriter"],
       },
       markdown: {
-        text: "If Markdown for Agents is enabled, request the homepage with Accept: text/markdown and check the body, Content-Type and Vary response headers. If it meets the full-credit rules below, no Worker is needed. Otherwise negotiate at the origin or with a Worker, or serve /index.md for partial credit. To replace a matching Worker static asset, configure assets.run_worker_first for that path.",
-        docs: ["markdown", "routing", "order", "response"],
+        text: "If Markdown for Agents is enabled, request / with Accept: text/markdown and check the body, Content-Type and Vary against the full-credit rules below. If it qualifies, no Worker is needed. For your own origin or Worker negotiation, return Vary: Accept on both variants. If / is cached by Cloudflare, configure a Cache Rule to honor Vary: Accept or bypass edge caching for /; the default cache does not vary on Accept. Test both request headers on the public hostname to verify they still return different representations with caching enabled. Alternatively, serve /index.md for partial credit. If a matching Worker static asset would take precedence, use assets.run_worker_first on the relevant path.",
+        docs: ["markdown", "cacheControl", "cacheRules", "routing", "order", "response"],
       },
       pricing: {
         text: "Serve /pricing.md as an asset or an exact Worker response with an explicit Markdown MIME type. Keep the text in sync with real pricing rather than deriving it from a browser-only widget.",
