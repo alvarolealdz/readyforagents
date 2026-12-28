@@ -1,0 +1,10 @@
+{
+  "specVersion": "0.9",
+  "entries": [
+    {
+      "identifier": "urn:air:readyforagents.dev:mcp:readyforagents",
+      "type": "application/mcp-server-card+json",
+      "url": "https://readyforagents.dev/.well-known/mcp/server-card.json"
+    }
+  ]
+}

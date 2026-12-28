@@ -47,7 +47,7 @@ export default function Home() {
         <div className="hero-main">
           <h1>{title}</h1>
           <p className="hero-description">{description}</p>
-          <ScanForm />
+          <ScanForm webMcp />
           <p className="hero-note">
             Checks public signals only. We don’t test what an agent can do.
             <br className="mobile-only" />{" "}

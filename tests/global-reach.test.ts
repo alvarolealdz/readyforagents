@@ -111,12 +111,24 @@ describe("global discovery", () => {
         headers.filter(({ key }) => key === "Cache-Control").map(({ value }) => [source, value]),
       ),
     ).toEqual([
+      ["/", "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"],
       ["/brand/:path*", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400"],
       ["/benchmarks/:path*", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400"],
       [
         "/:file(llms\\.txt|index\\.md|pricing\\.md|robots\\.txt|sitemap\\.xml)",
         "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
       ],
+      ...[
+        "/.well-known/ai-catalog.json",
+        "/.well-known/mcp/server-card.json",
+        "/.well-known/agent-skills/index.json",
+        "/.well-known/agent-skills/scan-site/SKILL.md",
+        "/.well-known/api-catalog",
+        "/openapi.json",
+      ].map((source) => [
+        source,
+        "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+      ]),
     ]);
   });
 });

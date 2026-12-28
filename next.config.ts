@@ -1,7 +1,23 @@
 import type { NextConfig } from "next";
 
+const markdownRequest = [{ type: "header", key: "accept", value: "text/markdown" }] as const;
+const documentCache = "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400";
+const discoveryDocuments = [
+  ["/.well-known/ai-catalog.json", "application/ai-catalog+json"],
+  ["/.well-known/mcp/server-card.json", "application/mcp-server-card+json"],
+  ["/.well-known/agent-skills/index.json", "application/json"],
+  ["/.well-known/agent-skills/scan-site/SKILL.md", "text/markdown; charset=utf-8"],
+  ["/.well-known/api-catalog", "application/linkset+json"],
+  ["/openapi.json", "application/json"],
+] as const;
+
 const config: NextConfig = {
   poweredByHeader: false,
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/", has: [...markdownRequest], destination: "/index.md" }],
+    };
+  },
   async headers() {
     return [
       {
@@ -25,6 +41,18 @@ const config: NextConfig = {
         ],
       },
       {
+        source: "/",
+        headers: [{ key: "Vary", value: "Accept" }],
+      },
+      {
+        source: "/",
+        has: [...markdownRequest],
+        headers: [
+          { key: "Content-Type", value: "text/markdown; charset=utf-8" },
+          { key: "Cache-Control", value: documentCache },
+        ],
+      },
+      {
         source: "/brand/:path*",
         headers: [
           {
@@ -44,13 +72,15 @@ const config: NextConfig = {
       },
       {
         source: "/:file(llms\\.txt|index\\.md|pricing\\.md|robots\\.txt|sitemap\\.xml)",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
-          },
-        ],
+        headers: [{ key: "Cache-Control", value: documentCache }],
       },
+      ...discoveryDocuments.map(([source, type]) => ({
+        source,
+        headers: [
+          { key: "Content-Type", value: type },
+          { key: "Cache-Control", value: documentCache },
+        ],
+      })),
     ];
   },
 };

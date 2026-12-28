@@ -1,0 +1,13 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://readyforagents.dev/",
+      "service-desc": [
+        {
+          "href": "https://readyforagents.dev/openapi.json",
+          "type": "application/json"
+        }
+      ]
+    }
+  ]
+}
