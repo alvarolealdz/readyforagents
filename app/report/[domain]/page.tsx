@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ReportClient } from "@/components/report-client";
 import { normalizeDomain } from "@/lib/domain";
 
@@ -9,8 +9,18 @@ export function generateStaticParams() {
   return [];
 }
 type Props = { params: Promise<{ domain: string }> };
+
+function normalizeReportDomain(raw: string) {
+  try {
+    return normalizeDomain(decodeURIComponent(raw));
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { domain } = await params;
+  const { domain: raw } = await params;
+  const domain = normalizeReportDomain(raw) ?? raw;
   return {
     title: `${domain}: Public signal report`,
     robots: { index: false },
@@ -19,12 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function ReportPage({ params }: Props) {
   const { domain: raw } = await params;
-  let domain: string;
-  try {
-    domain = normalizeDomain(raw);
-    if (domain !== raw) notFound();
-  } catch {
-    notFound();
-  }
+  const domain = normalizeReportDomain(raw);
+  if (!domain) notFound();
+  if (domain !== raw) redirect(`/report/${domain}`);
   return <ReportClient domain={domain} production={process.env.VERCEL_ENV === "production"} />;
 }

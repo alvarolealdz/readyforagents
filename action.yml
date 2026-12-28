@@ -1,0 +1,25 @@
+name: Ready for Agents scan
+description: Check a public domain's agent readiness signals with readyforagents.dev
+inputs:
+  domain:
+    description: Public HTTPS domain to scan
+    required: true
+  min-score:
+    description: Fail when the score (0-100) is below this value
+    required: false
+outputs:
+  score:
+    description: Public signal score
+    value: ${{ steps.scan.outputs.score }}
+  report-url:
+    description: Link to the report
+    value: ${{ steps.scan.outputs.report-url }}
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        DOMAIN: ${{ inputs.domain }}
+        MIN_SCORE: ${{ inputs.min-score }}
+      run: node "$GITHUB_ACTION_PATH/packages/cli/cli.mjs" ${MIN_SCORE:+"--min-score=$MIN_SCORE"} -- "$DOMAIN"
