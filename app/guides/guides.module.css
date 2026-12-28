@@ -1,0 +1,118 @@
+.guide .back {
+  margin-bottom: 14px;
+}
+
+.guide .platforms {
+  padding: 0;
+  margin: 0 0 24px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  list-style: none;
+}
+
+.platforms li {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+
+.platforms h2 {
+  font-size: 17px;
+  line-height: 1.4;
+  margin: 0 0 4px;
+}
+
+.platforms p {
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.contents {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 14px 18px;
+  margin: 24px 0;
+}
+
+.contents ul,
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.contents a {
+  display: inline-block;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.guideSection {
+  margin-top: 32px;
+}
+
+.guideSection > h2 {
+  font-size: 21px;
+  margin: 0 0 12px;
+}
+
+.guideSection > p,
+.checks p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.checks {
+  list-style: none;
+  overflow-wrap: anywhere;
+  padding: 0;
+  margin: 0;
+}
+
+.checks > li {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+
+.checkTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.checkTitle h3 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+
+.checkTitle span {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.checks p {
+  margin: 0 0 7px;
+}
+
+.sources {
+  font-size: 13px;
+}
+
+.guideSection pre {
+  white-space: pre;
+  overflow-wrap: normal;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .guide > p:not(.back) {
+    font-size: 14px;
+  }
+}

@@ -7,6 +7,11 @@ import { metadata as aiCatalogPost } from "../app/blog/ai-catalog-ard-soft-404s/
 import { metadata as blog } from "../app/blog/page";
 import { metadata as mcpPost } from "../app/blog/publish-mcp-server-card/page";
 import { metadata as example } from "../app/example/page";
+import {
+  generateMetadata as guideMetadata,
+  generateStaticParams as guideParams,
+} from "../app/guides/[platform]/page";
+import { metadata as guides } from "../app/guides/page";
 import { metadata as llmsTxt } from "../app/llms-txt/page";
 import { metadata as mcpServerCard } from "../app/mcp-server-card/page";
 import { metadata as methodology } from "../app/methodology/page";
@@ -31,6 +36,15 @@ const publicPages: [string, Metadata][] = [
   ["/webmcp-x402", webmcpX402],
   ["/webmcp-route-tests", webmcpRouteTests],
   ["/methodology", methodology],
+  ["/guides", guides],
+  ...(await Promise.all(
+    guideParams().map(
+      async (params): Promise<[string, Metadata]> => [
+        `/guides/${params.platform}`,
+        await guideMetadata({ params: Promise.resolve(params) }),
+      ],
+    ),
+  )),
   ["/benchmarks", benchmarks],
   ["/blog", blog],
   ["/blog/ai-catalog-ard-soft-404s", aiCatalogPost],

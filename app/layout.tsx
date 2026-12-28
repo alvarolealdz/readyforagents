@@ -79,6 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <nav aria-label="Footer navigation">
               <Link href="/methodology">Methodology</Link>
+              <Link href="/guides">Platform guides</Link>
               <Link href="/benchmarks">Benchmarks</Link>
               <Link href="/duel">Duel</Link>
               <Link href="/webmcp-route-tests">WebMCP Route Tests</Link>

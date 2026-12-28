@@ -13,6 +13,11 @@ Base URL: https://readyforagents.dev/
 ## Documentation
 
 - [Scoring methodology](methodology): Exact rubric, sources and limitations.
+- [Platform guides](guides): How to publish the public signals the scanner checks and re-scan your site.
+- [Next.js guide](guides/nextjs): App Router metadata, public files and response headers.
+- [Shopify guide](guides/shopify): Liquid themes, app proxies and storefront routing limits.
+- [WordPress guide](guides/wordpress): Theme output, sitemaps and root files.
+- [Cloudflare guide](guides/cloudflare): Origin and Worker routes, edge headers and bot policies.
 - [Benchmarks](benchmarks): Monthly public-signal observations on a fixed CrUX panel.
 - [WebMCP Route Tests](webmcp-route-tests): Compare live WebMCP registrations and input schemas with Playwright in your own CI; separate from the public scanner.
 - [Privacy and data](privacy): Public reports, retention and usage measurement.
