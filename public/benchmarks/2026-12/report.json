@@ -1,0 +1,6551 @@
+{
+  "schemaVersion": 1,
+  "edition": "2026-12",
+  "startedAt": "2026-12-28T13:06:33.089Z",
+  "finishedAt": "2026-12-28T13:09:16.783Z",
+  "rubricVersion": 2,
+  "config": {
+    "maxRequestsPerDomain": 24,
+    "maxConcurrentRequests": 6,
+    "requestTimeoutMs": 4000,
+    "networkBudgetMs": 8000,
+    "maxResponseBytes": 1000000,
+    "betweenDomainDelayMs": 1000
+  },
+  "domains": [
+    {
+      "domain": "algolia.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://www.algolia.com",
+      "score": 37,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "http-error",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "anthropic.com",
+      "category": "ai",
+      "effectiveOrigin": "https://www.anthropic.com",
+      "score": 24,
+      "band": "low",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "auth0.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://auth0.com",
+      "score": 66,
+      "band": "strong",
+      "reason": null,
+      "wireRequests": 20,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "browserbase.com",
+      "category": "ai",
+      "effectiveOrigin": "https://www.browserbase.com",
+      "score": 50,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "http-error",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "bun.sh",
+      "category": "devtools",
+      "effectiveOrigin": "https://bun.sh",
+      "score": 28,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 19,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "pricing": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "clerk.com",
+      "category": "devtools",
+      "effectiveOrigin": null,
+      "score": null,
+      "band": null,
+      "reason": "unreadable-response",
+      "wireRequests": 16,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "cloudflare.com",
+      "category": "devtools",
+      "effectiveOrigin": null,
+      "score": null,
+      "band": null,
+      "reason": "unreadable-response",
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "cohere.com",
+      "category": "ai",
+      "effectiveOrigin": "https://cohere.com",
+      "score": 32,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 21,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "cursor.com",
+      "category": "ai",
+      "effectiveOrigin": "https://cursor.com",
+      "score": 41,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "datadoghq.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://www.datadoghq.com",
+      "score": 32,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "http-error",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "deepgram.com",
+      "category": "ai",
+      "effectiveOrigin": "https://deepgram.com",
+      "score": 54,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 19,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "deno.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://deno.com",
+      "score": 20,
+      "band": "low",
+      "reason": null,
+      "wireRequests": 23,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "llms": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "docker.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://www.docker.com",
+      "score": 29,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "http-error",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "e2b.dev",
+      "category": "ai",
+      "effectiveOrigin": "https://e2b.dev",
+      "score": 58,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 19,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "elastic.co",
+      "category": "devtools",
+      "effectiveOrigin": "https://www.elastic.co",
+      "score": 23,
+      "band": "low",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "http-error",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "elevenlabs.io",
+      "category": "ai",
+      "effectiveOrigin": null,
+      "score": null,
+      "band": null,
+      "reason": "unreadable-response",
+      "wireRequests": 18,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "exa.ai",
+      "category": "ai",
+      "effectiveOrigin": "https://exa.ai",
+      "score": 79,
+      "band": "strong",
+      "reason": null,
+      "wireRequests": 20,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "figma.com",
+      "category": "devtools",
+      "effectiveOrigin": null,
+      "score": null,
+      "band": null,
+      "reason": "unreadable-response",
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "firecrawl.dev",
+      "category": "ai",
+      "effectiveOrigin": null,
+      "score": null,
+      "band": null,
+      "reason": "unreadable-response",
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "fly.io",
+      "category": "devtools",
+      "effectiveOrigin": "https://fly.io",
+      "score": 84,
+      "band": "strong",
+      "reason": null,
+      "wireRequests": 17,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "a2a": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "oauth": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "github.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://github.com",
+      "score": 47,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 21,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "http-error",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "mcp": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "gitlab.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://about.gitlab.com",
+      "score": 44,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "grafana.com",
+      "category": "devtools",
+      "effectiveOrigin": null,
+      "score": null,
+      "band": null,
+      "reason": "unreadable-response",
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "groq.com",
+      "category": "ai",
+      "effectiveOrigin": "https://groq.com",
+      "score": 21,
+      "band": "low",
+      "reason": null,
+      "wireRequests": 20,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "pricing": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "hashicorp.com",
+      "category": "devtools",
+      "effectiveOrigin": null,
+      "score": null,
+      "band": null,
+      "reason": "access-denied",
+      "wireRequests": 1,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "huggingface.co",
+      "category": "ai",
+      "effectiveOrigin": "https://huggingface.co",
+      "score": 51,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 21,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "mcp": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "access-denied",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "langchain.com",
+      "category": "ai",
+      "effectiveOrigin": "https://www.langchain.com",
+      "score": 25,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "launchdarkly.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://launchdarkly.com",
+      "score": 53,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 19,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "linear.app",
+      "category": "devtools",
+      "effectiveOrigin": "https://linear.app",
+      "score": 55,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 19,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "mintlify.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://www.mintlify.com",
+      "score": 53,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "mistral.ai",
+      "category": "ai",
+      "effectiveOrigin": "https://mistral.ai",
+      "score": 41,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 22,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "modal.com",
+      "category": "ai",
+      "effectiveOrigin": "https://modal.com",
+      "score": 40,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 9,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "mongodb.com",
+      "category": "devtools",
+      "effectiveOrigin": null,
+      "score": null,
+      "band": null,
+      "reason": "unreadable-response",
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "n8n.io",
+      "category": "devtools",
+      "effectiveOrigin": "https://n8n.io",
+      "score": 37,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 22,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "neon.tech",
+      "category": "devtools",
+      "effectiveOrigin": "https://neon.com",
+      "score": 66,
+      "band": "strong",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "netlify.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://www.netlify.com",
+      "score": 72,
+      "band": "strong",
+      "reason": null,
+      "wireRequests": 23,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "notion.so",
+      "category": "devtools",
+      "effectiveOrigin": "https://www.notion.com",
+      "score": 28,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "http-error",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "openai.com",
+      "category": "ai",
+      "effectiveOrigin": "https://openai.com",
+      "score": 21,
+      "band": "low",
+      "reason": null,
+      "wireRequests": 20,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "pricing": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "perplexity.ai",
+      "category": "ai",
+      "effectiveOrigin": "https://www.perplexity.ai",
+      "score": null,
+      "band": null,
+      "reason": "bot-challenge",
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "bot-challenge",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "pinecone.io",
+      "category": "ai",
+      "effectiveOrigin": "https://www.pinecone.io",
+      "score": 61,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "planetscale.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://planetscale.com",
+      "score": 57,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 21,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "posthog.com",
+      "category": "devtools",
+      "effectiveOrigin": null,
+      "score": null,
+      "band": null,
+      "reason": "unreadable-response",
+      "wireRequests": 22,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "pulumi.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://www.pulumi.com",
+      "score": 61,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "railway.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://railway.com",
+      "score": 57,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 21,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "http-error",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "raycast.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://www.raycast.com",
+      "score": 32,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "http-error",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "redis.io",
+      "category": "devtools",
+      "effectiveOrigin": "https://redis.io",
+      "score": 54,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 19,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "render.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://render.com",
+      "score": 72,
+      "band": "strong",
+      "reason": null,
+      "wireRequests": 21,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "replicate.com",
+      "category": "ai",
+      "effectiveOrigin": "https://replicate.com",
+      "score": 53,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 19,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "resend.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://resend.com",
+      "score": 79,
+      "band": "strong",
+      "reason": null,
+      "wireRequests": 17,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "retool.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://retool.com",
+      "score": 54,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 19,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "sentry.io",
+      "category": "devtools",
+      "effectiveOrigin": null,
+      "score": null,
+      "band": null,
+      "reason": "unreadable-response",
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "stripe.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://stripe.com",
+      "score": 41,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 22,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "pricing": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "supabase.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://supabase.com",
+      "score": 72,
+      "band": "strong",
+      "reason": null,
+      "wireRequests": 17,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "together.ai",
+      "category": "ai",
+      "effectiveOrigin": null,
+      "score": null,
+      "band": null,
+      "reason": "unreadable-response",
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "schema": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "https": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "turso.tech",
+      "category": "devtools",
+      "effectiveOrigin": "https://turso.tech",
+      "score": 52,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 21,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "security": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "twilio.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://www.twilio.com",
+      "score": 44,
+      "band": "fair",
+      "reason": null,
+      "wireRequests": 24,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "scan-budget",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "upstash.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://upstash.com",
+      "score": 58,
+      "band": "good",
+      "reason": null,
+      "wireRequests": 18,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        }
+      }
+    },
+    {
+      "domain": "vercel.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://vercel.com",
+      "score": 67,
+      "band": "strong",
+      "reason": null,
+      "wireRequests": 21,
+      "signals": {
+        "robots": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "sitemap": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "wandb.ai",
+      "category": "ai",
+      "effectiveOrigin": "https://wandb.ai",
+      "score": 21,
+      "band": "low",
+      "reason": null,
+      "wireRequests": 23,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "links": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "markdown": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "pricing": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "mcp": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "partial",
+          "reason": "partial-match",
+          "presence": true,
+          "structuralValidity": false
+        },
+        "oauth": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "security": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "robots-policy",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    },
+    {
+      "domain": "zapier.com",
+      "category": "devtools",
+      "effectiveOrigin": "https://zapier.com",
+      "score": 69,
+      "band": "strong",
+      "reason": null,
+      "wireRequests": 20,
+      "signals": {
+        "robots": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "sitemap": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "llms": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "links": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "markdown": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "pricing": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "html": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "schema": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "mcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "a2a": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "api": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "webmcp": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "https": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "oauth": {
+          "status": "fail",
+          "reason": "not-detected",
+          "presence": false,
+          "structuralValidity": false
+        },
+        "security": {
+          "status": "pass",
+          "reason": "criteria-met",
+          "presence": true,
+          "structuralValidity": true
+        },
+        "payments": {
+          "status": "not-evaluable",
+          "reason": "unreadable-response",
+          "presence": null,
+          "structuralValidity": null
+        }
+      }
+    }
+  ],
+  "signals": [
+    {
+      "signal": "robots",
+      "valid": 16,
+      "evaluable": 48,
+      "planned": 60,
+      "adoption": 0.3333333333333333
+    },
+    {
+      "signal": "sitemap",
+      "valid": 43,
+      "evaluable": 44,
+      "planned": 60,
+      "adoption": 0.9772727272727273
+    },
+    {
+      "signal": "llms",
+      "valid": 34,
+      "evaluable": 46,
+      "planned": 60,
+      "adoption": 0.7391304347826086
+    },
+    {
+      "signal": "links",
+      "valid": 22,
+      "evaluable": 48,
+      "planned": 60,
+      "adoption": 0.4583333333333333
+    },
+    {
+      "signal": "markdown",
+      "valid": 27,
+      "evaluable": 37,
+      "planned": 60,
+      "adoption": 0.7297297297297297
+    },
+    {
+      "signal": "pricing",
+      "valid": 22,
+      "evaluable": 39,
+      "planned": 60,
+      "adoption": 0.5641025641025641
+    },
+    {
+      "signal": "html",
+      "valid": 48,
+      "evaluable": 48,
+      "planned": 60,
+      "adoption": 1
+    },
+    {
+      "signal": "schema",
+      "valid": 39,
+      "evaluable": 48,
+      "planned": 60,
+      "adoption": 0.8125
+    },
+    {
+      "signal": "mcp",
+      "valid": 8,
+      "evaluable": 30,
+      "planned": 60,
+      "adoption": 0.26666666666666666
+    },
+    {
+      "signal": "a2a",
+      "valid": 0,
+      "evaluable": 34,
+      "planned": 60,
+      "adoption": 0
+    },
+    {
+      "signal": "api",
+      "valid": 17,
+      "evaluable": 41,
+      "planned": 60,
+      "adoption": 0.4146341463414634
+    },
+    {
+      "signal": "webmcp",
+      "valid": 1,
+      "evaluable": 48,
+      "planned": 60,
+      "adoption": 0.020833333333333332
+    },
+    {
+      "signal": "https",
+      "valid": 41,
+      "evaluable": 48,
+      "planned": 60,
+      "adoption": 0.8541666666666666
+    },
+    {
+      "signal": "oauth",
+      "valid": 7,
+      "evaluable": 34,
+      "planned": 60,
+      "adoption": 0.20588235294117646
+    },
+    {
+      "signal": "security",
+      "valid": 20,
+      "evaluable": 40,
+      "planned": 60,
+      "adoption": 0.5
+    },
+    {
+      "signal": "payments",
+      "valid": 0,
+      "evaluable": 25,
+      "planned": 60,
+      "adoption": 0
+    }
+  ]
+}

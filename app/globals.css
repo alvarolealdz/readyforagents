@@ -1950,33 +1950,117 @@ code {
   font-size: 14px;
   list-style: none;
 }
-.benchmark-edition .benchmark-table th,
-.benchmark-edition .benchmark-table td {
+.benchmarks-page .lead {
+  margin-bottom: 14px;
+}
+.benchmarks-page .monthly-back {
+  margin-bottom: 12px;
+}
+.monthly-adoption th,
+.monthly-adoption td {
   white-space: normal;
 }
-.benchmark-edition .benchmark-table td:not(:first-child) {
+.monthly-adoption th[scope="row"] {
+  background: #fff;
+  color: var(--ink);
+  font-size: inherit;
+}
+.monthly-adoption td {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.benchmark-unmeasured {
-  margin: 24px 0;
-  padding: 14px 12px;
+.monthly-filters,
+.monthly-badge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+.monthly-filters > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.monthly-filters input,
+.monthly-filters select {
+  min-height: 42px;
+  width: 100%;
+  padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+.monthly-key-signals {
+  color: var(--muted);
+  font-size: 12px;
+}
+.monthly-key-signals ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.monthly-key-signals li {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface);
+}
+.monthly-key-signals li[data-status="pass"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.monthly-domains .rankings-band {
+  text-transform: capitalize;
+}
+.monthly-citation {
+  overflow-wrap: anywhere;
+}
+.monthly-embed-code {
+  margin: 16px 0;
   font-size: 14px;
 }
-.benchmark-unmeasured summary {
+.monthly-embed-code summary {
   cursor: pointer;
   font-weight: 600;
 }
-.benchmark-unmeasured ul {
-  margin: 12px 0 0;
-  padding-left: 20px;
-  color: var(--muted);
+.monthly-embed-code p {
+  margin-top: 10px;
+}
+.monthly-embed-code pre {
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.benchmark-unmeasured li + li {
-  margin-top: 8px;
+@media (max-width: 820px) {
+  .monthly-domains tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .monthly-domains .rankings-sector {
+    grid-column: 1;
+  }
+  .monthly-domains .rankings-score {
+    grid-column: 2;
+  }
+  .monthly-domains tbody .monthly-key-signals,
+  .monthly-domains tbody .rankings-report {
+    grid-column: 1 / -1;
+    padding-top: 6px;
+  }
+}
+@media (max-width: 430px) {
+  .monthly-adoption th,
+  .monthly-adoption td {
+    padding: 8px 5px;
+  }
+  .monthly-filters > div {
+    flex: 1 1 100%;
+  }
 }
 .blog-date {
   display: block;
