@@ -33,7 +33,7 @@ const server = await createServer({
 
 try {
   const { scanDomain } = await server.ssrLoadModule("/lib/scanner/index.ts");
-  const { blockScore } = await server.ssrLoadModule("/lib/types.ts");
+  const { blockScore, RUBRIC_VERSION } = await server.ssrLoadModule("/lib/types.ts");
   const entries = [];
 
   for (const site of REFERENCE_SITES) {
@@ -66,10 +66,10 @@ try {
   entries.sort((a, b) => b.score - a.score || a.domain.localeCompare(b.domain));
 
   const dataset = {
-    rubricVersion: 1,
+    rubricVersion: RUBRIC_VERSION,
     scannedAt: new Date().toISOString().slice(0, 10),
     sampleSize: entries.length,
-    note: "Real on-demand scans of 20 public websites using Ready for Agents Rubric v1. Scores reflect observed public signals on the scan date; WAF or bot challenges can leave checks not evaluable.",
+    note: `On-demand scans of a fixed set of public websites using Ready for Agents Rubric v${RUBRIC_VERSION}. Scores reflect public signals observed on the scan date; bot challenges and access limits can leave checks unevaluable.`,
     sites: entries,
   };
 

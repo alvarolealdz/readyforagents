@@ -1,4 +1,13 @@
 export type CheckStatus = "pass" | "partial" | "fail" | "not-evaluable";
+export type ReaderTier = "confirmed" | "early" | "low";
+export type SignalReaders = {
+  tier: ReaderTier;
+  label: string;
+  summary: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  asOf: string;
+};
 export type Check = {
   id: string;
   label: string;
@@ -11,6 +20,7 @@ export type Check = {
   source: string;
   sourceLabel?: string;
   additionalSources?: { label: string; url: string }[];
+  readers?: SignalReaders;
   url?: string;
 };
 export type Block = { id: string; label: string; description: string; checks: Check[] };
@@ -22,6 +32,7 @@ export type SiteMetadata = {
 };
 export type Report = {
   version: 1;
+  rubricVersion?: number;
   domain: string;
   origin: string;
   scannedAt: string;
@@ -45,6 +56,7 @@ export type Probe = {
 };
 export type Requester = (url: string, accept?: string) => Promise<Probe>;
 
+export const RUBRIC_VERSION = 2;
 export const COOLDOWN_MS = 10 * 60 * 1000;
 export const SITE_URL = "https://readyforagents.dev";
 export const CACHE_HEADERS = {

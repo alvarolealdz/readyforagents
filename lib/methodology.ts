@@ -1,5 +1,11 @@
 export const methodologyChangelog = [
   {
+    id: "2026-12-28-markdown-and-agent-skills",
+    date: "2026-12-28",
+    summary:
+      "Full Markdown credit now requires Content-Type: text/markdown and Vary: Accept on the negotiated response. Added a structural check for /.well-known/agent-skills/index.json and rebalanced Protocols to 8 points for MCP, 7 for A2A and 3 for Agent Skills, with the block still worth 25. Added dated, sourced reader labels for each signal. The Dec 20 reference scores were not recalculated.",
+  },
+  {
     id: "2026-12-25-robots-html-detection",
     date: "2026-12-25",
     summary:

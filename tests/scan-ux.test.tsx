@@ -56,7 +56,6 @@ describe("scan flow accessibility", () => {
     ]);
     for (const [, href] of destinations) {
       const { pathname, hash } = new URL(href, "https://readyforagents.dev");
-      if (pathname === "/guides") continue;
       expect(
         existsSync(new URL(`../app${pathname === "/" ? "" : pathname}/page.tsx`, import.meta.url)),
       ).toBe(true);

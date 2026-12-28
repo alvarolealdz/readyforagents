@@ -19,6 +19,8 @@ import RankingsPage, { metadata as rankings } from "../app/rankings/page";
 import WebMcpRouteTestsPage, { metadata as webMcpRouteTests } from "../app/webmcp-route-tests/page";
 import WebMcpX402Page, { metadata as webMcpX402 } from "../app/webmcp-x402/page";
 import { RankingsTable } from "../components/rankings-table";
+import { ReportView } from "../components/report-view";
+import { compareToBenchmarks, REFERENCE_BENCHMARKS } from "../lib/benchmarks";
 import { exampleReport } from "../lib/example";
 import { lastReviewed, methodologyChangelog } from "../lib/methodology";
 import { SECTOR_RANKINGS } from "../lib/rankings";
@@ -350,6 +352,47 @@ describe("public search metadata", () => {
     );
   });
 
+  it("distinguishes current and reference rubrics and dates the early MCP reader evidence", () => {
+    const report = elements(renderToStaticMarkup(<ExamplePage />));
+    const methodology = elements(renderToStaticMarkup(<MethodologyPage />));
+    const reportDate = report.find((node) => attr(node, "class") === "report-date");
+    expect(reportDate && textOf(reportDate)).toContain("Rubric v2");
+    const footnote = report.find((node) => attr(node, "class") === "benchmark-footnote");
+    expect(footnote && textOf(footnote)).toContain("(Rubric v1).");
+    expect(footnote && textOf(footnote)).toContain(
+      "The reference scores use a different rubric and were not recalculated.",
+    );
+    const reference = methodology.find(
+      (node) => node.tagName === "p" && textOf(node).startsWith("We scanned a fixed list"),
+    );
+    expect(reference && textOf(reference)).toContain("with Rubric v1");
+    for (const nodes of [report, methodology]) {
+      const mcp = nodes.find((node) => {
+        if (nodes === report) return node.tagName === "details" && attr(node, "id") === "check-mcp";
+        return attr(node, "class") === "method-check" && textOf(node).startsWith("MCP discovery");
+      });
+      expect(mcp && textOf(mcp)).toContain("Early readers");
+      expect(mcp && textOf(mcp)).toContain("Evidence as of Dec 2026");
+    }
+  });
+
+  it("only ranks the report against the reference scores when rubric versions match", () => {
+    const comparison = compareToBenchmarks(exampleReport.score, exampleReport.domain);
+    expect(comparison.summary).toMatch(/^Above \d+ of \d+ reference scores/);
+
+    const summary = (rubricVersion: number) => {
+      const nodes = elements(
+        renderToStaticMarkup(<ReportView report={{ ...exampleReport, rubricVersion }} demo />),
+      );
+      const paragraph = nodes.find((node) => attr(node, "class") === "benchmark-summary");
+      return paragraph && textOf(paragraph);
+    };
+    expect(summary(REFERENCE_BENCHMARKS.rubricVersion)).toBe(comparison.summary);
+    expect(summary(REFERENCE_BENCHMARKS.rubricVersion + 1)).toBe(
+      "The reference set uses a different rubric, so these scores aren’t directly comparable.",
+    );
+  });
+
   it("renders the latest methodology review date and its changelog entry", () => {
     const nodes = elements(renderToStaticMarkup(<MethodologyPage />));
     const review = nodes.find(
@@ -365,13 +408,15 @@ describe("public search metadata", () => {
     expect(changelog).toBeGreaterThan(0);
     const latest = nodes.slice(changelog + 1).find((node) => node.tagName === "li");
     expect(latest && textOf(latest)).toContain(methodologyChangelog[0].summary);
-    expect(attr(dates[1], "datetime")).toBe(lastReviewed);
+    const changelogDate = nodes.slice(changelog + 1).find((node) => node.tagName === "time");
+    expect(changelogDate && attr(changelogDate, "datetime")).toBe(lastReviewed);
   });
 
   it("uses unique stable ids for methodology changelog entries", () => {
     const ids = methodologyChangelog.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual([
+      "2026-12-28-markdown-and-agent-skills",
       "2026-12-25-robots-html-detection",
       "2026-12-21-weekly-review",
       "2026-12-21-standards-update",
@@ -390,11 +435,13 @@ describe("public search metadata", () => {
         "RFC 8288 (Web Linking) ↗",
         "Schema.org SoftwareApplication ↗",
         "RFC 6797 (HSTS) ↗",
+        "RFC 9110 §12 (Content Negotiation) ↗",
+        "Agent Skills Discovery draft ↗",
       ]),
     );
     expect(
       sources.filter((source) => source === "Related reading: llms.txt proposal ↗"),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
     expect(sources).not.toContain("Specification / proposal ↗");
   });
 

@@ -68,7 +68,7 @@ const server = await createServer({
 
 try {
   const { scanDomain } = await server.ssrLoadModule("/lib/scanner/index.ts");
-  const { blockScore } = await server.ssrLoadModule("/lib/types.ts");
+  const { blockScore, RUBRIC_VERSION } = await server.ssrLoadModule("/lib/types.ts");
   const sites = [];
   const failures = [];
 
@@ -102,7 +102,7 @@ try {
   const scannedAt = sites[0].scannedAt.slice(0, 10);
   sites.sort((a, b) => b.score - a.score || a.domain.localeCompare(b.domain));
 
-  const dataset = { rubricVersion: 1, scannedAt, sites };
+  const dataset = { rubricVersion: RUBRIC_VERSION, scannedAt, sites };
   const output = new URL("../data/sector-rankings.json", import.meta.url);
   await writeFile(output, `${JSON.stringify(dataset, null, 2)}\n`);
   console.log(`Wrote ${sites.length} observed ranking scans to ${output.pathname}`);

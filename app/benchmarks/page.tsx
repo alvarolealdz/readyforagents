@@ -112,7 +112,9 @@ export default async function BenchmarksPage() {
             <p>
               <strong>Valid / evaluable</strong> counts full rubric matches among checks that could
               be evaluated. <strong>Evaluable / planned</strong> shows coverage. A dash means no
-              checks were evaluable. Partial matches count as evaluable but not valid.
+              checks were evaluable. Partial matches count as evaluable but not valid. Compare
+              validity rates across editions only when the rubric versions match. The monthly panel
+              tracks a fixed subset of report checks and does not include Agent Skills Discovery.
             </p>
             {STRATA.map((stratum) => {
               const totals = manifest.domainResults[stratum.id];

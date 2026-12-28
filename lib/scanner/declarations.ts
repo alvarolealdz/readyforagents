@@ -62,6 +62,18 @@ export function validAgentCard(value: unknown): boolean {
   );
 }
 
+export function validAgentSkills(value: unknown): boolean {
+  return (
+    object(value) &&
+    Array.isArray(value.skills) &&
+    value.skills.length > 0 &&
+    value.skills.every(
+      (skill: unknown) =>
+        object(skill) && text(skill.name) && text(skill.description) && text(skill.url),
+    )
+  );
+}
+
 export function validServerCard(value: unknown): boolean {
   return (
     object(value) &&

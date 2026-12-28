@@ -46,6 +46,31 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/methodology"/>
   </url>
   <url>
+    <loc>https://readyforagents.dev/guides</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/guides"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/guides"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/guides/nextjs</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/guides/nextjs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/guides/nextjs"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/guides/shopify</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/guides/shopify"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/guides/shopify"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/guides/wordpress</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/guides/wordpress"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/guides/wordpress"/>
+  </url>
+  <url>
+    <loc>https://readyforagents.dev/guides/cloudflare</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/guides/cloudflare"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/guides/cloudflare"/>
+  </url>
+  <url>
     <loc>https://readyforagents.dev/benchmarks</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/benchmarks"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/benchmarks"/>

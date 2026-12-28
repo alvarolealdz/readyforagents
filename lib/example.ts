@@ -14,6 +14,13 @@ export function exampleObservations(): Observations {
     "text/html",
   );
   home.headers["strict-transport-security"] = "max-age=31536000";
+  home.headers.vary = "Accept";
+  const markdown = exampleProbe(
+    "/",
+    "# Example Product\n\nIllustrative Markdown describing a fictional product, used as a sample only.",
+    "text/markdown",
+  );
+  markdown.headers.vary = "Accept";
   return {
     home,
     robots: exampleProbe(
@@ -31,11 +38,7 @@ export function exampleObservations(): Observations {
       body: "Not found",
       headers: { "content-type": "text/plain" },
     },
-    markdown: exampleProbe(
-      "/",
-      "# Example Product\n\nIllustrative Markdown describing a fictional product, used as a sample only.",
-      "text/markdown",
-    ),
+    markdown,
     pricing: {
       url: "https://example.com/pricing.md",
       status: 404,
@@ -63,6 +66,12 @@ export function exampleObservations(): Observations {
       headers: {},
       body: "",
     },
+    agentSkills: {
+      url: "https://example.com/.well-known/agent-skills/index.json",
+      status: 404,
+      headers: {},
+      body: "",
+    },
     apiCatalog: {
       url: "https://example.com/.well-known/api-catalog",
       status: 404,
@@ -81,7 +90,7 @@ export function exampleObservations(): Observations {
 export const exampleReport = analyze(
   "example.com",
   exampleObservations(),
-  21,
+  22,
   1260,
   new Date("2026-12-19T12:00:00.000Z"),
 );
