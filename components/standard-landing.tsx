@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Faq, freeQuestion, JsonLd, type Question } from "@/components/faq";
 import { publicAlternates } from "@/lib/seo";
 
 type Standard = {
@@ -20,10 +21,12 @@ export function standardMetadata({ path, title, description }: Standard): Metada
 export function StandardLanding({
   standard: { path, title, description },
   children,
+  questions,
   showReportExample = false,
 }: {
   standard: Standard;
   children: ReactNode;
+  questions: Question[];
   showReportExample?: boolean;
 }) {
   return (
@@ -43,20 +46,17 @@ export function StandardLanding({
       <p>
         <Link href="/methodology">Read the scoring methodology and scan limits</Link>.
       </p>
-      <script
-        type="application/ld+json"
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: first-party JSON-LD with HTML delimiters escaped.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebPage",
-            name: title,
-            description,
-            url: `https://readyforagents.dev${path}`,
-            inLanguage: "en",
-          }).replace(/</g, "\\u003c"),
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: title,
+          description,
+          url: `https://readyforagents.dev${path}`,
+          inLanguage: "en",
         }}
       />
+      <Faq questions={[...questions, freeQuestion]} />
     </article>
   );
 }

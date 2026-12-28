@@ -591,6 +591,25 @@ code {
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
+.faq {
+  border-top: 1px solid var(--line);
+  margin-top: 36px;
+  padding: 32px 0;
+}
+.faq h2 {
+  font-size: 21px;
+  margin-bottom: 4px;
+}
+.faq h3 {
+  font-size: 16px;
+  margin: 18px 0 6px;
+}
+.faq p {
+  font-size: 14px;
+  line-height: 1.75;
+  max-width: 720px;
+  overflow-wrap: anywhere;
+}
 .code-preview {
   background: var(--surface);
   border: 1px solid #77818d;
@@ -2543,7 +2562,8 @@ code {
   }
   .prose > p,
   .prose > ul,
-  .prose > ol {
+  .prose > ol,
+  .prose .faq p {
     font-size: 12px;
   }
   .prose > h2 {

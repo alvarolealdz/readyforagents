@@ -84,6 +84,13 @@ export default function McpServerCardPost() {
         full schema, connect to the endpoint, sign in or call tools. Test the endpoint separately
         with an MCP client.
       </p>
+      <p>
+        If your server is listed on MCP District, look for it in the{" "}
+        <a href="https://mcpdistrict.com/weekly-checks">weekly MCP check results</a>, which show the
+        latest dated status for each included listing. The{" "}
+        <a href="https://mcpdistrict.com/methodology#results">MCP District methodology</a> explains
+        the statuses. These checks test a connection, not your server card.
+      </p>
 
       <script
         type="application/ld+json"

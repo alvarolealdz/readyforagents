@@ -2,101 +2,127 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://readyforagents.dev/</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/example</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/example"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/example"/>
   </url>
   <url>
+    <loc>https://readyforagents.dev/duel</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/duel"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/duel"/>
+  </url>
+  <url>
     <loc>https://readyforagents.dev/llms-txt</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/llms-txt"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/llms-txt"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/agent-card</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/agent-card"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/agent-card"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/pricing-md</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/pricing-md"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/pricing-md"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/mcp-server-card</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/mcp-server-card"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/mcp-server-card"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/webmcp-x402</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/webmcp-x402"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/webmcp-x402"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/webmcp-route-tests</loc>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/webmcp-route-tests"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/webmcp-route-tests"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/methodology</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/methodology"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/methodology"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/guides</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/guides"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/guides"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/guides/nextjs</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/guides/nextjs"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/guides/nextjs"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/guides/shopify</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/guides/shopify"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/guides/shopify"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/guides/wordpress</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/guides/wordpress"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/guides/wordpress"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/guides/cloudflare</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/guides/cloudflare"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/guides/cloudflare"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/benchmarks</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/benchmarks"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/benchmarks"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/rankings</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/rankings"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/rankings"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/blog</loc>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/blog"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/blog"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/blog/ai-catalog-ard-soft-404s</loc>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/blog/ai-catalog-ard-soft-404s"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/blog/ai-catalog-ard-soft-404s"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/blog/publish-mcp-server-card</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/blog/publish-mcp-server-card"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/blog/publish-mcp-server-card"/>
   </url>
   <url>
     <loc>https://readyforagents.dev/privacy</loc>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/privacy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/privacy"/>
   </url>

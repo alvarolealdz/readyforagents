@@ -3,16 +3,28 @@ import { StandardLanding, standardMetadata } from "@/components/standard-landing
 
 const standard = {
   path: "/webmcp-x402",
-  title: "WebMCP and x402 readiness check",
+  title: "WebMCP and x402 checker",
   description:
     "Check whether your home page declares a WebMCP tool and whether sampled responses advertise x402 v2 payment requirements.",
 } as const;
+
+const questions = [
+  {
+    question: "Does the WebMCP check run my JavaScript?",
+    answer:
+      "No. It does not run JavaScript, load external scripts, verify tool registration or submit forms.",
+  },
+  {
+    question: "Does the x402 check make a payment?",
+    answer: "No. It does not enumerate paid endpoints, verify payment terms or attempt a payment.",
+  },
+];
 
 export const metadata = standardMetadata(standard);
 
 export default function WebMcpX402Page() {
   return (
-    <StandardLanding standard={standard} showReportExample>
+    <StandardLanding standard={standard} showReportExample questions={questions}>
       <h2>What the WebMCP check looks for</h2>
       <p>
         An initial homepage HTML form with non-empty <code>toolname</code> and{" "}

@@ -6,22 +6,39 @@ Base URL: https://readyforagents.dev/
 
 ## Product
 
-- [Product overview](index.md): Scope, limits and what the scanner returns.
-- [Free pricing](pricing.md): No paid plans or accounts in v1.
+- [AI agent readiness checker](https://readyforagents.dev/): Scan a public domain for agent signals.
+- [Product overview](https://readyforagents.dev/index.md): Scope, limits and what the scanner returns.
+- [Free pricing](https://readyforagents.dev/pricing.md): No paid plans or accounts in v1.
 - [MCP server](https://readyforagents.dev/mcp): Streamable HTTP endpoint with one tool, scan_site, that returns a score and report link. Add it to an MCP client; it is not a web page.
+- [Example report](https://readyforagents.dev/example): Clearly labeled illustrative fixture, not a live scan.
+- [Domain Duel](https://readyforagents.dev/duel): Compare two domains' public agent signals.
+
+## Checkers
+
+- [llms.txt checker](https://readyforagents.dev/llms-txt): Check /llms.txt and draft a file.
+- [agent-card.json validator](https://readyforagents.dev/agent-card): Structural check of an A2A agent card and a draft generator.
+- [pricing.md checker](https://readyforagents.dev/pricing-md): Check for readable pricing Markdown and draft a file.
+- [MCP server card validator](https://readyforagents.dev/mcp-server-card): Check for a discoverable card for a remote MCP server.
+- [WebMCP and x402 checker](https://readyforagents.dev/webmcp-x402): Static WebMCP declarations and x402 v2 payment requirements.
 
 ## Documentation
 
-- [Scoring methodology](methodology): Exact rubric, sources and limitations.
-- [Platform guides](guides): How to publish the public signals the scanner checks and re-scan your site.
-- [Next.js guide](guides/nextjs): App Router metadata, public files and response headers.
-- [Shopify guide](guides/shopify): Liquid themes, app proxies and storefront routing limits.
-- [WordPress guide](guides/wordpress): Theme output, sitemaps and root files.
-- [Cloudflare guide](guides/cloudflare): Origin and Worker routes, edge headers and bot policies.
-- [Benchmarks](benchmarks): Monthly public-signal observations on a fixed CrUX panel.
-- [WebMCP Route Tests](webmcp-route-tests): Compare live WebMCP registrations and input schemas with Playwright in your own CI; separate from the public scanner.
-- [Privacy and data](privacy): Public reports, retention and usage measurement.
-- [Example report](example): Clearly labeled illustrative fixture, not a live scan.
+- [Scoring methodology](https://readyforagents.dev/methodology): Exact rubric, sources and limitations.
+- [Platform guides](https://readyforagents.dev/guides): How to publish the public signals the scanner checks and re-scan your site.
+- [Next.js guide](https://readyforagents.dev/guides/nextjs): App Router metadata, public files and response headers.
+- [Shopify guide](https://readyforagents.dev/guides/shopify): Liquid themes, app proxies and storefront routing limits.
+- [WordPress guide](https://readyforagents.dev/guides/wordpress): Theme output, sitemaps and root files.
+- [Cloudflare guide](https://readyforagents.dev/guides/cloudflare): Origin and Worker routes, edge headers and bot policies.
+- [Benchmarks](https://readyforagents.dev/benchmarks): Monthly public-signal observations on a fixed CrUX panel.
+- [Sector rankings](https://readyforagents.dev/rankings): Dated score snapshot of a hand-picked set of AI, developer tool and SaaS sites.
+- [WebMCP Route Tests](https://readyforagents.dev/webmcp-route-tests): Compare live WebMCP registrations and input schemas with Playwright in your own CI; separate from the public scanner.
+- [Privacy and data](https://readyforagents.dev/privacy): Public reports, retention and usage measurement.
+
+## Blog
+
+- [Blog](https://readyforagents.dev/blog): Guides to publishing and checking public web metadata for AI agents.
+- [Publish real /.well-known agent files, not soft 404s](https://readyforagents.dev/blog/ai-catalog-ard-soft-404s): Return JSON or HTTP 404 for AI Catalog and agent card paths.
+- [How to publish a discoverable MCP server card](https://readyforagents.dev/blog/publish-mcp-server-card): Publish a card and link it from your domain's AI Catalog.
 
 ## Support
 
