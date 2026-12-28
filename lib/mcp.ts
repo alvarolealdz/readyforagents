@@ -26,6 +26,7 @@ const output = z.object({
 });
 
 function createServer(ip: string) {
+  let scanInvoked = false;
   const server = new McpServer({ name: "readyforagents", version: "1.0.0" });
   server.registerTool(
     "scan_site",
@@ -40,6 +41,13 @@ function createServer(ip: string) {
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     async ({ domain }) => {
+      if (scanInvoked) {
+        return {
+          content: [{ type: "text", text: "Only one scan_site call is allowed per HTTP request." }],
+          isError: true,
+        };
+      }
+      scanInvoked = true;
       try {
         const { report, cached } = await runScan(domain, ip, getStore());
         const result = {
@@ -68,7 +76,7 @@ function createServer(ip: string) {
           content: [
             {
               type: "text",
-              text: `${result.domain}: ${result.score}/100 (${result.band}) public signal score, scanned ${result.scannedAt}.\nReport: ${result.reportUrl}\nOpening the report checks the domain again; it is not a permanent snapshot.`,
+              text: `${result.domain}: ${result.score}/100 (${result.band}) public signal score, scanned ${result.scannedAt}.\nReport: ${result.reportUrl}\nOpening the report runs a scan or reuses a recent result. This link is not a permanent snapshot.`,
             },
             { type: "text", text: JSON.stringify(result) },
           ],

@@ -27,12 +27,34 @@ async function main() {
     body: JSON.stringify({ domain: positionals[0] }),
     signal: AbortSignal.timeout(30_000),
   });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.report)
-    throw new Error(data.error || `Scan unavailable (HTTP ${response.status}).`);
-  const { domain, score, band, scannedAt } = data.report;
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message = data?.error;
+    throw new Error(
+      typeof message === "string" && message
+        ? message
+        : `Scan unavailable (HTTP ${response.status}).`,
+    );
+  }
+  const { domain, score, band, scannedAt } = data?.report ?? {};
+  const badgePath = data?.badgePath;
+  if (
+    typeof domain !== "string" ||
+    !domain ||
+    !Number.isInteger(score) ||
+    score < 0 ||
+    score > 100 ||
+    typeof band !== "string" ||
+    !band ||
+    typeof scannedAt !== "string" ||
+    !scannedAt ||
+    typeof badgePath !== "string" ||
+    !badgePath
+  ) {
+    throw new Error("Scan unavailable: the server returned an invalid report.");
+  }
   const reportUrl = new URL(`/report/${domain}`, base).href;
-  const badgeUrl = new URL(data.badgePath, base).href;
+  const badgeUrl = new URL(badgePath, base).href;
   if (values.json)
     console.log(JSON.stringify({ domain, score, band, scannedAt, reportUrl, badgeUrl }));
   else

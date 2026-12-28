@@ -18,6 +18,8 @@ const server = createServer((request, response) => {
     response.writeHead(domain === "limited.dev" ? 429 : 200, {
       "Content-Type": "application/json",
     });
+    if (domain === "empty.dev")
+      return response.end(JSON.stringify({ report: {}, badgePath: "/api/badge/empty.dev.svg" }));
     response.end(
       JSON.stringify(
         domain === "limited.dev"
@@ -67,6 +69,15 @@ describe("readyforagents CLI", () => {
     const result = await run(["site.dev", "--min-score", "41", "--json"]);
     expect(result.code).toBe(1);
     expect(JSON.parse(result.stdout)).toMatchObject({ score: 40, band: "Fair" });
+  });
+
+  it("exits 2 on an invalid successful report without printing or writing outputs", async () => {
+    const output = join(directory, "invalid-output");
+    const result = await run(["empty.dev", "--json", "--min-score=100"], { GITHUB_OUTPUT: output });
+    expect(result.code).toBe(2);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain("invalid report");
+    await expect(readFile(output, "utf8")).rejects.toThrow("ENOENT");
   });
 
   it("exits 2 on API and usage errors", async () => {

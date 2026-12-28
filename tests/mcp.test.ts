@@ -76,6 +76,30 @@ describe("MCP scan_site", () => {
     await client.close();
   });
 
+  it("runs one scan for a legacy batch POST", async () => {
+    const response = await POST(
+      new Request("https://readyforagents.dev/mcp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json, text/event-stream",
+        },
+        body: JSON.stringify(
+          ["one.batch-tool.dev", "two.batch-tool.dev"].map((domain, id) => ({
+            jsonrpc: "2.0",
+            id,
+            method: "tools/call",
+            params: { name: "scan_site", arguments: { domain } },
+          })),
+        ),
+      }),
+    );
+    const body = await response.text();
+    expect(body.match(/Only one scan_site call is allowed per HTTP request\./g)).toHaveLength(1);
+    expect(body).toContain("https://readyforagents.dev/report/one.batch-tool.dev");
+    expect(scanDomain).toHaveBeenCalledTimes(1);
+  });
+
   it("reports invalid domains as tool errors without scanning", async () => {
     const client = await connect("auto");
     const result = await client.callTool({
