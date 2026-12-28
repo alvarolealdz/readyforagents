@@ -108,6 +108,19 @@ describe("scan flow accessibility", () => {
     ]);
   });
 
+  it("declares WebMCP only on an opted-in single-site scan form", () => {
+    const home = elements(renderToStaticMarkup(<ScanForm webMcp />));
+    const form = home.find((node) => node.tagName === "form");
+    expect(form && attr(form, "toolname")).toBe("scan_site");
+    expect(form && attr(form, "tooldescription")).toContain("website domain");
+    const input = home.find((node) => node.tagName === "input" && attr(node, "name") === "domain");
+    expect(input && attr(input, "toolparamdescription")).toContain("Public HTTPS domain");
+    for (const props of [{}, { domain: "example.com", webMcp: true }]) {
+      const other = elements(renderToStaticMarkup(<ScanForm {...props} />));
+      expect(other.some((node) => attr(node, "toolname"))).toBe(false);
+    }
+  });
+
   it("shares the scan pending message without implying that unrelated routes run a scan", () => {
     const statusText = (html: string) =>
       elements(html)

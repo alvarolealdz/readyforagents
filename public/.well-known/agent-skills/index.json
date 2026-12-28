@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "scan-site",
+      "description": "Use Ready for Agents to check a public HTTPS domain for agent readiness signals and explain the resulting score.",
+      "type": "skill-md",
+      "url": "scan-site/SKILL.md",
+      "digest": "sha256:d8540e1b5b1f6bcf21192889d05e452b9aed7abb2a1088233b44d9a6df692515"
+    }
+  ]
+}

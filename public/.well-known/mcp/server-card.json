@@ -1,0 +1,8 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "dev.readyforagents/readyforagents",
+  "title": "Ready for Agents",
+  "description": "Scan a public HTTPS domain with scan_site to get its agent readiness score, check statuses, and report link.",
+  "version": "1.0.0",
+  "remotes": [{ "type": "streamable-http", "url": "https://readyforagents.dev/mcp" }]
+}

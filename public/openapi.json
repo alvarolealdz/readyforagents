@@ -1,0 +1,234 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ready for Agents HTTP API",
+    "version": "1.0.0",
+    "description": "Scan public HTTPS domains for agent readiness signals. No account is required. Browser requests to scan and MCP endpoints must be same-origin. Scan caching and rate limits are best-effort per instance."
+  },
+  "servers": [{ "url": "https://readyforagents.dev" }],
+  "paths": {
+    "/api/scan": {
+      "post": {
+        "operationId": "scanDomain",
+        "summary": "Scan a public HTTPS domain",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["domain"],
+                "properties": { "domain": { "$ref": "#/components/schemas/Domain" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current or recently cached report and a relative signed badge URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/ScanResult" },
+                    {
+                      "type": "object",
+                      "required": ["domain", "nextScanAt", "badgePath"],
+                      "properties": {
+                        "domain": { "$ref": "#/components/schemas/Domain" },
+                        "nextScanAt": { "type": "string", "format": "date-time" },
+                        "badgePath": { "type": "string", "format": "uri-reference" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": { "description": "Malformed JSON or invalid domain." },
+          "403": { "description": "Cross-origin browser request rejected." },
+          "409": { "$ref": "#/components/responses/ScanInProgress" },
+          "413": { "description": "Request body exceeds 1 KiB." },
+          "415": { "description": "Expected application/json." },
+          "422": { "description": "The scanner could not complete the scan." },
+          "429": { "$ref": "#/components/responses/ScanLimit" },
+          "503": { "description": "Scan service temporarily unavailable." }
+        }
+      }
+    },
+    "/api/duel": {
+      "post": {
+        "operationId": "compareDomains",
+        "summary": "Scan and compare two distinct public HTTPS domains",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["a", "b"],
+                "properties": {
+                  "a": { "$ref": "#/components/schemas/Domain" },
+                  "b": { "$ref": "#/components/schemas/Domain" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Both scan results and a relative signed comparison card URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["a", "b", "cardPath"],
+                  "properties": {
+                    "a": { "$ref": "#/components/schemas/ScanResult" },
+                    "b": { "$ref": "#/components/schemas/ScanResult" },
+                    "cardPath": { "type": "string", "format": "uri-reference" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Malformed JSON, invalid domains, or matching domains." },
+          "403": { "description": "Cross-origin browser request rejected." },
+          "409": { "$ref": "#/components/responses/ScanInProgress" },
+          "413": { "description": "Request body exceeds 1 KiB." },
+          "415": { "description": "Expected application/json." },
+          "422": { "description": "The scanner could not complete a scan." },
+          "429": { "$ref": "#/components/responses/ScanLimit" },
+          "503": { "description": "Duel service temporarily unavailable." }
+        }
+      }
+    },
+    "/api/badge/{domain}": {
+      "get": {
+        "operationId": "getScoreBadge",
+        "summary": "Get an SVG score badge without starting a scan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domain",
+            "required": true,
+            "description": "Canonical domain, optionally followed by .svg.",
+            "schema": { "type": "string", "examples": ["example.com.svg"] }
+          },
+          {
+            "in": "query",
+            "name": "s",
+            "description": "Signed token from badgePath. Without a token, the badge can only show the score if this instance still has the report.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Svg" },
+          "400": { "description": "Invalid domain or invalid, expired, or unavailable report." }
+        }
+      }
+    },
+    "/api/duel-card.svg": {
+      "get": {
+        "operationId": "getDuelCard",
+        "summary": "Get a signed SVG comparison card without starting scans",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "s",
+            "required": true,
+            "description": "Signed token from cardPath.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Svg" },
+          "400": { "description": "Missing, invalid, or expired signed comparison token." }
+        }
+      }
+    },
+    "/mcp": {
+      "description": "Stateless MCP Streamable HTTP endpoint. Use an MCP client to discover and call scan_site. Standalone GET streams, subscriptions and session termination are not supported.",
+      "post": {
+        "operationId": "sendMcpMessage",
+        "summary": "Send an MCP JSON-RPC message",
+        "description": "Send Accept: application/json, text/event-stream and the MCP protocol headers required by your client. Body limit: 16 KiB. Each HTTP request may invoke scan_site at most once.",
+        "externalDocs": {
+          "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["jsonrpc"],
+                "properties": { "jsonrpc": { "const": "2.0" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MCP JSON-RPC reply or event stream scoped to this exchange.",
+            "content": {
+              "application/json": { "schema": { "type": "object" } },
+              "text/event-stream": { "schema": { "type": "string" } }
+            }
+          },
+          "202": { "description": "Notification accepted with no response body." },
+          "403": { "description": "Cross-origin browser request rejected." },
+          "413": { "description": "Request body exceeds 16 KiB." },
+          "default": { "description": "MCP transport or protocol error." }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Domain": {
+        "type": "string",
+        "description": "Public HTTPS website domain.",
+        "examples": ["example.com"]
+      },
+      "ScanResult": {
+        "type": "object",
+        "required": ["cached", "report"],
+        "properties": {
+          "cached": { "type": "boolean" },
+          "report": {
+            "type": "object",
+            "required": ["domain", "score", "band", "scannedAt", "blocks"],
+            "properties": {
+              "domain": { "$ref": "#/components/schemas/Domain" },
+              "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "band": { "enum": ["Low", "Fair", "Good", "Strong"] },
+              "scannedAt": { "type": "string", "format": "date-time" },
+              "blocks": { "type": "array", "items": { "type": "object" } }
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "RetryAfter": {
+        "description": "Wait this many seconds before retrying.",
+        "schema": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "responses": {
+      "ScanInProgress": {
+        "description": "A scan is in progress or a report is being updated.",
+        "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } }
+      },
+      "ScanLimit": {
+        "description": "Free scan limit reached on the handling instance.",
+        "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } }
+      },
+      "Svg": {
+        "description": "SVG image.",
+        "content": { "image/svg+xml": { "schema": { "type": "string" } } }
+      }
+    }
+  }
+}

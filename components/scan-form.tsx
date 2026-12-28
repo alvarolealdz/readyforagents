@@ -6,7 +6,15 @@ import { normalizeDomain } from "@/lib/domain";
 import { duelPath, normalizeDuel } from "@/lib/duel";
 import { PendingStatus } from "./pending-status";
 
-export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?: string }) {
+export function ScanForm({
+  domain,
+  nextScanAt,
+  webMcp = false,
+}: {
+  domain?: string;
+  nextScanAt?: string;
+  webMcp?: boolean;
+}) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const competitorInput = useRef<HTMLInputElement>(null);
@@ -16,6 +24,7 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ side: "a" | "b"; message: string } | null>(null);
   const [remaining, setRemaining] = useState(0);
+  const scanTool = webMcp && !domain && !duel;
   useEffect(() => {
     if (!nextScanAt) return;
     const update = () =>
@@ -47,7 +56,14 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
     }
   }
   return (
-    <form onSubmit={submit} className={domain ? "rescan-form" : "scan-form"}>
+    <form
+      onSubmit={submit}
+      className={domain ? "rescan-form" : "scan-form"}
+      {...(scanTool && {
+        toolname: "scan_site",
+        tooldescription: "Open a public agent readiness report for a website domain.",
+      })}
+    >
       {!domain && (
         <fieldset className="scan-mode" aria-label="Scan mode" data-duel={duel}>
           {(["Scan", "Duel"] as const).map((mode) => (
@@ -75,6 +91,9 @@ export function ScanForm({ domain, nextScanAt }: { domain?: string; nextScanAt?:
               ref={input}
               id="domain"
               name="domain"
+              {...(scanTool && {
+                toolparamdescription: "Public HTTPS domain to scan, for example example.com.",
+              })}
               type="text"
               value={value}
               onChange={(e) => {
