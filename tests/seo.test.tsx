@@ -17,6 +17,8 @@ import Home from "../app/page";
 import PricingMdPage, { metadata as pricingMd } from "../app/pricing-md/page";
 import WebMcpRouteTestsPage, { metadata as webMcpRouteTests } from "../app/webmcp-route-tests/page";
 import WebMcpX402Page, { metadata as webMcpX402 } from "../app/webmcp-x402/page";
+import { ReportView } from "../components/report-view";
+import { compareToBenchmarks, REFERENCE_BENCHMARKS } from "../lib/benchmarks";
 import { exampleReport } from "../lib/example";
 import { lastReviewed, methodologyChangelog } from "../lib/methodology";
 import { attr, elements, scriptText, sitemapLocations, textOf } from "../lib/scanner/parse";
@@ -307,6 +309,23 @@ describe("public search metadata", () => {
       expect(mcp && textOf(mcp)).toContain("Early readers");
       expect(mcp && textOf(mcp)).toContain("Evidence as of Dec 2026");
     }
+  });
+
+  it("only ranks the report against the reference scores when rubric versions match", () => {
+    const comparison = compareToBenchmarks(exampleReport.score, exampleReport.domain);
+    expect(comparison.summary).toMatch(/^Above \d+ of \d+ reference scores/);
+
+    const summary = (rubricVersion: number) => {
+      const nodes = elements(
+        renderToStaticMarkup(<ReportView report={{ ...exampleReport, rubricVersion }} demo />),
+      );
+      const paragraph = nodes.find((node) => attr(node, "class") === "benchmark-summary");
+      return paragraph && textOf(paragraph);
+    };
+    expect(summary(REFERENCE_BENCHMARKS.rubricVersion)).toBe(comparison.summary);
+    expect(summary(REFERENCE_BENCHMARKS.rubricVersion + 1)).toBe(
+      "The reference set uses a different rubric, so these scores aren’t directly comparable.",
+    );
   });
 
   it("renders the latest methodology review date and its changelog entry", () => {

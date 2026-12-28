@@ -56,6 +56,7 @@ export function ReportView({
   const benchmarkDate = formatBenchmarkDate(REFERENCE_BENCHMARKS.scannedAt);
   const referenceVersion = REFERENCE_BENCHMARKS.rubricVersion;
   const rubricVersion = report.rubricVersion ?? RUBRIC_VERSION;
+  const rubricsDiffer = referenceVersion !== rubricVersion;
   const clampedScore = Math.max(0, Math.min(100, Math.round(report.score)));
   const fixPrompt = buildAgentFixPrompt(report);
   return (
@@ -196,7 +197,11 @@ export function ReportView({
         <div className="benchmark-header">
           <div>
             <h2 id="benchmark-title">Comparison with the reference set</h2>
-            <p className="benchmark-summary">{benchmark.summary}</p>
+            <p className="benchmark-summary">
+              {rubricsDiffer
+                ? "The reference set uses a different rubric, so these scores aren’t directly comparable."
+                : benchmark.summary}
+            </p>
           </div>
           <span className="benchmark-meta">
             Median {benchmark.stats.median}/100 · {benchmark.stats.sampleSize} sites
@@ -236,7 +241,7 @@ export function ReportView({
           {benchmark.stats.sampleSize} sites scanned on {benchmarkDate} (Rubric v{referenceVersion}
           ). This is not a representative sample or a site-quality ranking. Checks that could not be
           evaluated earned zero points.{" "}
-          {referenceVersion !== rubricVersion &&
+          {rubricsDiffer &&
             "The reference scores use a different rubric and were not recalculated. "}
           <Link href="/methodology#benchmarks">
             See all {benchmark.stats.sampleSize} reference sites and limitations →
