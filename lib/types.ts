@@ -22,6 +22,7 @@ export type Check = {
   additionalSources?: { label: string; url: string }[];
   readers?: SignalReaders;
   url?: string;
+  unreadableUrls?: string[];
 };
 export type Block = { id: string; label: string; description: string; checks: Check[] };
 export type SiteMetadata = {

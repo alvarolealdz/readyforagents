@@ -318,6 +318,11 @@ const observed = (evidence: string, origin: string) =>
 
 const fence = (content: string, type = "") => `\`\`\`${type}\n${content}\n\`\`\``;
 
+function affectedUrls(check: Check, origin: string): string {
+  const urls = check.unreadableUrls ?? (check.url ? [check.url] : []);
+  return [...new Set(urls.map((url) => safeUrl(url, origin) ?? "(URL omitted)"))].join(", ");
+}
+
 // A partial llms.txt may be a scoped file, which is the one to repair.
 function playbookFor(check: Check, origin: string): Playbook | undefined {
   const playbook = PLAYBOOKS[check.id];
@@ -351,7 +356,7 @@ function section(check: Check, index: number, origin: string): string {
     `Scan observed: ${observed(check.evidence, origin)}`,
     ...(unreadableSource
       ? [
-          "Some sampled URLs could not be read (HTTP error, timeout or bot challenge). Verify access restrictions before creating or overwriting files.",
+          `Some sampled URLs could not be read (HTTP error, timeout or bot challenge): ${affectedUrls(check, origin)}. Verify access restrictions before creating or overwriting files.`,
         ]
       : []),
     ...(playbook
@@ -411,7 +416,12 @@ Points available: ${corePoints} from checks to address${optionalPoints ? `, plus
     parts.push(
       `## Not evaluable in this scan (${unreadable.length})
 The scan could not read these, so they may already exist. Check each URL yourself, look for WAF, bot-protection, authentication, rate-limit or timeout causes, and report them. Do not overwrite anything without verifying access restrictions first.
-${unreadable.map((check) => `- ${check.label}${check.url ? `: ${safeUrl(check.url, origin) ?? "(URL omitted)"}` : ""}`).join("\n")}`,
+${unreadable
+  .map((check) => {
+    const urls = affectedUrls(check, origin);
+    return `- ${check.label}${urls ? `: ${urls}` : ""}`;
+  })
+  .join("\n")}`,
     );
   if (passing.length)
     parts.push(

@@ -320,6 +320,9 @@ function check(
     sourceLabel: sourceLabels[id] ?? "Specification / proposal",
     additionalSources: additionalSources[id],
     readers: signalReaders[id],
+    unreadableUrls: notEvaluable.length
+      ? [...new Set(notEvaluable.flatMap((p) => (p?.url ? [p.url] : [])))]
+      : undefined,
     url:
       (status === "not-evaluable" ? notEvaluable.find((p) => p?.url) : undefined)?.url ??
       probes.find((p) => p?.url)?.url,

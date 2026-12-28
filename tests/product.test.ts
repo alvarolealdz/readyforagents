@@ -384,6 +384,18 @@ describe("drafts, sharing and no-database lifecycle", () => {
     expect(prompt).not.toContain("Publish /llms.txt");
     expect(prompt).not.toContain("curl -sSL -D - https://example.com/llms.txt");
   });
+  it("lists every unreadable URL of a check in the fix prompt", () => {
+    const observations = exampleObservations();
+    observations.oauth = { ...observations.oauth, status: 503 };
+    observations.oauthServer = {
+      ...observations.oauth,
+      url: "https://example.com/.well-known/oauth-authorization-server",
+    };
+    const prompt = buildAgentFixPrompt(analyze("example.com", observations));
+    expect(prompt).toContain(
+      "- OAuth discovery: https://example.com/.well-known/oauth-protected-resource, https://example.com/.well-known/oauth-authorization-server",
+    );
+  });
   it("preserves a dated badge across cache loss and rejects wrong domains and expired badges", () => {
     const badge = badgeToken(exampleReport);
     expect(readBadgeToken(badge, "example.com", Date.parse(exampleReport.scannedAt))).toBe(
