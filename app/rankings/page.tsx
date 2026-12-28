@@ -7,7 +7,7 @@ import { publicAlternates } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Sector Rankings",
   description:
-    "Compare 50 AI, developer tool and SaaS websites by their observed public agent-readiness signals.",
+    "Compare public agent-readiness scores for a hand-picked set of 50 AI, developer tool and SaaS websites. This snapshot is not representative of those sectors.",
   alternates: publicAlternates("/rankings"),
 };
 
@@ -16,18 +16,25 @@ const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: 
 export default function RankingsPage() {
   const { sites, rubricVersion, scannedAt } = SECTOR_RANKINGS;
   const scanDate = dateFormat.format(new Date(scannedAt));
+  const sitesWithUnevaluableChecks = sites.filter((site) => site.notEvaluableChecks > 0).length;
 
   return (
     <article className="prose rankings-page">
       <h1>Agent readiness sector rankings</h1>
       <p className="lead">
-        See how {sites.length} selected AI, developer tool and SaaS websites score on public signals
-        that help agents discover, read and use a site.
+        See how {sites.length} hand-picked AI, developer tool and SaaS websites scored on public
+        signals that help agents discover, read and use a site. This snapshot is not representative
+        of those sectors.
       </p>
       <p>
-        Scanned <time dateTime={scannedAt}>{scanDate}</time> (UTC) · Rubric v{rubricVersion}. Bot
-        challenges and web application firewalls can leave checks unevaluated. Scores reflect what
-        the scanner could verify, not the capabilities a site may actually support.
+        Scanned <time dateTime={scannedAt}>{scanDate}</time> (UTC) · Rubric v{rubricVersion}. Checks
+        the scanner couldn’t evaluate earn no points; the score still uses a 100-point scale. A low
+        score does not prove a site lacks those capabilities.
+      </p>
+      <p>
+        The table shows snapshot scores. Running a scan uses the scanner’s current result and may
+        return a different score. {sitesWithUnevaluableChecks} of {sites.length} sites had at least
+        one check the scanner couldn’t evaluate.
       </p>
       <p>
         <Link href="/">Scan your domain →</Link>

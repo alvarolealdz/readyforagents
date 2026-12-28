@@ -67,6 +67,26 @@ describe("public search metadata", () => {
     const page = elements(renderToStaticMarkup(<RankingsPage />));
     const heading = page.find((node) => node.tagName === "h1");
     expect(heading && textOf(heading)).toBe("Agent readiness sector rankings");
+    expect(rankings.description).toContain("This snapshot is not representative of those sectors.");
+    const paragraphs = page.filter((node) => node.tagName === "p").map(textOf);
+    expect(
+      paragraphs.some(
+        (text) => text.includes("hand-picked") && text.includes("not representative"),
+      ),
+    ).toBe(true);
+    expect(
+      paragraphs.some((text) =>
+        text.includes("earn no points; the score still uses a 100-point scale"),
+      ),
+    ).toBe(true);
+    expect(
+      paragraphs.some((text) => text.includes("Running a scan uses the scanner’s current result")),
+    ).toBe(true);
+    expect(page.filter((node) => node.tagName === "th").map(textOf)).toContain("Scan");
+    const scanLinks = page.filter(
+      (node) => node.tagName === "a" && attr(node, "href").startsWith("/report/"),
+    );
+    expect(scanLinks.every((link) => textOf(link).startsWith("Run a scan for "))).toBe(true);
     const links = page.filter((node) => node.tagName === "a").map((node) => attr(node, "href"));
     expect(links).toEqual(expect.arrayContaining(["/", "/benchmarks", "/methodology"]));
     expect(links.filter((href) => href?.startsWith("/report/"))).toHaveLength(50);

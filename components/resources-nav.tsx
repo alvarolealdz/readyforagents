@@ -11,10 +11,11 @@ const resources = [
 ];
 
 export function ResourcesNav() {
-  return <ResourcesDisclosure key={usePathname()} />;
+  const pathname = usePathname();
+  return <ResourcesDisclosure key={pathname} pathname={pathname} />;
 }
 
-function ResourcesDisclosure() {
+function ResourcesDisclosure({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const disclosure = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -62,7 +63,18 @@ function ResourcesDisclosure() {
       <ul id="resources-links" className="resources-links" hidden={!open}>
         {resources.map(({ href, label }) => (
           <li key={href}>
-            <Link href={href} prefetch={false} onClick={() => setOpen(false)}>
+            <Link
+              href={href}
+              prefetch={false}
+              aria-current={pathname === href ? "page" : undefined}
+              onNavigate={(event) => {
+                setOpen(false);
+                if (pathname === href) {
+                  event.preventDefault();
+                  trigger.current?.focus();
+                }
+              }}
+            >
               {label}
             </Link>
           </li>

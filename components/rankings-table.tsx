@@ -72,7 +72,7 @@ export function RankingsTable({ sites }: { sites: readonly RankingEntry[] }) {
                 Block scores <span>(out of 25)</span>
               </th>
               <th scope="col" role="columnheader">
-                Report
+                Scan
               </th>
             </tr>
           </thead>
@@ -113,7 +113,7 @@ export function RankingsTable({ sites }: { sites: readonly RankingEntry[] }) {
                   </td>
                   <td className="rankings-report" role="cell">
                     <Link href={`/report/${entry.domain}`} prefetch={false}>
-                      Scan report<span className="sr-only"> for {entry.domain}</span>
+                      Run a scan<span className="sr-only"> for {entry.domain}</span>
                       <span aria-hidden="true"> →</span>
                     </Link>
                   </td>
