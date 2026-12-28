@@ -82,10 +82,18 @@ export function buildAgentFixPrompt(report: Report): string | null {
     const info = CHECK_TARGETS[check.id];
     const statusLabel = check.status === "partial" ? "Partial" : "Not detected";
     const available = check.max - check.points;
+    const hasUnreadableSource =
+      check.status === "partial" &&
+      check.evidence.includes("Could not evaluate these sampled sources:");
     const lines = [
       `${index + 1}. ${check.label} (${statusLabel}, ${check.points}/${check.max}, +${available} pts)`,
       ...(info ? [`   - Target: ${info.target}`] : []),
       `   - Action: ${line(check.fix)}`,
+      ...(hasUnreadableSource
+        ? [
+            "   - Note: Some sampled URLs for this check could not be evaluated (HTTP error, timeout or bot challenge). Verify access restrictions before creating or overwriting files.",
+          ]
+        : []),
       ...(info?.optional ? [`   - Optional: ${info.optional}`] : []),
       `   - Reference: ${check.source}`,
     ];
