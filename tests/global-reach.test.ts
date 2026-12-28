@@ -18,6 +18,7 @@ import { metadata as methodology } from "../app/methodology/page";
 import { metadata as home } from "../app/page";
 import { metadata as pricingMd } from "../app/pricing-md/page";
 import { metadata as privacy } from "../app/privacy/page";
+import { metadata as rankings } from "../app/rankings/page";
 import ReportPage, { generateMetadata } from "../app/report/[domain]/page";
 import { metadata as webmcpRouteTests } from "../app/webmcp-route-tests/page";
 import { metadata as webmcpX402 } from "../app/webmcp-x402/page";
@@ -46,6 +47,7 @@ const publicPages: [string, Metadata][] = [
     ),
   )),
   ["/benchmarks", benchmarks],
+  ["/rankings", rankings],
   ["/blog", blog],
   ["/blog/ai-catalog-ard-soft-404s", aiCatalogPost],
   ["/blog/publish-mcp-server-card", mcpPost],

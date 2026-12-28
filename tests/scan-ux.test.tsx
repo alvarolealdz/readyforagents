@@ -1,16 +1,24 @@
+import { existsSync } from "node:fs";
 import { createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import RootLayout from "../app/layout";
 import Loading from "../app/loading";
+import Home from "../app/page";
 import LoadingReport from "../app/report/[domain]/loading";
 import { ReportClient } from "../components/report-client";
 import { ReportView } from "../components/report-view";
+import { ResourcesNav } from "../components/resources-nav";
 import { ScanForm } from "../components/scan-form";
 import { exampleReport } from "../lib/example";
 import { attr, elements, textOf } from "../lib/scanner/parse";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const navigation = vi.hoisted(() => ({ usePathname: vi.fn(() => "/") }));
+
+vi.mock("next/navigation", () => ({
+  usePathname: navigation.usePathname,
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 describe("scan flow accessibility", () => {
   it("makes the skip link target focusable", () => {
@@ -26,6 +34,47 @@ describe("scan flow accessibility", () => {
     expect(skip && attr(skip, "href")).toBe("#main");
     expect(main && attr(main, "id")).toBe("main");
     expect(main && attr(main, "tabindex")).toBe("-1");
+  });
+
+  it("renders a collapsed Resources disclosure with the three requested destinations", () => {
+    const nodes = elements(renderToStaticMarkup(<RootLayout>Content</RootLayout>));
+    const trigger = nodes.find((node) => node.tagName === "button" && textOf(node) === "Resources");
+    expect(trigger && attr(trigger, "aria-expanded")).toBe("false");
+    const controls = trigger && attr(trigger, "aria-controls");
+    const links = controls ? nodes.find((node) => attr(node, "id") === controls) : undefined;
+    expect(links?.attrs.some(({ name }) => name === "hidden")).toBe(true);
+    const destinations =
+      links?.childNodes
+        .flatMap((node) => ("childNodes" in node ? node.childNodes : []))
+        .filter((node) => "tagName" in node)
+        .filter((node) => node.tagName === "a")
+        .map((node) => [textOf(node), attr(node, "href")] as const) ?? [];
+    expect(destinations).toEqual([
+      ["Methodology", "/#methodology"],
+      ["Rankings", "/rankings"],
+      ["Guides", "/guides"],
+    ]);
+    for (const [, href] of destinations) {
+      const { pathname, hash } = new URL(href, "https://readyforagents.dev");
+      expect(
+        existsSync(new URL(`../app${pathname === "/" ? "" : pathname}/page.tsx`, import.meta.url)),
+      ).toBe(true);
+      if (hash) {
+        expect(
+          elements(renderToStaticMarkup(<Home />)).some(
+            (node) => attr(node, "id") === hash.slice(1),
+          ),
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("marks only the Resources link for the current page", () => {
+    navigation.usePathname.mockReturnValueOnce("/rankings");
+    const links = elements(renderToStaticMarkup(<ResourcesNav />)).filter(
+      (node) => node.tagName === "a" && attr(node, "aria-current") === "page",
+    );
+    expect(links.map((link) => attr(link, "href"))).toEqual(["/rankings"]);
   });
 
   it("keeps the domain field's label and help while providing a separate status region", () => {

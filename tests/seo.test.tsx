@@ -15,12 +15,15 @@ import McpServerCardPage, { metadata as mcpServerCard } from "../app/mcp-server-
 import MethodologyPage from "../app/methodology/page";
 import Home from "../app/page";
 import PricingMdPage, { metadata as pricingMd } from "../app/pricing-md/page";
+import RankingsPage, { metadata as rankings } from "../app/rankings/page";
 import WebMcpRouteTestsPage, { metadata as webMcpRouteTests } from "../app/webmcp-route-tests/page";
 import WebMcpX402Page, { metadata as webMcpX402 } from "../app/webmcp-x402/page";
+import { RankingsTable } from "../components/rankings-table";
 import { ReportView } from "../components/report-view";
 import { compareToBenchmarks, REFERENCE_BENCHMARKS } from "../lib/benchmarks";
 import { exampleReport } from "../lib/example";
 import { lastReviewed, methodologyChangelog } from "../lib/methodology";
+import { SECTOR_RANKINGS } from "../lib/rankings";
 import { attr, elements, scriptText, sitemapLocations, textOf } from "../lib/scanner/parse";
 import { blockScore } from "../lib/types";
 
@@ -60,6 +63,68 @@ function jsonLd(nodes: ReturnType<typeof elements>) {
 }
 
 describe("public search metadata", () => {
+  it("indexes rankings and pre-renders links to reports and the scanner", () => {
+    const sitemap = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+    expect(sitemapLocations(sitemap)).toContain(`${origin}/rankings`);
+    expect(rankings.alternates?.canonical).toBe("/rankings");
+    const page = elements(renderToStaticMarkup(<RankingsPage />));
+    const heading = page.find((node) => node.tagName === "h1");
+    expect(heading && textOf(heading)).toBe("Agent readiness sector rankings");
+    expect(rankings.description).toContain("This snapshot is not representative of those sectors.");
+    const paragraphs = page.filter((node) => node.tagName === "p").map(textOf);
+    expect(
+      paragraphs.some(
+        (text) => text.includes("hand-picked") && text.includes("not representative"),
+      ),
+    ).toBe(true);
+    expect(
+      paragraphs.some((text) =>
+        text.includes("earn no points; the score still uses a 100-point scale"),
+      ),
+    ).toBe(true);
+    expect(
+      paragraphs.some((text) => text.includes("Running a scan uses the scanner’s current result")),
+    ).toBe(true);
+    expect(page.filter((node) => node.tagName === "th").map(textOf)).toContain("Scan");
+    const scanLinks = page.filter(
+      (node) => node.tagName === "a" && attr(node, "href").startsWith("/report/"),
+    );
+    expect(scanLinks.every((link) => textOf(link).startsWith("Run a scan for "))).toBe(true);
+    const links = page.filter((node) => node.tagName === "a").map((node) => attr(node, "href"));
+    expect(links).toEqual(expect.arrayContaining(["/", "/benchmarks", "/methodology"]));
+    expect(links.filter((href) => href?.startsWith("/report/"))).toHaveLength(50);
+    expect(links.filter((href) => href.startsWith("/duel/"))).toHaveLength(50);
+    const home = elements(renderToStaticMarkup(<Home />));
+    expect(
+      home.some((node) => node.tagName === "section" && attr(node, "id") === "methodology"),
+    ).toBe(true);
+  });
+
+  it("does not present an empty ranking as a set of zero scores", () => {
+    const page = elements(renderToStaticMarkup(<RankingsTable sites={[]} />));
+    const summary = page.find((node) => node.tagName === "output");
+    expect(summary && textOf(summary)).toBe("No scored sites in this sector.");
+    expect(page.some((node) => node.tagName === "table")).toBe(false);
+  });
+
+  it("duels a sector leader with its runner-up and other rows with their own sector leader", () => {
+    const baseline = SECTOR_RANKINGS.sites[0];
+    const sites = [
+      { ...baseline, domain: "runner-up.test", sector: "ai" as const, score: 40 },
+      { ...baseline, domain: "sector-leader.test", sector: "ai" as const, score: 60 },
+      { ...baseline, domain: "third.test", sector: "ai" as const, score: 20 },
+      { ...baseline, domain: "solo.test", sector: "saas" as const, score: 90 },
+    ];
+    const duels = elements(renderToStaticMarkup(<RankingsTable sites={sites} />)).filter(
+      (node) => node.tagName === "a" && attr(node, "href").startsWith("/duel/"),
+    );
+    expect(duels.map((node) => [attr(node, "href"), textOf(node)])).toEqual([
+      ["/duel/sector-leader.test/vs/runner-up.test", "Duel sector-leader.test vs runner-up.test"],
+      ["/duel/runner-up.test/vs/sector-leader.test", "Duel runner-up.test vs sector-leader.test"],
+      ["/duel/third.test/vs/sector-leader.test", "Duel third.test vs sector-leader.test"],
+    ]);
+  });
+
   it("indexes the WebMCP route tests guide and links it from the structural check", () => {
     const path = "/webmcp-route-tests";
     const sitemap = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");

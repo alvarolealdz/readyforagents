@@ -76,6 +76,11 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/benchmarks"/>
   </url>
   <url>
+    <loc>https://readyforagents.dev/rankings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/rankings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/rankings"/>
+  </url>
+  <url>
     <loc>https://readyforagents.dev/blog</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://readyforagents.dev/blog"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://readyforagents.dev/blog"/>

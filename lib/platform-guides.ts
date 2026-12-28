@@ -48,7 +48,7 @@ export const guideChecks = [
         title: "Clean Markdown",
         points: 9,
         target:
-          "For 9 points, return HTTP 200 with clean Markdown, Content-Type: text/markdown and Accept listed in Vary when GET / sends Accept: text/markdown. Keep the HTML homepage for browsers. A clean HTTP 200 homepage response served as text/plain, or as text/markdown without Vary: Accept, earns 5 points. A clean HTTP 200 fallback at /index.md or /llms-full.txt served as text/markdown or text/plain also earns 5. Start a heading line with `# ` followed by the title, use at least 30 trimmed characters, and omit any HTML document wrapper. The scanner does not detect Setext H1 headings (titles underlined with =). The scanner tries /llms-full.txt only if the homepage and /index.md do not qualify and the scan budget allows.",
+          "For 9 points, return HTTP 200 with clean Markdown, Content-Type: text/markdown and Accept listed in Vary when GET / sends Accept: text/markdown. Keep the HTML homepage for browsers. A clean HTTP 200 homepage response served as text/plain, or as text/markdown without Vary: Accept, earns 5 points. A clean HTTP 200 fallback at /index.md or /llms-full.txt served as text/markdown or text/plain also earns 5. Start a heading line with a hash sign (#), then a space and the title. Use at least 30 trimmed characters and omit any HTML document wrapper. The scanner does not detect Setext H1 headings (titles underlined with =). The scanner tries /llms-full.txt only if the homepage and /index.md do not qualify and the scan budget allows.",
       },
       {
         id: "pricing",

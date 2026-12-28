@@ -1,0 +1,656 @@
+{
+  "rubricVersion": 1,
+  "scannedAt": "2026-12-28",
+  "sites": [
+    {
+      "domain": "fly.io",
+      "sector": "devtools",
+      "score": 83,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 18,
+        "trust": 15
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:50:21.683Z"
+    },
+    {
+      "domain": "resend.com",
+      "sector": "devtools",
+      "score": 78,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 14,
+        "trust": 14
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:50:10.349Z"
+    },
+    {
+      "domain": "netlify.com",
+      "sector": "devtools",
+      "score": 71,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 14,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:50:12.275Z"
+    },
+    {
+      "domain": "supabase.com",
+      "sector": "devtools",
+      "score": 71,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 14,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:50:11.159Z"
+    },
+    {
+      "domain": "render.com",
+      "sector": "devtools",
+      "score": 69,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 7,
+        "trust": 12
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:50:23.199Z"
+    },
+    {
+      "domain": "neon.tech",
+      "sector": "devtools",
+      "score": 66,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 4,
+        "trust": 12
+      },
+      "notEvaluableChecks": 4,
+      "scannedAt": "2026-12-28T07:50:12.939Z"
+    },
+    {
+      "domain": "zapier.com",
+      "sector": "saas",
+      "score": 66,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 4,
+        "trust": 12
+      },
+      "notEvaluableChecks": 1,
+      "scannedAt": "2026-12-28T07:50:41.544Z"
+    },
+    {
+      "domain": "prisma.io",
+      "sector": "devtools",
+      "score": 65,
+      "blocks": {
+        "discovery": 21,
+        "content": 25,
+        "protocols": 0,
+        "trust": 19
+      },
+      "notEvaluableChecks": 3,
+      "scannedAt": "2026-12-28T07:50:25.533Z"
+    },
+    {
+      "domain": "vercel.com",
+      "sector": "devtools",
+      "score": 64,
+      "blocks": {
+        "discovery": 16,
+        "content": 25,
+        "protocols": 4,
+        "trust": 19
+      },
+      "notEvaluableChecks": 2,
+      "scannedAt": "2026-12-28T07:50:14.039Z"
+    },
+    {
+      "domain": "mintlify.com",
+      "sector": "devtools",
+      "score": 60,
+      "blocks": {
+        "discovery": 21,
+        "content": 25,
+        "protocols": 0,
+        "trust": 14
+      },
+      "notEvaluableChecks": 3,
+      "scannedAt": "2026-12-28T07:50:14.987Z"
+    },
+    {
+      "domain": "clerk.com",
+      "sector": "devtools",
+      "score": 59,
+      "blocks": {
+        "discovery": 21,
+        "content": 17,
+        "protocols": 14,
+        "trust": 7
+      },
+      "notEvaluableChecks": 6,
+      "scannedAt": "2026-12-28T07:50:24.018Z"
+    },
+    {
+      "domain": "planetscale.com",
+      "sector": "devtools",
+      "score": 57,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 4,
+        "trust": 3
+      },
+      "notEvaluableChecks": 1,
+      "scannedAt": "2026-12-28T07:50:20.841Z"
+    },
+    {
+      "domain": "railway.com",
+      "sector": "devtools",
+      "score": 57,
+      "blocks": {
+        "discovery": 25,
+        "content": 25,
+        "protocols": 4,
+        "trust": 3
+      },
+      "notEvaluableChecks": 1,
+      "scannedAt": "2026-12-28T07:50:22.682Z"
+    },
+    {
+      "domain": "linear.app",
+      "sector": "saas",
+      "score": 55,
+      "blocks": {
+        "discovery": 21,
+        "content": 22,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:50:27.826Z"
+    },
+    {
+      "domain": "retool.com",
+      "sector": "saas",
+      "score": 54,
+      "blocks": {
+        "discovery": 21,
+        "content": 21,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:50:43.976Z"
+    },
+    {
+      "domain": "github.com",
+      "sector": "devtools",
+      "score": 53,
+      "blocks": {
+        "discovery": 17,
+        "content": 14,
+        "protocols": 10,
+        "trust": 12
+      },
+      "notEvaluableChecks": 2,
+      "scannedAt": "2026-12-28T07:50:15.912Z"
+    },
+    {
+      "domain": "huggingface.co",
+      "sector": "ai",
+      "score": 50,
+      "blocks": {
+        "discovery": 13,
+        "content": 9,
+        "protocols": 14,
+        "trust": 14
+      },
+      "notEvaluableChecks": 1,
+      "scannedAt": "2026-12-28T07:49:49.324Z"
+    },
+    {
+      "domain": "replicate.com",
+      "sector": "ai",
+      "score": 50,
+      "blocks": {
+        "discovery": 21,
+        "content": 18,
+        "protocols": 4,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:49:59.087Z"
+    },
+    {
+      "domain": "cloudflare.com",
+      "sector": "devtools",
+      "score": 49,
+      "blocks": {
+        "discovery": 21,
+        "content": 17,
+        "protocols": 4,
+        "trust": 7
+      },
+      "notEvaluableChecks": 8,
+      "scannedAt": "2026-12-28T07:50:16.534Z"
+    },
+    {
+      "domain": "sentry.io",
+      "sector": "devtools",
+      "score": 49,
+      "blocks": {
+        "discovery": 21,
+        "content": 17,
+        "protocols": 4,
+        "trust": 7
+      },
+      "notEvaluableChecks": 8,
+      "scannedAt": "2026-12-28T07:50:17.494Z"
+    },
+    {
+      "domain": "posthog.com",
+      "sector": "devtools",
+      "score": 45,
+      "blocks": {
+        "discovery": 13,
+        "content": 17,
+        "protocols": 10,
+        "trust": 5
+      },
+      "notEvaluableChecks": 9,
+      "scannedAt": "2026-12-28T07:50:18.120Z"
+    },
+    {
+      "domain": "calendly.com",
+      "sector": "saas",
+      "score": 44,
+      "blocks": {
+        "discovery": 17,
+        "content": 8,
+        "protocols": 0,
+        "trust": 19
+      },
+      "notEvaluableChecks": 2,
+      "scannedAt": "2026-12-28T07:50:40.280Z"
+    },
+    {
+      "domain": "cursor.com",
+      "sector": "ai",
+      "score": 41,
+      "blocks": {
+        "discovery": 17,
+        "content": 12,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:49:50.890Z"
+    },
+    {
+      "domain": "mistral.ai",
+      "sector": "ai",
+      "score": 41,
+      "blocks": {
+        "discovery": 17,
+        "content": 12,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:49:55.483Z"
+    },
+    {
+      "domain": "stripe.com",
+      "sector": "saas",
+      "score": 41,
+      "blocks": {
+        "discovery": 17,
+        "content": 12,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:50:31.068Z"
+    },
+    {
+      "domain": "elevenlabs.io",
+      "sector": "ai",
+      "score": 39,
+      "blocks": {
+        "discovery": 21,
+        "content": 9,
+        "protocols": 4,
+        "trust": 5
+      },
+      "notEvaluableChecks": 7,
+      "scannedAt": "2026-12-28T07:50:02.354Z"
+    },
+    {
+      "domain": "intercom.com",
+      "sector": "saas",
+      "score": 39,
+      "blocks": {
+        "discovery": 21,
+        "content": 9,
+        "protocols": 4,
+        "trust": 5
+      },
+      "notEvaluableChecks": 10,
+      "scannedAt": "2026-12-28T07:50:35.337Z"
+    },
+    {
+      "domain": "deepmind.google",
+      "sector": "ai",
+      "score": 38,
+      "blocks": {
+        "discovery": 17,
+        "content": 14,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 4,
+      "scannedAt": "2026-12-28T07:50:09.293Z"
+    },
+    {
+      "domain": "loom.com",
+      "sector": "saas",
+      "score": 37,
+      "blocks": {
+        "discovery": 13,
+        "content": 12,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 6,
+      "scannedAt": "2026-12-28T07:50:37.550Z"
+    },
+    {
+      "domain": "slack.com",
+      "sector": "saas",
+      "score": 33,
+      "blocks": {
+        "discovery": 17,
+        "content": 9,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:50:30.278Z"
+    },
+    {
+      "domain": "airtable.com",
+      "sector": "saas",
+      "score": 32,
+      "blocks": {
+        "discovery": 9,
+        "content": 9,
+        "protocols": 0,
+        "trust": 14
+      },
+      "notEvaluableChecks": 2,
+      "scannedAt": "2026-12-28T07:50:37.080Z"
+    },
+    {
+      "domain": "cohere.com",
+      "sector": "ai",
+      "score": 32,
+      "blocks": {
+        "discovery": 13,
+        "content": 12,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:49:56.992Z"
+    },
+    {
+      "domain": "datadoghq.com",
+      "sector": "devtools",
+      "score": 32,
+      "blocks": {
+        "discovery": 17,
+        "content": 8,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 4,
+      "scannedAt": "2026-12-28T07:50:26.638Z"
+    },
+    {
+      "domain": "hubspot.com",
+      "sector": "saas",
+      "score": 32,
+      "blocks": {
+        "discovery": 17,
+        "content": 8,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 7,
+      "scannedAt": "2026-12-28T07:50:33.803Z"
+    },
+    {
+      "domain": "atlassian.com",
+      "sector": "saas",
+      "score": 31,
+      "blocks": {
+        "discovery": 17,
+        "content": 9,
+        "protocols": 0,
+        "trust": 5
+      },
+      "notEvaluableChecks": 9,
+      "scannedAt": "2026-12-28T07:50:44.940Z"
+    },
+    {
+      "domain": "llamaindex.ai",
+      "sector": "ai",
+      "score": 31,
+      "blocks": {
+        "discovery": 16,
+        "content": 8,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 7,
+      "scannedAt": "2026-12-28T07:50:07.020Z"
+    },
+    {
+      "domain": "together.ai",
+      "sector": "ai",
+      "score": 31,
+      "blocks": {
+        "discovery": 17,
+        "content": 9,
+        "protocols": 0,
+        "trust": 5
+      },
+      "notEvaluableChecks": 6,
+      "scannedAt": "2026-12-28T07:50:01.594Z"
+    },
+    {
+      "domain": "runwayml.com",
+      "sector": "ai",
+      "score": 30,
+      "blocks": {
+        "discovery": 17,
+        "content": 8,
+        "protocols": 0,
+        "trust": 5
+      },
+      "notEvaluableChecks": 10,
+      "scannedAt": "2026-12-28T07:50:03.152Z"
+    },
+    {
+      "domain": "anthropic.com",
+      "sector": "ai",
+      "score": 29,
+      "blocks": {
+        "discovery": 9,
+        "content": 8,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 5,
+      "scannedAt": "2026-12-28T07:49:48.733Z"
+    },
+    {
+      "domain": "shopify.com",
+      "sector": "saas",
+      "score": 29,
+      "blocks": {
+        "discovery": 17,
+        "content": 5,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 6,
+      "scannedAt": "2026-12-28T07:50:32.365Z"
+    },
+    {
+      "domain": "notion.so",
+      "sector": "saas",
+      "score": 28,
+      "blocks": {
+        "discovery": 13,
+        "content": 8,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 7,
+      "scannedAt": "2026-12-28T07:50:29.567Z"
+    },
+    {
+      "domain": "langchain.com",
+      "sector": "ai",
+      "score": 25,
+      "blocks": {
+        "discovery": 13,
+        "content": 9,
+        "protocols": 0,
+        "trust": 3
+      },
+      "notEvaluableChecks": 3,
+      "scannedAt": "2026-12-28T07:50:06.661Z"
+    },
+    {
+      "domain": "scale.com",
+      "sector": "ai",
+      "score": 24,
+      "blocks": {
+        "discovery": 9,
+        "content": 8,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:50:04.421Z"
+    },
+    {
+      "domain": "groq.com",
+      "sector": "ai",
+      "score": 21,
+      "blocks": {
+        "discovery": 9,
+        "content": 5,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:50:00.727Z"
+    },
+    {
+      "domain": "openai.com",
+      "sector": "ai",
+      "score": 21,
+      "blocks": {
+        "discovery": 9,
+        "content": 5,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 0,
+      "scannedAt": "2026-12-28T07:49:47.730Z"
+    },
+    {
+      "domain": "perplexity.ai",
+      "sector": "ai",
+      "score": 21,
+      "blocks": {
+        "discovery": 9,
+        "content": 0,
+        "protocols": 0,
+        "trust": 12
+      },
+      "notEvaluableChecks": 11,
+      "scannedAt": "2026-12-28T07:49:52.009Z"
+    },
+    {
+      "domain": "wandb.ai",
+      "sector": "ai",
+      "score": 21,
+      "blocks": {
+        "discovery": 13,
+        "content": 5,
+        "protocols": 0,
+        "trust": 3
+      },
+      "notEvaluableChecks": 4,
+      "scannedAt": "2026-12-28T07:50:05.658Z"
+    },
+    {
+      "domain": "webflow.com",
+      "sector": "saas",
+      "score": 20,
+      "blocks": {
+        "discovery": 5,
+        "content": 8,
+        "protocols": 0,
+        "trust": 7
+      },
+      "notEvaluableChecks": 9,
+      "scannedAt": "2026-12-28T07:50:43.173Z"
+    },
+    {
+      "domain": "miro.com",
+      "sector": "saas",
+      "score": 18,
+      "blocks": {
+        "discovery": 4,
+        "content": 9,
+        "protocols": 0,
+        "trust": 5
+      },
+      "notEvaluableChecks": 10,
+      "scannedAt": "2026-12-28T07:50:39.172Z"
+    },
+    {
+      "domain": "figma.com",
+      "sector": "saas",
+      "score": 10,
+      "blocks": {
+        "discovery": 5,
+        "content": 0,
+        "protocols": 0,
+        "trust": 5
+      },
+      "notEvaluableChecks": 10,
+      "scannedAt": "2026-12-28T07:50:31.630Z"
+    }
+  ]
+}

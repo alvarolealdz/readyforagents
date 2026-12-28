@@ -80,7 +80,7 @@ export default function Home() {
           </Link>
         </aside>
       </section>
-      <section className="home-blocks" aria-labelledby="blocks-title">
+      <section className="home-blocks" id="methodology" aria-labelledby="blocks-title">
         <div className="section-heading">
           <div>
             <h2 id="blocks-title">Four blocks of public signals.</h2>

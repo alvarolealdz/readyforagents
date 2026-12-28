@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Analytics } from "@/components/analytics";
+import { ResourcesNav } from "@/components/resources-nav";
 import "@fontsource/dm-sans/400.css";
 import "@fontsource/dm-sans/500.css";
 import "@fontsource/dm-sans/600.css";
@@ -54,9 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/example" className="nav-example">
                 Example report
               </Link>
-              <Link href="/methodology">
-                Methodology <span aria-hidden="true">↗</span>
-              </Link>
+              <ResourcesNav />
               <Link href="/blog">Blog</Link>
             </nav>
           </header>
@@ -81,6 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/methodology">Methodology</Link>
               <Link href="/guides">Platform guides</Link>
               <Link href="/benchmarks">Benchmarks</Link>
+              <Link href="/rankings">Rankings</Link>
               <Link href="/duel">Duel</Link>
               <Link href="/webmcp-route-tests">WebMCP Route Tests</Link>
               <Link href="/blog">Blog</Link>
