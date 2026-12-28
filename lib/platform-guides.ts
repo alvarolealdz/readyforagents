@@ -48,7 +48,7 @@ export const guideChecks = [
         title: "Clean Markdown",
         points: 9,
         target:
-          "Serve an H1 and at least 30 trimmed characters as text/markdown or text/plain without an HTML document wrapper. The scanner tries GET / with Accept: text/markdown, then /index.md and /llms-full.txt.",
+          "For 9 points, return HTTP 200 with clean Markdown, Content-Type: text/markdown and Accept listed in Vary when GET / sends Accept: text/markdown. Keep the HTML homepage for browsers. A clean homepage response with text/plain or without Vary: Accept earns 5 points, as does a clean fallback at /index.md or /llms-full.txt. Clean Markdown needs an H1, at least 30 trimmed characters and no HTML document wrapper. The scanner tries /llms-full.txt only if the homepage and /index.md do not qualify and the scan budget allows.",
       },
       {
         id: "pricing",
@@ -79,16 +79,23 @@ export const guideChecks = [
       {
         id: "mcp",
         title: "MCP discovery",
-        points: 10,
+        points: 8,
         target:
           "If you run a remote MCP server, publish a card using the experimental MCP Server Card v1 format. Set $schema to https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json and include a namespaced name, description, version and an SSE or Streamable HTTP remote with a concrete HTTP(S) URL. In the draft AI Catalog, give the entry an identifier and type application/mcp-server-card+json, with either data containing the full card or url pointing to it. Serve the catalog at /.well-known/ai-catalog.json or advertise it on the homepage with rel=ai-catalog. The scanner also tries compatibility paths such as /.well-known/mcp/server-card.json. Legacy card formats earn no points, and the scanner never connects to the server.",
       },
       {
         id: "a2a",
         title: "A2A agent card",
-        points: 8,
+        points: 7,
         target:
-          'Publish a real A2A 1.0 card at /.well-known/agent-card.json or use a draft AI Catalog entry with an identifier, type application/a2a-agent-card+json and either inline data or a url pointing to the card. For 8 points, provide a name, description, version, capabilities object, nonempty defaultInputModes and defaultOutputModes lists, and at least one skill with an ID, name, description and tags array. At least one supported interface must declare protocolVersion "1.0" and use JSONRPC or HTTP+JSON with an HTTPS URL, or GRPC with a host:port address. A recognizable card with a name, description, skills array and either a nonempty URL or a nonempty supportedInterfaces list can earn 4 points. The scanner does not contact the agent.',
+          'Publish a real A2A 1.0 card at /.well-known/agent-card.json or use a draft AI Catalog entry with an identifier, type application/a2a-agent-card+json and either inline data or a url pointing to the card. For 7 points, provide a name, description, version, capabilities object, nonempty defaultInputModes and defaultOutputModes lists, and at least one skill with an ID, name, description and tags array. At least one supported interface must declare protocolVersion "1.0" and use JSONRPC or HTTP+JSON with an HTTPS URL, or GRPC with a host:port address. A recognizable card with a name, description, skills array and either a nonempty URL or a nonempty supportedInterfaces list can earn 4 points. The scanner does not contact the agent.',
+      },
+      {
+        id: "agentSkills",
+        title: "Agent Skills Discovery",
+        points: 3,
+        target:
+          "If you publish Agent Skills, return HTTP 200 with a JSON object at /.well-known/agent-skills/index.json. For 3 points, include a nonempty skills array and nonempty name, description and url strings in every entry. Follow the discovery draft for the full format, including the top-level $schema and each entry’s type and digest. The scanner checks only the index shape; it does not validate the full draft schema, follow skill URLs, download artifacts or run instructions.",
       },
       {
         id: "api",
@@ -147,6 +154,12 @@ const aiCatalogDoc = { title: "AI Catalog draft", url: "https://ai-catalog.io/sp
 
 export const guideCheckSources: Partial<Record<CheckId, readonly Doc[]>> = {
   llms: [{ title: "llms.txt proposal", url: "https://llmstxt.org/" }],
+  markdown: [
+    {
+      title: "RFC 9110 §12: Content Negotiation",
+      url: "https://www.rfc-editor.org/rfc/rfc9110#section-12",
+    },
+  ],
   pricing: [{ title: "Published pricing.md example", url: "https://resend.com/pricing.md" }],
   schema: [
     {
@@ -172,6 +185,13 @@ export const guideCheckSources: Partial<Record<CheckId, readonly Doc[]>> = {
   a2a: [
     { title: "A2A 1.0 Agent Card", url: "https://a2a-protocol.org/v1.0.0/specification/" },
     aiCatalogDoc,
+  ],
+  agentSkills: [
+    {
+      title: "Agent Skills Discovery draft: index format",
+      url: "https://github.com/cloudflare/agent-skills-discovery-rfc#discovery-index",
+    },
+    { title: "Agent Skills specification", url: "https://agentskills.io/specification" },
   ],
   api: [
     { title: "RFC 9727 §4", url: "https://www.rfc-editor.org/rfc/rfc9727.html#section-4" },
@@ -237,6 +257,10 @@ export const platformGuides = {
         title: "next.config headers",
         url: `${nextDocs}/api-reference/config/next-config-js/headers`,
       },
+      rewrites: {
+        title: "Next.js rewrites: header matching",
+        url: `${nextDocs}/api-reference/config/next-config-js/rewrites#header-cookie-and-query-matching`,
+      },
       components: {
         title: "Server and Client Components",
         url: `${nextDocs}/getting-started/server-and-client-components`,
@@ -261,8 +285,8 @@ export const platformGuides = {
         docs: ["headers"],
       },
       markdown: {
-        text: "Put index.md in public/ and check its deployed Content-Type. If the host serves it as a download, set the Markdown Content-Type with a Route Handler at app/index.md/route.ts instead; do not use both at the same path.",
-        docs: ["files", "routes"],
+        text: "Use a header-matched beforeFiles rewrite in next.config.ts from / to a Markdown Route Handler for requests that accept text/markdown. Return text/markdown from the handler and include Accept in Vary for both homepage variants. Keep app/page.tsx for ordinary browser requests. For the static fallback, use public/index.md if it has the right Content-Type, or use app/index.md/route.ts instead, not both.",
+        docs: ["rewrites", "routes", "headers", "files"],
       },
       pricing: {
         text: "Start with public/pricing.md, sourced from the same pricing information as your page. If you generate it instead, return the text and Content-Type from app/pricing.md/route.ts.",
@@ -282,6 +306,10 @@ export const platformGuides = {
       },
       a2a: {
         text: "Place your card at public/.well-known/agent-card.json or serve it from app/.well-known/agent-card.json/route.ts if it is generated.",
+        docs: ["files", "routes"],
+      },
+      agentSkills: {
+        text: "Put the index at public/.well-known/agent-skills/index.json, or use app/.well-known/agent-skills/index.json/route.ts to generate it with Response.json(). Use one route, not both. Check the deployed response in case your host blocks dot directories.",
         docs: ["files", "routes"],
       },
       api: {
@@ -396,7 +424,7 @@ export default config;`,
         docs: ["theme", "proxy"],
       },
       markdown: {
-        text: "A Markdown file at an app-proxy URL is not a substitute for this probe. Serve /index.md, /llms-full.txt or a negotiated homepage from a public storefront whose routing you control; Liquid does not configure those responses.",
+        text: "Liquid cannot negotiate the homepage or publish the root Markdown files. On a storefront whose routing you control, negotiate the homepage for full credit or publish /index.md or /llms-full.txt for partial credit. A Markdown file at an app-proxy URL is not a substitute.",
         docs: ["theme", "proxy", "headless"],
       },
       pricing: {
@@ -418,6 +446,10 @@ export default config;`,
       a2a: {
         text: "Include the real agent’s A2A card in the same advertised draft AI Catalog or link to it from an entry there. An unadvertised app-proxy card is not the probed well-known path.",
         docs: ["proxy", "theme"],
+      },
+      agentSkills: {
+        text: "A theme or prefixed app proxy cannot serve this exact well-known path on a Shopify-hosted storefront. If you use a headless storefront and control routing for its public domain, serve the index there at /.well-known/agent-skills/index.json. The scanner does not look for the index in an advertised catalog or at an app-proxy URL.",
+        docs: ["proxy", "headless"],
       },
       api: {
         text: "Serve your API’s OpenAPI JSON through a child route of the app proxy and put a service-desc link to that same-host URL in the theme head. No custom well-known path is needed for this fallback.",
@@ -523,7 +555,7 @@ export default config;`,
         docs: ["head"],
       },
       markdown: {
-        text: "Serve a physical /index.md with text/markdown or text/plain. If the host rewrites it to a WordPress page, reserve the path at the web server or register an exact rewrite with a raw response; a theme-rendered page does not qualify.",
+        text: "For full credit, have the web server route homepage requests that accept text/markdown to a raw Markdown response and include Accept in Vary for both variants. Otherwise serve a physical /index.md with a text MIME type. If the host rewrites that path to WordPress, reserve it at the web server or add an exact rewrite with a raw response; a theme-rendered page does not qualify.",
         docs: ["files", "rewrite", "redirect"],
       },
       pricing: {
@@ -545,6 +577,10 @@ export default config;`,
       a2a: {
         text: "Put agent-card.json in the public .well-known directory or include your real A2A card in the advertised catalog. Check that a host rule does not block access to .well-known.",
         docs: ["files", "head"],
+      },
+      agentSkills: {
+        text: "Put the index in the public document root at .well-known/agent-skills/index.json. If your host blocks dot directories or sends the path to WordPress, ask it to serve the exact URL or use an exact rewrite that returns raw JSON without the theme.",
+        docs: ["files", "rewrite", "redirect"],
       },
       api: {
         text: "Serve the exact /.well-known/api-catalog path via the server or register an explicit rewrite. Alternatively, output a service-desc link via wp_head to same-host OpenAPI JSON; an ordinary WordPress REST index is not an OpenAPI description.",
@@ -656,7 +692,7 @@ export default config;`,
         docs: ["headers", "rewriter"],
       },
       markdown: {
-        text: "If Markdown for Agents is enabled, request the homepage with Accept: text/markdown and check that the result meets the scanner’s requirements below. If it does not, serve /index.md at the origin or from a Worker with the correct Content-Type. To replace a matching Worker static asset, configure assets.run_worker_first for that path.",
+        text: "If Markdown for Agents is enabled, request the homepage with Accept: text/markdown and check the body, Content-Type and Vary response headers. If it meets the full-credit rules below, no Worker is needed. Otherwise negotiate at the origin or with a Worker, or serve /index.md for partial credit. To replace a matching Worker static asset, configure assets.run_worker_first for that path.",
         docs: ["markdown", "routing", "order", "response"],
       },
       pricing: {
@@ -678,6 +714,10 @@ export default config;`,
       a2a: {
         text: "Serve the valid card at /.well-known/agent-card.json from the origin or return it directly on that Worker path. Verify the response is JSON, not an asset fallback.",
         docs: ["response", "order"],
+      },
+      agentSkills: {
+        text: "Serve /.well-known/agent-skills/index.json from your origin or Worker static assets, or return Response.json(index) on that exact Worker path. Set assets.run_worker_first for the path if a matching static asset would otherwise take precedence.",
+        docs: ["assets", "response", "order"],
       },
       api: {
         text: "Return the catalog JSON from /.well-known/api-catalog, or advertise same-host OpenAPI JSON in the homepage Link header using rel=service-desc.",
@@ -705,7 +745,7 @@ export default config;`,
       },
     },
     snippet: {
-      title: "Serve a clean Markdown twin from a Worker",
+      title: "Serve a Markdown fallback from a Worker",
       context:
         "For an existing proxied origin, attach this Worker to your-hostname/index.md and replace the example text with your homepage summary. If you attach it to a wider origin route, fetch(request) passes other requests through to the origin. For a Worker-hosted static site, use your existing asset binding for other paths instead.",
       code: `export default {
